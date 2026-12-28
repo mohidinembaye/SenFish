@@ -1,0 +1,197 @@
+# ==============================================================================
+# SenFish — Orchestration Docker Compose durcie (Gate G5)
+# Zéro secret en dur : copier `.env.example` vers `.env` et renseigner les valeurs.
+# ==============================================================================
+
+name: senfish
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.5
+    container_name: senfish-postgres
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      # Capacités minimales requises par l'entrypoint officiel PostgreSQL (gosu)
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - senfish-net
+
+  minio:
+    image: pgsty/minio:latest
+    container_name: senfish-minio
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?MINIO_ACCESS_KEY required}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?MINIO_SECRET_KEY required}
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - senfish-net
+
+  minio-init:
+    image: pgsty/mc:latest
+    container_name: senfish-minio-init
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?MINIO_ACCESS_KEY required}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?MINIO_SECRET_KEY required}
+    entrypoint: >
+      /bin/sh -c "
+      set -eu;
+      mc alias set local http://minio:9000 \"$$MINIO_ACCESS_KEY\" \"$$MINIO_SECRET_KEY\";
+      mc mb --ignore-existing local/captures;
+      mc mb --ignore-existing local/certificats;
+      mc mb --ignore-existing local/satellites;
+      mc anonymous set none local/captures;
+      mc anonymous set none local/certificats;
+      mc anonymous set none local/satellites;
+      echo 'Buckets MinIO SenFish initialisés (privés).';
+      "
+    networks:
+      - senfish-net
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: senfish-mosquitto
+    restart: unless-stopped
+    user: "1883:1883"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - ./devops/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1 && nc -z 127.0.0.1 1883"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - senfish-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: senfish-backend:${SENFISH_VERSION:-latest}
+    container_name: senfish-backend
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      mosquitto:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DB_MODE: postgres
+      DATABASE_URL: postgresql://${POSTGRES_USER:?POSTGRES_USER required}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}@postgres:5432/${POSTGRES_DB:?POSTGRES_DB required}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      IOT_MASTER_KEY: ${IOT_MASTER_KEY:?IOT_MASTER_KEY required}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      ENABLE_DEMO_SEED: ${ENABLE_DEMO_SEED:-false}
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: "9000"
+      MINIO_USE_SSL: "false"
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?MINIO_ACCESS_KEY required}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?MINIO_SECRET_KEY required}
+      MINIO_REGION: ${MINIO_REGION:-us-east-1}
+      MQTT_BROKER_URL: mqtt://mosquitto:1883
+      OCEAN_OFFLINE_MODE: ${OCEAN_OFFLINE_MODE:-true}
+      OPEN_METEO_MARINE_URL: ${OPEN_METEO_MARINE_URL:-}
+      CHLOROPHYLL_API_URL: ${CHLOROPHYLL_API_URL:-}
+      CHLOROPHYLL_API_KEY: ${CHLOROPHYLL_API_KEY:-}
+    command: >
+      sh -c "node dist/db/migrate.js && exec node dist/server.js"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    networks:
+      - senfish-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: senfish-frontend:${SENFISH_VERSION:-latest}
+    container_name: senfish-frontend
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - senfish-net
+
+volumes:
+  postgres_data:
+  minio_data:
+  mosquitto_data:
+
+networks:
+  senfish-net:
+    driver: bridge
