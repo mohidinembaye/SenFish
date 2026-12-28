@@ -45,7 +45,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
         <img
           src="/images/gaal.webp"
           alt="Pirogue traditionnelle sénégalaise gaal peinte à la main sur le littoral"
-          className="absolute inset-0 h-full w-full object-cover object-[center_44%] scale-[1.01]"
+          className="animate-ken-burns absolute inset-0 h-full w-full object-cover object-[center_44%]"
         />
         {/* Dégradé cinématographique subtil : la pirogue gaal reste pleinement visible et éclatante */}
         <div
@@ -287,12 +287,55 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
 
             <button
               onClick={() => onNavigate('trace')}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#88BCC8] hover:text-white cursor-pointer"
+              className="landing-link inline-flex items-center gap-2 text-sm font-semibold text-[#88BCC8] hover:text-white cursor-pointer"
             >
               Suivre la traçabilité
               <ArrowRight className="h-4 w-4" />
             </button>
           </article>
+        </div>
+
+        {/* Mosaïque photographique des 6 sites emblématiques du Sénégal */}
+        <div className="pt-4 space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h3 className="landing-heading font-display text-2xl font-medium text-white">
+              Instantanés de nos côtes
+            </h3>
+            <span className="landing-muted text-xs text-[#CFE0E6]">
+              Saint-Louis · Kayar · Mbour · Petite-Côte
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { src: '/images/pirogue-coloree.jpg', title: 'Pirogues peintes', sub: 'Tradition vivante du littoral' },
+              { src: '/images/saint-louis-flotte.jpg', title: 'Saint-Louis', sub: 'Flotte pavoisée au repos' },
+              { src: '/images/kayar-port.jpg', title: 'Kayar', sub: 'Premier port de pêche artisanale' },
+              { src: '/images/pirogue-senegal.jpg', title: 'Lagune côtière', sub: 'Eaux calmes de la Petite-Côte' },
+              { src: '/images/mbour-sechage.jpg', title: 'Mbour', sub: 'Femmes transformatrices (GIE)' },
+              { src: '/images/mbour-marche.jpg', title: 'Séchage artisanal', sub: 'Valorisation locale des prises' },
+            ].map((item) => (
+              <figure
+                key={item.src}
+                className="story-card landing-card group overflow-hidden rounded-2xl border border-[#24404C] bg-[#0D1F27]"
+              >
+                <div className="aspect-[16/10] overflow-hidden bg-[#142D38]">
+                  <img
+                    src={item.src}
+                    alt={item.title}
+                    className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+                <figcaption className="px-4 py-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div className="landing-heading font-display text-sm font-semibold text-white">
+                      {item.title}
+                    </div>
+                    <div className="landing-muted text-xs text-[#CFE0E6]">{item.sub}</div>
+                  </div>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
       </section>
 

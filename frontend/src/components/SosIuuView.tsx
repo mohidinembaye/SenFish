@@ -231,8 +231,8 @@ export const SosIuuView: React.FC<SosIuuViewProps> = ({
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
                     isActive
-                      ? 'bg-[#F2EFE9] text-[#20424C]'
-                      : 'bg-white/70 text-[#5A5855]'
+                      ? 'bg-[#2F5E6B]/20 text-[#20424C]'
+                      : 'bg-[#E8E3DA] text-[#5A5855]'
                   }`}
                 >
                   {tab.count}

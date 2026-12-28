@@ -1,5 +1,6 @@
 import React from 'react';
 import { OceanWaveScene } from './OceanWaveScene';
+import { CompassRose } from './MaritimeArtwork';
 
 interface PageHeroBannerProps {
   /** Image de fond authentique (/images/gaal.webp, /images/GALLPERS.jpg, /images/GALFL.jpeg) */
@@ -38,7 +39,7 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
       <img
         src={imageSrc}
         alt={imageAlt}
-        className="absolute inset-0 h-full w-full object-cover"
+        className="animate-ken-burns absolute inset-0 h-full w-full object-cover"
         style={{ objectPosition }}
       />
       {/* Voile atmosphérique profond laissant pleinement ressortir la photo à droite */}
@@ -46,9 +47,33 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(95deg, rgba(7, 20, 25, 0.88) 0%, rgba(13, 31, 39, 0.62) 52%, rgba(7, 20, 25, 0.28) 100%)',
+            'linear-gradient(95deg, rgba(7, 20, 25, 0.86) 0%, rgba(13, 31, 39, 0.56) 52%, rgba(7, 20, 25, 0.24) 100%)',
         }}
       />
+      {/* Décoration maritime : rose des vents lente + bulles d'embruns */}
+      <CompassRose className="animate-compass-slow pointer-events-none absolute -right-10 -top-10 h-44 w-44 text-white/20" />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        {[
+          { left: '14%', dur: '8s', delay: '0s', size: 6 },
+          { left: '38%', dur: '11s', delay: '2s', size: 4 },
+          { left: '66%', dur: '9.5s', delay: '1s', size: 7 },
+          { left: '84%', dur: '12s', delay: '3.5s', size: 5 },
+        ].map((b) => (
+          <span
+            key={b.left}
+            className="animate-bubble absolute bottom-6 rounded-full bg-white/40 blur-[1px]"
+            style={
+              {
+                left: b.left,
+                width: b.size,
+                height: b.size,
+                '--bubble-dur': b.dur,
+                '--bubble-delay': b.delay,
+              } as React.CSSProperties
+            }
+          />
+        ))}
+      </div>
       {/* Lueur côtière subtile */}
       <div
         className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-25 blur-3xl"

@@ -575,25 +575,39 @@ export default function App() {
         )}
       </header>
 
-      {/* Contenu principal avec atmosphère océanique profonde sur les pages intérieures */}
-      <main
-        className={
-          isHome
-            ? 'flex-1 w-full'
-            : 'relative flex-1 w-full overflow-hidden'
-        }
-        style={
-          isHome
-            ? undefined
-            : {
+      {/* Contenu principal avec vraie vidéo de vagues en arrière-plan sur les pages intérieures */}
+      <main className={isHome ? 'flex-1 w-full' : 'relative flex-1 w-full overflow-hidden'}>
+        {!isHome && (
+          <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden" aria-hidden="true">
+            <video
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              className="h-full w-full object-cover"
+              style={{ opacity: theme === 'dark' ? 0.16 : 0.10 }}
+            >
+              <source src="/videos/ocean-waves.webm" type="video/webm" />
+            </video>
+            <div
+              className="absolute inset-0"
+              style={{
                 background:
                   theme === 'dark'
-                    ? 'radial-gradient(ellipse 80% 45% at 85% 0%, rgba(77, 129, 138, 0.16) 0%, transparent 65%), radial-gradient(ellipse 70% 40% at 10% 35%, rgba(94, 114, 80, 0.10) 0%, transparent 60%), #071419'
-                    : 'radial-gradient(ellipse 80% 45% at 85% 0%, rgba(77, 129, 138, 0.08) 0%, transparent 65%), #FAF8F4',
-              }
-        }
-      >
-        <div className={isHome ? 'w-full' : 'mx-auto w-full max-w-7xl px-6 py-8 sm:py-10'}>
+                    ? 'linear-gradient(180deg, rgba(7,20,25,0.82) 0%, rgba(7,20,25,0.92) 100%)'
+                    : 'linear-gradient(180deg, rgba(250,248,244,0.86) 0%, rgba(250,248,244,0.94) 100%)',
+              }}
+            />
+          </div>
+        )}
+        <div
+          className={
+            isHome
+              ? 'w-full'
+              : 'relative z-10 mx-auto w-full max-w-7xl px-6 py-8 sm:py-10'
+          }
+        >
         {view === 'home' && (
           <HomeLandingView
             onNavigate={mapLandingTab}

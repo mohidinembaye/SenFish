@@ -54,9 +54,9 @@ export const PublicQrView: React.FC<PublicQrViewProps> = ({ lot, onBackToCockpit
         {/* Photo plein bord gaal.webp + vague Canvas adaptative */}
         <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-[#E6EEF1]">
           <img
-            src="/images/gaal.webp"
-            alt="Pirogue traditionnelle sénégalaise gaal peinte à la main"
-            className="h-full w-full object-cover object-center"
+            src="/images/pirogue-coloree.jpg"
+            alt="Pirogue traditionnelle sénégalaise colorée et pêcheur sur la plage"
+            className="animate-ken-burns h-full w-full object-cover object-center"
           />
           <div className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#071419]/75 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-sm">
             <ShieldCheck className="h-3.5 w-3.5 text-[#B4D69E]" />

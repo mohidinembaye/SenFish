@@ -107,7 +107,11 @@ html[data-theme="light"] {
 /* ==========================================================================
    MODE SOMBRE (.dark-shell) — Contraste garanti AA/AAA (> 7:1) sur tous mots
    ========================================================================== */
-.dark-shell .bg-white {
+.dark-shell .bg-white,
+.dark-shell .bg-white\/70,
+.dark-shell .bg-white\/80,
+.dark-shell .bg-white\/90,
+.dark-shell .bg-white\/95 {
   background-color: #0d1f27 !important;
   color: #eef5f7 !important;
 }
@@ -156,7 +160,7 @@ html[data-theme="light"] {
 .dark-shell [class*="text-[#465161]"],
 .dark-shell [class*="text-[#8F887F]"],
 .dark-shell [class*="text-[#6E7B8F]"] {
-  color: #dce8ec !important;
+  color: #e2eef2 !important;
 }
 .dark-shell .text-white\/60,
 .dark-shell .text-white\/70,
@@ -384,10 +388,83 @@ html[data-theme="light"] {
   filter: brightness(0.84) contrast(1.06) saturate(0.85);
 }
 
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.06) translate3d(-0.6%, -0.4%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes driftBubble {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  80% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: translate3d(18px, -110px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes compassSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-gentle {
+  animation: floatGentle 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-bubble {
+  animation: driftBubble var(--bubble-dur, 9s) ease-in-out infinite;
+  animation-delay: var(--bubble-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-compass-slow {
+  animation: compassSpinSlow 90s linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-editorial-in,
   .animate-fade-up,
-  .animate-sos-ping {
+  .animate-sos-ping,
+  .animate-ken-burns,
+  .animate-float-gentle,
+  .animate-bubble,
+  .animate-compass-slow {
     animation: none !important;
   }
   .story-card:hover {
