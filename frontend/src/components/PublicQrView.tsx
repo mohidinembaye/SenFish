@@ -29,161 +29,189 @@ export const PublicQrView: React.FC<PublicQrViewProps> = ({ lot, onBackToCockpit
   const minTemp = temps.length ? Math.min(...temps) : 0;
   const maxTemp = temps.length ? Math.max(...temps) : 0;
   const breachCount = lot.cold_chain_readings.filter((r) => r.is_breach).length;
+  const isColdChainOk = lot.cold_chain_status === 'CONFORME';
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 animate-fade-up">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto max-w-2xl space-y-6 animate-fade-up pb-8">
+      {/* Barre supérieure discrète */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           onClick={onBackToCockpit}
-          className="inline-flex items-center gap-1.5 rounded border border-[#DDD7CD] bg-white px-3 py-1.5 text-xs font-semibold text-[#20424C] hover:bg-[#F2EFE9] cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full border border-[#DDD7CD] bg-white px-4 py-2 text-xs font-semibold text-[#20424C] shadow-xs transition hover:bg-[#F2EFE9] cursor-pointer"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Retour au cockpit
         </button>
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF0E5] px-3 py-1 text-[11px] font-bold text-[#5E7250]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C8D6BC] bg-[#EAF0E5] px-3.5 py-1.5 text-[11px] font-semibold text-[#5E7250]">
           <Lock className="h-3 w-3" />
           Origine vérifiée · Accès libre
         </span>
       </div>
 
-      {/* Passeport produit lumineux : photo pure gaal.webp + vague atlantique animée */}
-      <article className="overflow-hidden rounded-2xl border border-[#DCE6F0] bg-white shadow-sm">
-        <div className="relative h-60 sm:h-72 w-full overflow-hidden bg-[#E6EEF1]">
+      {/* Passeport produit éditorial */}
+      <article className="overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-sm">
+        {/* Photo plein bord gaal.webp + vague douce vers le blanc */}
+        <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-[#E6EEF1]">
           <img
             src="/images/gaal.webp"
             alt="Pirogue traditionnelle sénégalaise gaal peinte à la main"
             className="h-full w-full object-cover object-center"
           />
-          <div className="absolute inset-x-0 bottom-0">
-            <OceanWaveScene variant="passport" bottomColor="#FFFFFF" height={64} />
-          </div>
-          <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/92 backdrop-blur-sm px-3 py-1 text-[11px] font-bold text-[#20424C] shadow-xs">
+          <div className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-sm px-3.5 py-1.5 text-[11px] font-semibold text-[#20424C] shadow-xs">
             <ShieldCheck className="h-3.5 w-3.5 text-[#5E7250]" />
             Passeport Produit Halieutique · Sénégal
           </div>
+          <div className="absolute inset-x-0 bottom-0">
+            <OceanWaveScene variant="passport" bottomColor="#FFFFFF" height={68} />
+          </div>
         </div>
 
-        {/* En-tête éditorial clair sous la vague */}
-        <div className="px-5 pt-1 pb-4 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-[#20424C]">
+        {/* En-tête éditorial : Titre & QR code alignés */}
+        <div className="px-6 sm:px-8 pt-2 pb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+          <div className="space-y-2">
+            <div className="text-[11px] font-semibold uppercase tracking-widest text-[#A65E32]">
+              Lot tracé de la mer à l&apos;assiette
+            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight text-[#20424C]">
               {lot.species_name}
             </h1>
-            <p className="text-xs sm:text-sm text-[#5A5855] mt-1">
-              Code lot : <span className="font-mono font-semibold text-[#26282A]">{lot.lot_code}</span> ·{' '}
-              <strong>{lot.weight_kg} kg</strong> · {PRESERVATION_LABELS[lot.preservation_mode]}
+            <p className="text-sm text-[#5A5855] leading-relaxed">
+              Code lot{' '}
+              <span className="font-semibold text-[#26282A] tracking-wide">{lot.lot_code}</span>
+              <span className="mx-2 text-[#DDD7CD]">·</span>
+              <span className="font-semibold text-[#26282A]">{lot.weight_kg} kg</span>
+              <span className="mx-2 text-[#DDD7CD]">·</span>
+              {PRESERVATION_LABELS[lot.preservation_mode]}
             </p>
           </div>
-          <div className="hidden sm:block shrink-0">
-            <LotQrCodeSvg value={lot.lot_code} size={78} />
+          <div className="shrink-0 self-start sm:self-center rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] p-3 shadow-xs">
+            <LotQrCodeSvg value={lot.lot_code} size={82} />
           </div>
         </div>
 
         <GaalRibbon height={3} />
 
-        {/* Corps du passeport */}
-        <div className="p-5 space-y-5">
-          {/* Double garantie : Origine hors AMP + Chaîne du froid */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-md border border-[#C8D6BC] bg-[#EAF0E5]/70 p-3.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#47593B]">
-                <MapPin className="h-4 w-4" />
-                Pêché en zone autorisée
+        {/* Corps aéré du passeport */}
+        <div className="p-6 sm:p-8 space-y-8">
+          {/* Deux cartes de garantie côte à côte */}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div className="rounded-2xl border border-[#C8D6BC] bg-[#EAF0E5]/55 p-6 flex flex-col justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#5E7250]">
+                <MapPin className="h-4 w-4 shrink-0" />
+                Origine vérifiée
               </div>
-              <div className="mt-1.5 font-display font-bold text-[#26282A]">
-                {lot.capture_zone_label}
+              <div className="space-y-1">
+                <div className="font-display text-xl font-bold text-[#20424C] leading-snug">
+                  {lot.capture_zone_label}
+                </div>
+                <div className="text-xs text-[#5A5855] tabular-nums">
+                  {lot.capture_lat.toFixed(3)}°N, {lot.capture_lon.toFixed(3)}°O
+                </div>
               </div>
-              <div className="font-mono text-xs text-[#47593B] mt-0.5">
-                {lot.capture_lat.toFixed(3)}°N, {lot.capture_lon.toFixed(3)}°O
-              </div>
-              <div className="text-[11px] text-[#5A5855] mt-1">
-                Capturé le {formatUtcTime(lot.captured_at)} · Débarcadère : {lot.landing_site_code}
+              <div className="border-t border-[#C8D6BC]/70 pt-3 text-xs text-[#5A5855] space-y-0.5">
+                <div>Capturé le {formatUtcTime(lot.captured_at)}</div>
+                <div>
+                  Débarcadère :{' '}
+                  <span className="font-semibold text-[#26282A]">{lot.landing_site_code}</span>
+                </div>
               </div>
             </div>
 
             <div
-              className={`rounded-md border p-3.5 ${
-                lot.cold_chain_status === 'CONFORME'
-                  ? 'border-[#BCCCD2] bg-[#E6EEF1]/65'
-                  : 'border-[#E3BEB8] bg-[#FAEAE7]/80'
+              className={`rounded-2xl border p-6 flex flex-col justify-between gap-3 ${
+                isColdChainOk
+                  ? 'border-[#BCCCD2] bg-[#E6EEF1]/55'
+                  : 'border-[#E3BEB8] bg-[#FAEAE7]/65'
               }`}
             >
               <div
-                className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wide ${
-                  lot.cold_chain_status === 'CONFORME' ? 'text-[#20424C]' : 'text-[#84281D]'
+                className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${
+                  isColdChainOk ? 'text-[#2F5E6B]' : 'text-[#B3392B]'
                 }`}
               >
-                {lot.cold_chain_status === 'CONFORME' ? (
-                  <ThermometerSnowflake className="h-4 w-4" />
+                {isColdChainOk ? (
+                  <ThermometerSnowflake className="h-4 w-4 shrink-0" />
                 ) : (
-                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
                 )}
-                Fraîcheur : {COLD_CHAIN_LABELS[lot.cold_chain_status] ?? lot.cold_chain_status}
+                Fraîcheur · {COLD_CHAIN_LABELS[lot.cold_chain_status] ?? lot.cold_chain_status}
               </div>
-              <div className="mt-1.5 font-display text-lg font-bold text-[#26282A] font-mono">
-                {minTemp.toFixed(1)} °C → {maxTemp.toFixed(1)} °C
+              <div className="space-y-1">
+                <div className="font-display text-2xl font-bold text-[#20424C] tabular-nums">
+                  {minTemp.toFixed(1)} °C → {maxTemp.toFixed(1)} °C
+                </div>
+                <div className="text-xs text-[#5A5855]">
+                  Seuil : {threshold > 0 ? `+${threshold}` : threshold} °C · {breachCount}{' '}
+                  dépassement{breachCount > 1 ? 's' : ''} relevé{breachCount > 1 ? 's' : ''}
+                </div>
               </div>
-              <div className="text-[11px] text-[#5A5855] mt-0.5">
-                Seuil : {threshold > 0 ? `+${threshold}` : threshold} °C · {breachCount} dépassement
-                {breachCount > 1 ? 's' : ''} enregistré{breachCount > 1 ? 's' : ''}
-              </div>
-              <div className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#5E7250]">
-                <CheckCircle2 className="h-3.5 w-3.5" />
+              <div className="border-t border-black/8 pt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E7250]">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                 {lot.has_sanitary_certificate
-                  ? 'Certificat sanitaire présent'
+                  ? 'Certificat sanitaire vérifié'
                   : 'Certificat sanitaire en cours'}
               </div>
             </div>
           </div>
 
-          {/* Vignette authentique GAA.jpg (respecte sa taille native 300×200) */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-xl border border-[#DCE6F0] bg-[#FAF8F4] p-3.5">
+          {/* Bande éditoriale chaleureuse avec vignette GAA.jpg (3:2) */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-6 rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] p-5 sm:p-6">
             <img
               src="/images/GAA.jpg"
-              alt="Débarquement de poissons frais au Sénégal"
-              className="w-44 h-[117px] max-w-[260px] shrink-0 rounded-lg object-cover border border-[#DCE6F0] shadow-xs"
+              alt="Débarquement de poissons frais sur la côte sénégalaise"
+              className="w-full sm:w-[220px] max-w-[260px] aspect-[3/2] shrink-0 rounded-2xl object-cover border border-[#DDD7CD] shadow-xs"
             />
-            <div className="text-xs sm:text-sm text-[#5A5855] leading-relaxed">
-              <div className="font-display font-bold text-[#20424C] mb-0.5">
-                Pêche artisanale responsable
+            <div className="space-y-2">
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-[#A65E32]">
+                Savoir-faire côtier
               </div>
-              Ce lot a été suivi depuis sa capture en mer jusqu&apos;au débarcadère de{' '}
-              <span className="font-semibold text-[#26282A]">{lot.landing_site_code}</span> en
-              toute transparence et dans le respect de la vie privée.
+              <h2 className="font-display text-lg font-bold text-[#20424C]">
+                Pêche artisanale responsable
+              </h2>
+              <p className="text-sm text-[#5A5855] leading-relaxed">
+                Ce lot a été suivi depuis sa capture en mer jusqu&apos;au débarcadère de{' '}
+                <span className="font-semibold text-[#26282A]">{lot.landing_site_code}</span> en
+                toute transparence, dans le respect des zones protégées et de la vie privée des
+                équipages.
+              </p>
             </div>
           </div>
 
-          {/* Frise publique anonymisée */}
-          <div>
-            <h2 className="font-display text-sm font-bold uppercase tracking-wide text-[#20424C] mb-3">
+          {/* Frise verticale minimaliste */}
+          <div className="space-y-4">
+            <h2 className="font-display text-xl font-bold text-[#20424C]">
               De la mer jusqu&apos;à vous
             </h2>
-            <ol className="space-y-3 border-l-2 border-[#2F5E6B]/35 pl-4">
-              {lot.events.map((evt) => (
+            <ol className="relative space-y-5 border-l border-[#DDD7CD] pl-6 ml-1.5">
+              {lot.events.map((evt, idx) => (
                 <li key={evt.id} className="relative">
-                  <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-[#5E7250] ring-4 ring-white" />
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-display font-bold text-[#26282A]">
+                  <span
+                    className={`absolute -left-[29px] top-1.5 h-3 w-3 rounded-full ring-4 ring-white ${
+                      idx === lot.events.length - 1 ? 'bg-[#2F5E6B]' : 'bg-[#5E7250]'
+                    }`}
+                  />
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="font-display text-base font-bold text-[#26282A]">
                       {LOT_STATUS_LABELS[evt.to_status]}
                     </span>
-                    <span className="font-mono text-[10px] text-[#8F887F]">
+                    <span className="text-xs text-[#5A5855] tabular-nums">
                       {formatUtcTime(evt.occurred_at)}
                     </span>
                   </div>
-                  <div className="text-xs text-[#5A5855]">{evt.location_label}</div>
+                  <div className="mt-0.5 text-sm text-[#5A5855]">{evt.location_label}</div>
                 </li>
               ))}
             </ol>
           </div>
+        </div>
 
-          {/* Scène maritime animée en pied de passeport */}
-          <div className="rounded-xl border border-[#DCE6F0] bg-gradient-to-b from-[#F0F8FD] to-[#E6F4FA] pt-3 overflow-hidden">
-            <div className="flex items-center justify-between px-4 text-[11px] text-[#5A5855]">
-              <span>Pêche artisanale durable du Sénégal</span>
-              <span className="font-mono text-[#20424C]">senfish.sn/trace/{lot.lot_code}</span>
-            </div>
-            <OceanWaveScene variant="passport" showPirogue bottomColor="#E6F4FA" height={86} />
+        {/* Pied de passeport animé */}
+        <div className="border-t border-[#E8E3DA] bg-gradient-to-b from-[#FAF8F4] to-[#E6F4FA] pt-5 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-6 sm:px-8 text-xs text-[#5A5855]">
+            <span className="font-medium">Pêche artisanale durable du Sénégal</span>
+            <span className="font-semibold text-[#20424C]">senfish.sn/trace/{lot.lot_code}</span>
           </div>
+          <OceanWaveScene variant="passport" showPirogue bottomColor="#E6F4FA" height={88} />
         </div>
       </article>
     </div>

@@ -62,6 +62,8 @@ interface AuthAdminViewProps {
   onUpdateThreshold: (key: string, value: number) => void;
 }
 
+type AdminSection = 'flotte' | 'balises' | 'seuils' | 'historique';
+
 export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
   user,
   vessels,
@@ -78,6 +80,7 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
   onUpdateThreshold,
 }) => {
   const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
+  const [adminSection, setAdminSection] = useState<AdminSection>('flotte');
   const [email, setEmail] = useState('admin@senfish.sn');
   const [password, setPassword] = useState('SenFish2026!');
   const [fullName, setFullName] = useState('');
@@ -90,17 +93,20 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
   const [vType, setVType] = useState<VesselType>('PIROGUE');
   const [vPort, setVPort] = useState('KAYAR');
 
-  // IoT
+  // Balises
   const [devId, setDevId] = useState('');
   const [devType, setDevType] = useState<IotDevice['device_type']>('GPS_AIS');
   const [devLabel, setDevLabel] = useState('');
   const [devVessel, setDevVessel] = useState(vessels[0]?.id || '');
-  const [oneTimeSecret, setOneTimeSecret] = useState<{ deviceId: string; secret: string } | null>(null);
+  const [oneTimeSecret, setOneTimeSecret] = useState<{ deviceId: string; secret: string } | null>(
+    null,
+  );
   const [copied, setCopied] = useState(false);
 
-  // Threshold draft
+  // Seuils
   const [draftThresholds, setDraftThresholds] = useState<Record<string, string>>({});
 
+  const isConnected = user.role !== 'VISITEUR';
   const isAdmin = user.role === 'ADMIN';
   const canManageFleet = user.role === 'ADMIN' || user.role === 'PECHEUR';
 
@@ -131,7 +137,9 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
 
   const handleProvision = (e: React.FormEvent) => {
     e.preventDefault();
-    const finalId = (devId.trim() || `BALISE-SN-${Math.floor(100 + Math.random() * 899)}`).toUpperCase();
+    const finalId = (
+      devId.trim() || `BALISE-SN-${Math.floor(100 + Math.random() * 899)}`
+    ).toUpperCase();
     const secret =
       onProvisionDevice({
         device_id: finalId,
@@ -155,90 +163,90 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
     }
   };
 
-  return (
-    <div className="space-y-6 animate-fade-up">
-      {/* Grand panneau héro plein cadre à gauche avec /images/gaal.webp + Formulaire */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-lg border border-[#DDD7CD] bg-white shadow-sm">
-        {/* Colonne image gaal.webp lumineuse et sans voile sombre */}
-        <div className="relative lg:col-span-7 min-h-[340px] lg:min-h-[460px] flex flex-col justify-end overflow-hidden bg-[#E6EEF1]">
-          <img
-            src="/images/gaal.webp"
-            alt="Pirogue sénégalaise traditionnelle gaal peinte sur la plage"
-            className="absolute inset-0 h-full w-full object-cover object-center"
-          />
-          <CompassRose className="absolute right-4 top-4 h-28 w-28 text-white/60 drop-shadow-xs pointer-events-none" />
+  /* Écran Connexion / Inscription façon Airbnb Luxe */
+  if (!isConnected) {
+    return (
+      <div className="mx-auto max-w-5xl py-2 sm:py-6 animate-fade-up">
+        <section className="grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-sm">
+          {/* Colonne gauche : photo gaal.webp plein cadre lumineux + vague douce */}
+          <div className="relative lg:col-span-6 min-h-[340px] lg:min-h-[540px] flex flex-col justify-between overflow-hidden bg-[#E6EEF1]">
+            <img
+              src="/images/gaal.webp"
+              alt="Pirogue sénégalaise traditionnelle gaal peinte sur la plage"
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            />
+            <CompassRose className="absolute right-5 top-5 h-24 w-24 text-white/65 drop-shadow-xs pointer-events-none" />
 
-          {/* Cartouche éditorial clair translucide en bas pour préserver les couleurs vives de la pirogue */}
-          <div className="relative m-4 sm:m-6 rounded-lg border border-white/80 bg-white/88 backdrop-blur-md p-5 sm:p-6 shadow-md space-y-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#F7ECE4] border border-[#DFC4B0] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#7A4322]">
-              Patrimoine Maritime du Sénégal
+            <div className="relative m-6 rounded-2xl border border-white/80 bg-white/90 backdrop-blur-md p-5 shadow-sm max-w-sm space-y-2">
+              <span className="inline-flex rounded-full bg-[#F7ECE4] border border-[#DFC4B0] px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#A65E32]">
+                Patrimoine Maritime du Sénégal
+              </span>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-[#20424C]">
+                Protéger la pêche artisanale, sécuriser la mer.
+              </h1>
+              <p className="text-xs sm:text-sm text-[#5A5855] leading-relaxed">
+                Suivi des pirogues <em>gaal</em>, alertes en mer, traçabilité par QR code et cours
+                des marchés côtiers.
+              </p>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-[#20424C]">
-              Protéger la pêche artisanale, sécuriser la mer.
-            </h1>
-            <p className="max-w-xl text-xs sm:text-sm text-[#354050] leading-relaxed">
-              SenFish relie les pirogues <em>gaal</em>, les autorités maritimes et les consommateurs
-              autour d’une plateforme claire et accueillante : suivi en mer, secours rapides,
-              traçabilité par QR code et prix des marchés côtiers.
-            </p>
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-semibold">
-              <span className="rounded-full bg-[#E6EEF1] text-[#20424C] px-2.5 py-1">Balises sécurisées</span>
-              <span className="rounded-full bg-[#EAF0E5] text-[#5E7250] px-2.5 py-1">5 Aires Marines Protégées</span>
-              <span className="rounded-full bg-[#F7ECE4] text-[#7A4322] px-2.5 py-1">Historique infalsifiable</span>
+
+            <div className="relative inset-x-0 bottom-0">
+              <OceanWaveScene variant="panel" showPirogue bottomColor="#FFFFFF" height={72} />
             </div>
           </div>
-        </div>
 
-        {/* Colonne Connexion / Inscription */}
-        <div className="lg:col-span-5 flex flex-col justify-between bg-white">
-          <GaalRibbon height={4} className="lg:hidden" />
-          <div className="p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="inline-flex rounded border border-[#DDD7CD] bg-[#F2EFE9] p-0.5 text-xs font-semibold">
-                <button
-                  onClick={() => setAuthTab('login')}
-                  className={`rounded px-3 py-1.5 cursor-pointer ${
-                    authTab === 'login' ? 'bg-white text-[#20424C] shadow-xs' : 'text-[#5A5855]'
-                  }`}
-                >
-                  Connexion
-                </button>
-                <button
-                  onClick={() => setAuthTab('register')}
-                  className={`rounded px-3 py-1.5 cursor-pointer ${
-                    authTab === 'register' ? 'bg-white text-[#20424C] shadow-xs' : 'text-[#5A5855]'
-                  }`}
-                >
-                  Inscription Pêcheur
-                </button>
-              </div>
-              {user.role !== 'VISITEUR' && (
-                <button
-                  onClick={onLogout}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#B3392B] hover:underline cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Déconnexion
-                </button>
-              )}
+          {/* Colonne droite : formulaire épuré avec boutons pilules */}
+          <div className="lg:col-span-6 flex flex-col justify-center p-7 sm:p-10 space-y-6 bg-white">
+            <div className="space-y-2">
+              <h2 className="font-display text-2xl font-bold text-[#20424C]">
+                {authTab === 'login' ? 'Bienvenue sur SenFish' : 'Rejoindre la communauté'}
+              </h2>
+              <p className="text-sm text-[#5A5855]">
+                {authTab === 'login'
+                  ? 'Connectez-vous pour accéder à votre espace maritime.'
+                  : 'Créez votre compte pêcheur en quelques instants.'}
+              </p>
+            </div>
+
+            <div className="inline-flex w-fit rounded-full border border-[#DDD7CD] bg-[#F2EFE9] p-1 text-xs font-semibold">
+              <button
+                onClick={() => setAuthTab('login')}
+                className={`rounded-full px-5 py-2 transition cursor-pointer ${
+                  authTab === 'login'
+                    ? 'bg-white text-[#20424C] shadow-xs'
+                    : 'text-[#5A5855] hover:text-[#20424C]'
+                }`}
+              >
+                Connexion
+              </button>
+              <button
+                onClick={() => setAuthTab('register')}
+                className={`rounded-full px-5 py-2 transition cursor-pointer ${
+                  authTab === 'register'
+                    ? 'bg-white text-[#20424C] shadow-xs'
+                    : 'text-[#5A5855] hover:text-[#20424C]'
+                }`}
+              >
+                Inscription
+              </button>
             </div>
 
             {authTab === 'login' ? (
-              <form onSubmit={(e) => void handleLogin(e)} className="space-y-3">
+              <form onSubmit={(e) => void handleLogin(e)} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#5A5855] mb-1">
-                    Email professionnel ou pêcheur
+                  <label className="block text-xs font-semibold text-[#5A5855] mb-1.5">
+                    Adresse email
                   </label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded border border-[#DDD7CD] bg-[#FAF8F4] px-3 py-2 text-sm focus:border-[#2F5E6B] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#DDD7CD] bg-[#FAF8F4] px-4 py-3 text-sm text-[#26282A] focus:border-[#2F5E6B] focus:bg-white focus:outline-none transition"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#5A5855] mb-1">
+                  <label className="block text-xs font-semibold text-[#5A5855] mb-1.5">
                     Mot de passe
                   </label>
                   <input
@@ -246,21 +254,21 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded border border-[#DDD7CD] bg-[#FAF8F4] px-3 py-2 text-sm focus:border-[#2F5E6B] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#DDD7CD] bg-[#FAF8F4] px-4 py-3 text-sm text-[#26282A] focus:border-[#2F5E6B] focus:bg-white focus:outline-none transition"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded bg-[#20424C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#2F5E6B] cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#20424C] px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#2F5E6B] cursor-pointer"
                 >
                   <Lock className="h-4 w-4" />
                   Se connecter
                 </button>
               </form>
             ) : (
-              <form onSubmit={(e) => void handleRegister(e)} className="space-y-3">
+              <form onSubmit={(e) => void handleRegister(e)} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#5A5855] mb-1">
+                  <label className="block text-xs font-semibold text-[#5A5855] mb-1.5">
                     Nom complet
                   </label>
                   <input
@@ -269,22 +277,24 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Ex: Moussa Fall"
-                    className="w-full rounded border border-[#DDD7CD] bg-[#FAF8F4] px-3 py-2 text-sm focus:border-[#2F5E6B] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#DDD7CD] bg-[#FAF8F4] px-4 py-3 text-sm text-[#26282A] focus:border-[#2F5E6B] focus:bg-white focus:outline-none transition"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#5A5855] mb-1">Email</label>
+                  <label className="block text-xs font-semibold text-[#5A5855] mb-1.5">
+                    Adresse email
+                  </label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded border border-[#DDD7CD] bg-[#FAF8F4] px-3 py-2 text-sm focus:border-[#2F5E6B] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#DDD7CD] bg-[#FAF8F4] px-4 py-3 text-sm text-[#26282A] focus:border-[#2F5E6B] focus:bg-white focus:outline-none transition"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#5A5855] mb-1">
+                    <label className="block text-xs font-semibold text-[#5A5855] mb-1.5">
                       Téléphone
                     </label>
                     <input
@@ -292,12 +302,12 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+221 77..."
-                      className="w-full rounded border border-[#DDD7CD] bg-[#FAF8F4] px-3 py-2 text-sm focus:border-[#2F5E6B] focus:bg-white focus:outline-none"
+                      className="w-full rounded-xl border border-[#DDD7CD] bg-[#FAF8F4] px-4 py-3 text-sm text-[#26282A] focus:border-[#2F5E6B] focus:bg-white focus:outline-none transition"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#5A5855] mb-1">
-                      Mot de passe (≥8)
+                    <label className="block text-xs font-semibold text-[#5A5855] mb-1.5">
+                      Mot de passe (8+ car.)
                     </label>
                     <input
                       type="password"
@@ -305,50 +315,45 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                       minLength={8}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full rounded border border-[#DDD7CD] bg-[#FAF8F4] px-3 py-2 text-sm focus:border-[#2F5E6B] focus:bg-white focus:outline-none"
+                      className="w-full rounded-xl border border-[#DDD7CD] bg-[#FAF8F4] px-4 py-3 text-sm text-[#26282A] focus:border-[#2F5E6B] focus:bg-white focus:outline-none transition"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded bg-[#5E7250] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#47593B] cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#5E7250] px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#47593B] cursor-pointer"
                 >
                   <UserPlus className="h-4 w-4" />
-                  Créer un compte pêcheur
+                  Créer mon compte pêcheur
                 </button>
               </form>
             )}
 
             {authFeedback && (
-              <div className="rounded bg-[#EAF0E5] border border-[#C8D6BC] px-3 py-2 text-xs text-[#47593B]">
+              <div className="rounded-xl border border-[#C8D6BC] bg-[#EAF0E5] px-4 py-3 text-xs text-[#47593B]">
                 {authFeedback}
               </div>
             )}
 
-            {/* Sélecteur rapide de profil pour explorer la plateforme */}
-            <div className="border-t border-[#E8E3DA] pt-3">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-[#5A5855] mb-2">
-                Explorer selon votre profil (Actif : {ROLE_LABELS[user.role]})
+            {/* Accès démo discret */}
+            <div className="border-t border-[#E8E3DA] pt-5 space-y-2.5">
+              <div className="text-[11px] font-medium text-[#5A5855]">
+                Accès rapide de démonstration :
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {(
                   [
                     'ADMIN',
                     'AUTORITE_MARITIME',
                     'INSPECTEUR_HALIEUTIQUE',
                     'PECHEUR',
-                    'VISITEUR',
                   ] as UserRole[]
                 ).map((r) => (
                   <button
                     key={r}
                     type="button"
                     onClick={() => onQuickSwitchRole(r)}
-                    className={`rounded border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
-                      user.role === r
-                        ? 'border-[#20424C] bg-[#20424C] text-white'
-                        : 'border-[#DDD7CD] bg-[#FAF8F4] text-[#5A5855] hover:bg-[#E6EEF1]'
-                    }`}
+                    className="rounded-full border border-[#DDD7CD] bg-[#FAF8F4] px-3 py-1.5 text-[11px] font-semibold text-[#5A5855] transition hover:border-[#2F5E6B] hover:bg-white hover:text-[#20424C] cursor-pointer"
                   >
                     {ROLE_LABELS[r]}
                   </button>
@@ -356,35 +361,151 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
               </div>
             </div>
           </div>
+        </section>
+      </div>
+    );
+  }
 
-          <div className="bg-gradient-to-b from-[#FAF8F4] to-[#E6F4FA] border-t border-[#E8E3DA]">
-            <OceanWaveScene variant="panel" showPirogue bottomColor="#E6F4FA" height={72} />
+  /* Espace connecté : en-tête épuré + barre d'onglets pilules */
+  const adminTabs: { id: AdminSection; label: string; icon: React.ReactNode; count?: number }[] = [
+    { id: 'flotte', label: 'Flotte', icon: <Ship className="h-4 w-4" />, count: vessels.length },
+    {
+      id: 'balises',
+      label: 'Balises',
+      icon: <Cpu className="h-4 w-4" />,
+      count: iotDevices.length,
+    },
+    { id: 'seuils', label: 'Seuils', icon: <SlidersHorizontal className="h-4 w-4" /> },
+    {
+      id: 'historique',
+      label: 'Historique',
+      icon: <FileText className="h-4 w-4" />,
+      count: auditLogs.length,
+    },
+  ];
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-8 animate-fade-up pb-8">
+      {/* Carte de profil connectée + changement de rôle discret */}
+      <section className="overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-sm">
+        <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF0E5] px-3 py-1 text-[11px] font-semibold text-[#5E7250]">
+              <Shield className="h-3.5 w-3.5" />
+              {ROLE_LABELS[user.role]}
+            </span>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#20424C]">
+              Bonjour, {user.full_name}
+            </h1>
+            <p className="text-sm text-[#5A5855]">{user.email}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  'ADMIN',
+                  'AUTORITE_MARITIME',
+                  'INSPECTEUR_HALIEUTIQUE',
+                  'PECHEUR',
+                ] as UserRole[]
+              ).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => onQuickSwitchRole(r)}
+                  className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+                    user.role === r
+                      ? 'border-[#20424C] bg-[#20424C] text-white'
+                      : 'border-[#DDD7CD] bg-[#FAF8F4] text-[#5A5855] hover:bg-[#F2EFE9]'
+                  }`}
+                >
+                  {ROLE_LABELS[r]}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={onLogout}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E3BEB8] bg-[#FAEAE7]/60 px-4 py-1.5 text-xs font-semibold text-[#B3392B] transition hover:bg-[#FAEAE7] cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Déconnexion
+            </button>
           </div>
         </div>
+        <GaalRibbon height={3} />
       </section>
 
-      {/* Flotte & Balises sécurisées */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Gestion de la flotte */}
-        <section className="rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-bold text-[#20424C] flex items-center gap-2">
-              <Ship className="h-4 w-4 text-[#2F5E6B]" />
-              Flotte enregistrée ({vessels.length})
-            </h2>
-            <span className="text-[11px] text-[#5A5855]">Pirogues &amp; chalutiers</span>
+      {authFeedback && (
+        <div className="rounded-2xl border border-[#C8D6BC] bg-[#EAF0E5] px-5 py-3 text-xs font-medium text-[#47593B]">
+          {authFeedback}
+        </div>
+      )}
+
+      {/* Barre d'onglets pilules propres */}
+      <div className="flex justify-center">
+        <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-[#DDD7CD] bg-[#F2EFE9] p-1.5">
+          {adminTabs.map((tab) => {
+            const active = adminSection === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setAdminSection(tab.id)}
+                className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                  active
+                    ? 'bg-white text-[#20424C] shadow-xs'
+                    : 'text-[#5A5855] hover:text-[#20424C]'
+                }`}
+              >
+                {tab.icon}
+                {tab.label}
+                {typeof tab.count === 'number' && (
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      active ? 'bg-[#E6EEF1] text-[#20424C]' : 'bg-[#E8E3DA] text-[#5A5855]'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Onglet 1 : Flotte */}
+      {adminSection === 'flotte' && (
+        <section className="rounded-3xl border border-[#DDD7CD] bg-white p-6 sm:p-8 shadow-xs space-y-6 animate-fade-up">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-[#20424C]">
+                Flotte enregistrée
+              </h2>
+              <p className="mt-1 text-sm text-[#5A5855]">
+                Pirogues artisanales et chalutiers suivis sur le littoral sénégalais.
+              </p>
+            </div>
+            <span className="rounded-full bg-[#E6EEF1] px-3.5 py-1 text-xs font-semibold text-[#20424C]">
+              {vessels.length} embarcation{vessels.length > 1 ? 's' : ''}
+            </span>
           </div>
 
-          <div className="divide-y divide-[#E8E3DA] max-h-56 overflow-y-auto border rounded border-[#E8E3DA]">
+          <div className="divide-y divide-[#E8E3DA] rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4]/50 overflow-hidden">
             {vessels.map((v) => (
-              <div key={v.id} className="flex items-center justify-between px-3 py-2 text-xs">
+              <div
+                key={v.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-white transition"
+              >
                 <div>
-                  <div className="font-semibold text-[#26282A]">{v.name}</div>
-                  <div className="font-mono text-[11px] text-[#5A5855]">
-                    {v.registration_number} · {v.home_port_code}
+                  <div className="font-display text-base font-bold text-[#20424C]">{v.name}</div>
+                  <div className="mt-0.5 text-xs text-[#5A5855]">
+                    Immatriculation <span className="font-semibold">{v.registration_number}</span>
+                    <span className="mx-2 text-[#DDD7CD]">·</span>
+                    Port d&apos;attache : {v.home_port_code}
                   </div>
                 </div>
-                <span className="rounded bg-[#E6EEF1] px-2 py-0.5 text-[11px] font-semibold text-[#20424C]">
+                <span className="rounded-full border border-[#BCCCD2] bg-[#E6EEF1] px-3.5 py-1 text-xs font-semibold text-[#20424C]">
                   {VESSEL_TYPE_LABELS[v.vessel_type]}
                 </span>
               </div>
@@ -407,102 +528,120 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                 setVName('');
                 setVReg('');
               }}
-              className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E8E3DA]"
+              className="rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] p-5 space-y-4"
             >
-              <input
-                type="text"
-                value={vName}
-                onChange={(e) => setVName(e.target.value)}
-                placeholder="Nom embarcation"
-                className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-1.5 text-xs"
-              />
-              <input
-                type="text"
-                value={vReg}
-                onChange={(e) => setVReg(e.target.value)}
-                placeholder="Immatriculation (SN-...)"
-                className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-1.5 text-xs font-mono"
-              />
-              <select
-                value={isAdmin ? vType : 'PIROGUE'}
-                disabled={!isAdmin}
-                onChange={(e) => setVType(e.target.value as VesselType)}
-                className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-1.5 text-xs"
-              >
-                <option value="PIROGUE">PIROGUE</option>
-                {isAdmin && <option value="CHALUTIER">CHALUTIER</option>}
-              </select>
-              <select
-                value={vPort}
-                onChange={(e) => setVPort(e.target.value)}
-                className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-1.5 text-xs"
-              >
-                {landingSites.map((s) => (
-                  <option key={s.code} value={s.code}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+              <div className="font-display text-base font-bold text-[#20424C]">
+                Ajouter une embarcation
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <input
+                  type="text"
+                  value={vName}
+                  onChange={(e) => setVName(e.target.value)}
+                  placeholder="Nom de l’embarcation"
+                  className="rounded-xl border border-[#DDD7CD] bg-white px-3.5 py-2.5 text-sm focus:border-[#2F5E6B] focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={vReg}
+                  onChange={(e) => setVReg(e.target.value)}
+                  placeholder="Immatriculation (SN-...)"
+                  className="rounded-xl border border-[#DDD7CD] bg-white px-3.5 py-2.5 text-sm focus:border-[#2F5E6B] focus:outline-none"
+                />
+                <select
+                  value={isAdmin ? vType : 'PIROGUE'}
+                  disabled={!isAdmin}
+                  onChange={(e) => setVType(e.target.value as VesselType)}
+                  className="rounded-xl border border-[#DDD7CD] bg-white px-3.5 py-2.5 text-sm focus:border-[#2F5E6B] focus:outline-none"
+                >
+                  <option value="PIROGUE">Pirogue</option>
+                  {isAdmin && <option value="CHALUTIER">Chalutier</option>}
+                </select>
+                <select
+                  value={vPort}
+                  onChange={(e) => setVPort(e.target.value)}
+                  className="rounded-xl border border-[#DDD7CD] bg-white px-3.5 py-2.5 text-sm focus:border-[#2F5E6B] focus:outline-none"
+                >
+                  {landingSites.map((s) => (
+                    <option key={s.code} value={s.code}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <button
                 type="submit"
-                className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded bg-[#2F5E6B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#20424C] cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2F5E6B] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#20424C] cursor-pointer"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
                 Enregistrer l’embarcation
               </button>
             </form>
           )}
         </section>
+      )}
 
-        {/* Provisionnement Balises sécurisées */}
-        <section className="rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-bold text-[#20424C] flex items-center gap-2">
-              <Cpu className="h-4 w-4 text-[#5E7250]" />
-              Balises embarquées sécurisées ({iotDevices.length})
-            </h2>
-            <span className="text-[11px] font-medium text-[#5E7250]">Signal authentifié</span>
+      {/* Onglet 2 : Balises */}
+      {adminSection === 'balises' && (
+        <section className="rounded-3xl border border-[#DDD7CD] bg-white p-6 sm:p-8 shadow-xs space-y-6 animate-fade-up">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-[#20424C]">
+                Balises embarquées
+              </h2>
+              <p className="mt-1 text-sm text-[#5A5855]">
+                Équipements de suivi, sondes de fraîcheur et balises de détresse en service.
+              </p>
+            </div>
+            <span className="rounded-full bg-[#EAF0E5] px-3.5 py-1 text-xs font-semibold text-[#5E7250]">
+              Signal vérifié
+            </span>
           </div>
 
           {oneTimeSecret && (
-            <div className="rounded-md border border-[#A65E32] bg-[#F7ECE4] p-3 text-xs space-y-1.5">
-              <div className="flex items-center gap-1.5 font-bold text-[#7A4322]">
-                <AlertTriangle className="h-4 w-4" />
-                Code d’activation unique (à conserver) — {oneTimeSecret.deviceId}
+            <div className="rounded-2xl border border-[#DFC4B0] bg-[#F7ECE4] p-5 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#A65E32]">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                Code d’activation unique — {oneTimeSecret.deviceId}
               </div>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 truncate rounded bg-white px-2 py-1 font-mono text-[11px] text-[#26282A] border border-[#DFC4B0]">
+              <div className="flex flex-wrap items-center gap-2">
+                <code className="flex-1 min-w-[200px] truncate rounded-xl bg-white px-3.5 py-2 text-xs text-[#26282A] border border-[#DFC4B0]">
                   {oneTimeSecret.secret}
                 </code>
                 <button
                   onClick={() => void handleCopySecret()}
-                  className="inline-flex items-center gap-1 rounded bg-[#7A4322] px-2 py-1 text-[11px] font-semibold text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#A65E32] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
                 >
-                  {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   {copied ? 'Copié' : 'Copier'}
                 </button>
               </div>
               <button
                 onClick={() => setOneTimeSecret(null)}
-                className="text-[11px] underline text-[#7A4322] cursor-pointer"
+                className="text-xs underline text-[#A65E32] cursor-pointer"
               >
-                J’ai noté ce code — masquer maintenant
+                J’ai bien noté ce code — masquer maintenant
               </button>
             </div>
           )}
 
-          <div className="divide-y divide-[#E8E3DA] max-h-48 overflow-y-auto border rounded border-[#E8E3DA]">
+          <div className="divide-y divide-[#E8E3DA] rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4]/50 overflow-hidden">
             {iotDevices.map((d) => (
-              <div key={d.id} className="flex items-center justify-between px-3 py-2 text-xs gap-2">
+              <div
+                key={d.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-white transition"
+              >
                 <div className="min-w-0">
-                  <div className="font-mono font-bold text-[#26282A] truncate">{d.device_id}</div>
-                  <div className="text-[11px] text-[#5A5855] truncate">
-                    {DEVICE_TYPE_LABELS[d.device_type]} · {d.vessel_name}
+                  <div className="font-semibold text-sm text-[#20424C]">{d.device_id}</div>
+                  <div className="mt-0.5 text-xs text-[#5A5855]">
+                    {DEVICE_TYPE_LABELS[d.device_type]}
+                    <span className="mx-2 text-[#DDD7CD]">·</span>
+                    {d.vessel_name}
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-3 shrink-0">
                   <span
-                    className={`rounded px-2 py-0.5 text-[10px] font-semibold ${
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
                       d.status === 'ACTIVE'
                         ? 'bg-[#EAF0E5] text-[#5E7250]'
                         : 'bg-[#FAEAE7] text-[#B3392B]'
@@ -513,7 +652,7 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                   {d.status === 'ACTIVE' && canManageFleet && (
                     <button
                       onClick={() => onRevokeDevice(d.device_id)}
-                      className="text-[11px] text-[#B3392B] hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[#B3392B] hover:underline cursor-pointer"
                     >
                       Révoquer
                     </button>
@@ -524,75 +663,88 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
           </div>
 
           {canManageFleet && (
-            <form onSubmit={handleProvision} className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E8E3DA]">
-              <input
-                type="text"
-                value={devId}
-                onChange={(e) => setDevId(e.target.value)}
-                placeholder="ID balise (optionnel)"
-                className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-1.5 text-xs font-mono"
-              />
-              <select
-                value={devType}
-                onChange={(e) => setDevType(e.target.value as IotDevice['device_type'])}
-                className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-1.5 text-xs"
-              >
-                <option value="GPS_AIS">Suivi GPS</option>
-                <option value="COLD_CHAIN_PROBE">Sonde de fraîcheur</option>
-                <option value="SOS_BEACON">Balise de détresse</option>
-              </select>
-              <select
-                value={devVessel}
-                onChange={(e) => setDevVessel(e.target.value)}
-                className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-1.5 text-xs"
-              >
-                {vessels.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.name}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="text"
-                value={devLabel}
-                onChange={(e) => setDevLabel(e.target.value)}
-                placeholder="Nom de la balise"
-                className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-1.5 text-xs"
-              />
+            <form
+              onSubmit={handleProvision}
+              className="rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] p-5 space-y-4"
+            >
+              <div className="font-display text-base font-bold text-[#20424C]">
+                Associer une nouvelle balise
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <input
+                  type="text"
+                  value={devId}
+                  onChange={(e) => setDevId(e.target.value)}
+                  placeholder="Identifiant (optionnel)"
+                  className="rounded-xl border border-[#DDD7CD] bg-white px-3.5 py-2.5 text-sm focus:border-[#2F5E6B] focus:outline-none"
+                />
+                <select
+                  value={devType}
+                  onChange={(e) => setDevType(e.target.value as IotDevice['device_type'])}
+                  className="rounded-xl border border-[#DDD7CD] bg-white px-3.5 py-2.5 text-sm focus:border-[#2F5E6B] focus:outline-none"
+                >
+                  <option value="GPS_AIS">Suivi GPS</option>
+                  <option value="COLD_CHAIN_PROBE">Sonde de fraîcheur</option>
+                  <option value="SOS_BEACON">Balise de détresse</option>
+                </select>
+                <select
+                  value={devVessel}
+                  onChange={(e) => setDevVessel(e.target.value)}
+                  className="rounded-xl border border-[#DDD7CD] bg-white px-3.5 py-2.5 text-sm focus:border-[#2F5E6B] focus:outline-none"
+                >
+                  {vessels.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  value={devLabel}
+                  onChange={(e) => setDevLabel(e.target.value)}
+                  placeholder="Libellé de la balise"
+                  className="rounded-xl border border-[#DDD7CD] bg-white px-3.5 py-2.5 text-sm focus:border-[#2F5E6B] focus:outline-none"
+                />
+              </div>
               <button
                 type="submit"
-                className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded bg-[#5E7250] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#47593B] cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#5E7250] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#47593B] cursor-pointer"
               >
-                <KeyRound className="h-3.5 w-3.5" />
+                <KeyRound className="h-4 w-4" />
                 Enregistrer &amp; générer un code d’activation
               </button>
             </form>
           )}
         </section>
-      </div>
+      )}
 
-      {/* Seuils de vigilance & Historique d'activité protégé */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section className="lg:col-span-6 rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs space-y-3">
-          <h2 className="font-display text-base font-bold text-[#20424C] flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-[#A65E32]" />
-            Paramètres de vigilance &amp; seuils
-          </h2>
-          <div className="space-y-2">
+      {/* Onglet 3 : Seuils */}
+      {adminSection === 'seuils' && (
+        <section className="rounded-3xl border border-[#DDD7CD] bg-white p-6 sm:p-8 shadow-xs space-y-6 animate-fade-up">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-[#20424C]">
+              Paramètres de vigilance
+            </h2>
+            <p className="mt-1 text-sm text-[#5A5855]">
+              Ajustez les seuils utilisés pour déclencher les alertes de fraîcheur et de sécurité.
+            </p>
+          </div>
+
+          <div className="space-y-3">
             {thresholds.map((th) => {
               const draft = draftThresholds[th.key] ?? String(th.value_numeric);
               return (
                 <div
                   key={th.key}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#E8E3DA] bg-[#FAF8F4] px-3 py-2 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] px-5 py-4"
                 >
-                  <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-[#26282A]">{th.description}</div>
-                    <div className="text-[11px] text-[#5A5855]">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="font-semibold text-sm text-[#20424C]">{th.description}</div>
+                    <div className="text-xs text-[#5A5855]">
                       Plage autorisée : {th.min_allowed} à {th.max_allowed} {th.unit}
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     <input
                       type="number"
                       step="0.5"
@@ -601,9 +753,9 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                       onChange={(e) =>
                         setDraftThresholds((p) => ({ ...p, [th.key]: e.target.value }))
                       }
-                      className="w-20 rounded border border-[#DDD7CD] bg-white px-2 py-1 font-mono text-xs disabled:opacity-60"
+                      className="w-24 rounded-xl border border-[#DDD7CD] bg-white px-3 py-2 text-sm font-semibold text-[#20424C] tabular-nums disabled:opacity-60"
                     />
-                    <span className="text-[11px] text-[#5A5855]">{th.unit}</span>
+                    <span className="text-xs font-medium text-[#5A5855] w-10">{th.unit}</span>
                     {isAdmin && (
                       <button
                         onClick={() => {
@@ -612,9 +764,9 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                             onUpdateThreshold(th.key, num);
                           }
                         }}
-                        className="rounded bg-[#20424C] px-2 py-1 text-[11px] font-semibold text-white cursor-pointer"
+                        className="rounded-full bg-[#20424C] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#2F5E6B] cursor-pointer"
                       >
-                        OK
+                        Appliquer
                       </button>
                     )}
                   </div>
@@ -623,42 +775,50 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
             })}
           </div>
         </section>
+      )}
 
-        <section className="lg:col-span-6 rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-bold text-[#20424C] flex items-center gap-2">
-              <FileText className="h-4 w-4 text-[#B3392B]" />
-              Journal d’activité protégé
-            </h2>
-            <span className="inline-flex items-center gap-1 rounded bg-[#EAF0E5] px-2 py-0.5 text-[10px] font-semibold text-[#5E7250]">
-              <Shield className="h-3 w-3" />
-              Historique infalsifiable
+      {/* Onglet 4 : Historique */}
+      {adminSection === 'historique' && (
+        <section className="rounded-3xl border border-[#DDD7CD] bg-white p-6 sm:p-8 shadow-xs space-y-6 animate-fade-up">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-[#20424C]">
+                Historique des actions
+              </h2>
+              <p className="mt-1 text-sm text-[#5A5855]">
+                Suivi chronologique protégé des opérations importantes.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF0E5] px-3.5 py-1 text-xs font-semibold text-[#5E7250]">
+              <Shield className="h-3.5 w-3.5" />
+              Journal protégé
             </span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+
+          <div className="overflow-x-auto rounded-2xl border border-[#E8E3DA]">
+            <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#DDD7CD] text-[11px] text-[#5A5855]">
-                  <th className="py-1.5 pr-2">Événement</th>
-                  <th className="py-1.5 pr-2">Profil</th>
-                  <th className="py-1.5">Heure</th>
+                <tr className="border-b border-[#E8E3DA] bg-[#FAF8F4] text-xs font-semibold text-[#5A5855]">
+                  <th className="py-3.5 px-5">Événement</th>
+                  <th className="py-3.5 px-5">Profil</th>
+                  <th className="py-3.5 px-5 text-right">Date &amp; heure</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E8E3DA]">
                 {auditLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-[#FAF8F4]">
-                    <td className="py-2 pr-2">
-                      <div className="font-semibold text-[#26282A]">
+                  <tr key={log.id} className="hover:bg-[#FAF8F4]/70 transition">
+                    <td className="py-3.5 px-5">
+                      <div className="font-semibold text-[#20424C]">
                         {log.action.replaceAll('_', ' ')}
                       </div>
-                      <div className="text-[11px] text-[#8F887F] truncate max-w-[200px]">
+                      <div className="text-xs text-[#5A5855] truncate max-w-[260px]">
                         Réf. {log.entity_id}
                       </div>
                     </td>
-                    <td className="py-2 pr-2 text-[11px] text-[#20424C] font-medium">
+                    <td className="py-3.5 px-5 text-xs font-semibold text-[#2F5E6B]">
                       {ROLE_LABELS[log.actor_role as UserRole] ?? log.actor_role}
                     </td>
-                    <td className="py-2 font-mono text-[10px] text-[#5A5855] whitespace-nowrap">
+                    <td className="py-3.5 px-5 text-right text-xs text-[#5A5855] whitespace-nowrap tabular-nums">
                       {formatUtcTime(log.created_at)}
                     </td>
                   </tr>
@@ -667,7 +827,7 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
             </table>
           </div>
         </section>
-      </div>
+      )}
     </div>
   );
 };

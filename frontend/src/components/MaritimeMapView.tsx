@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   Anchor,
   Compass,
-  Layers,
   Navigation,
   Radio,
   ShieldAlert,
@@ -55,7 +54,9 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
   const [selectedVessel, setSelectedVessel] = useState<Vessel | null>(vessels[1] ?? vessels[0] ?? null);
   const [selectedZone, setSelectedZone] = useState<ProtectedZone | null>(null);
 
-  const openSosCount = sosAlerts.filter((a) => a.status === 'OUVERTE' || a.status === 'SECOURS_EN_COURS').length;
+  const openSosCount = sosAlerts.filter(
+    (a) => a.status === 'OUVERTE' || a.status === 'SECOURS_EN_COURS',
+  ).length;
   const iuuFlagCount = vessels.filter((v) => v.status_flag === 'IUU').length;
 
   useEffect(() => {
@@ -69,13 +70,11 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
       zoomControl: true,
     });
 
-    // Fond cartographique OpenStreetMap lumineux + fallback propre si hors ligne
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors · SenFish Sénégal',
       maxZoom: 18,
     }).addTo(map);
 
-    // Ligne côtière sénégalaise de fallback vectoriel (Saint-Louis -> Kafountine)
     L.polyline(
       [
         [16.05, -16.48],
@@ -162,9 +161,9 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
       landingSites.forEach((site) => {
         const icon = L.divIcon({
           className: 'senfish-marker-icon',
-          html: `<div style="display:flex;align-items:center;gap:4px;transform:translate(-6px,-6px);">
-            <span style="width:10px;height:10px;border-radius:9999px;background:#20424C;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.35);"></span>
-            <span style="font-size:10px;font-weight:700;color:#20424C;background:rgba(255,255,255,0.92);padding:1px 5px;border-radius:3px;border:1px solid #DDD7CD;white-space:nowrap;">${site.name}</span>
+          html: `<div style="display:flex;align-items:center;gap:5px;transform:translate(-6px,-6px);">
+            <span style="width:10px;height:10px;border-radius:9999px;background:#20424C;border:2px solid #FAF8F4;box-shadow:0 2px 6px rgba(32,66,76,0.35);"></span>
+            <span style="font-size:10px;font-weight:700;color:#20424C;background:rgba(250,248,244,0.95);padding:2px 7px;border-radius:9999px;border:1px solid #DDD7CD;white-space:nowrap;">${site.name}</span>
           </div>`,
         });
         L.marker([site.latitude, site.longitude], { icon }).addTo(groups.sites);
@@ -181,29 +180,28 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
         const isWarn = vessel.status_flag === 'WARNING';
         const color = isSos
           ? '#B3392B'
-          : isIuu
+          : isIuu || isWarn
             ? '#A65E32'
-            : isWarn
-              ? '#A65E32'
-              : vessel.vessel_type === 'CHALUTIER'
-                ? '#4D818A'
-                : '#2F5E6B';
-        const shape = vessel.vessel_type === 'CHALUTIER' ? 'border-radius:3px;' : 'border-radius:9999px;';
+            : vessel.vessel_type === 'CHALUTIER'
+              ? '#4D818A'
+              : '#2F5E6B';
+        const shape =
+          vessel.vessel_type === 'CHALUTIER' ? 'border-radius:4px;' : 'border-radius:9999px;';
         const pingHtml = isSos
-          ? `<span class="animate-sos-ping" style="position:absolute;inset:-4px;border-radius:9999px;background:#B3392B;opacity:0.6;"></span>`
+          ? `<span class="animate-sos-ping" style="position:absolute;inset:-5px;border-radius:9999px;background:#B3392B;opacity:0.55;"></span>`
           : '';
         const icon = L.divIcon({
           className: 'senfish-marker-icon',
-          html: `<div style="position:relative;width:24px;height:24px;display:flex;align-items:center;justify-content:center;transform:translate(-12px,-12px);cursor:pointer;">
+          html: `<div style="position:relative;width:26px;height:26px;display:flex;align-items:center;justify-content:center;transform:translate(-13px,-13px);cursor:pointer;">
             ${pingHtml}
-            <div style="position:relative;width:16px;height:16px;background:${color};border:2.5px solid #FFFFFF;box-shadow:0 2px 6px rgba(23,28,34,0.35);${shape}"></div>
+            <div style="position:relative;width:16px;height:16px;background:${color};border:2.5px solid #FAF8F4;box-shadow:0 2px 8px rgba(38,40,42,0.32);${shape}"></div>
           </div>`,
         });
         const marker = L.marker(
           [vessel.last_position.latitude, vessel.last_position.longitude],
           { icon },
         );
-        marker.bindTooltip(`${vessel.name} (${vessel.registration_number})`, { direction: 'top' });
+        marker.bindTooltip(`${vessel.name} · ${vessel.registration_number}`, { direction: 'top' });
         marker.on('click', () => {
           setSelectedVessel(vessel);
           setSelectedZone(null);
@@ -250,380 +248,389 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
     },
   ];
 
+  const vesselStatusTone = (status?: string) => {
+    if (status === 'SOS') return 'bg-[#B3392B]/10 text-[#B3392B] border-[#B3392B]/25';
+    if (status === 'IUU' || status === 'WARNING') {
+      return 'bg-[#A65E32]/10 text-[#A65E32] border-[#A65E32]/25';
+    }
+    return 'bg-[#5E7250]/10 text-[#5E7250] border-[#5E7250]/25';
+  };
+
+  const vesselStatusShort = (status?: string) => {
+    if (status === 'SOS') return 'SOS actif';
+    if (status === 'IUU') return 'À vérifier';
+    if (status === 'WARNING') return 'Vigilance';
+    return 'En mer';
+  };
+
+  const layerToggles = [
+    {
+      id: 'amp',
+      label: '5 Aires Marines Protégées',
+      dot: '#5E7250',
+      active: showAmp,
+      toggle: () => setShowAmp((v) => !v),
+    },
+    {
+      id: 'band6nm',
+      label: 'Bande artisanale 6 NM',
+      dot: '#A65E32',
+      active: showBand6nm,
+      toggle: () => setShowBand6nm((v) => !v),
+    },
+    {
+      id: 'vessels',
+      label: `Flotte (${vessels.length})`,
+      dot: '#2F5E6B',
+      active: showVessels,
+      toggle: () => setShowVessels((v) => !v),
+    },
+    {
+      id: 'sites',
+      label: `${landingSites.length} Débarcadères`,
+      dot: '#20424C',
+      active: showSites,
+      toggle: () => setShowSites((v) => !v),
+    },
+  ];
+
   return (
-    <div className="space-y-4 animate-fade-up">
-      {/* Bannière d'accueil maritime lumineuse avec vagues atlantiques parallaxe */}
-      <section className="overflow-hidden rounded-lg border border-[#CFE2F0] bg-gradient-to-br from-[#F0F8FD] via-[#FFFFFF] to-[#E6F4FA] shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-4 px-5 pt-5 pb-2">
-          <div className="space-y-1 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6EEF1] px-2.5 py-0.5 text-[11px] font-semibold text-[#20424C]">
-              Littoral du Sénégal · Suivi temps réel
+    <div className="space-y-8 animate-fade-up">
+      {/* En-tête éditorial sobre et léger */}
+      <section className="overflow-hidden rounded-3xl border border-[#DDD7CD] bg-[#FAF8F4] shadow-xs">
+        <div className="p-6 sm:p-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl space-y-2.5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#DDD7CD] bg-[#F2EFE9] px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#20424C]">
+              Littoral du Sénégal · De Saint-Louis à Kafountine
             </span>
-            <h1 className="font-display text-2xl sm:text-[26px] font-bold text-[#20424C] tracking-tight leading-tight">
-              Bienvenue sur le Cockpit Maritime SenFish
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#20424C] leading-[1.15]">
+              Carte vivante de nos eaux
             </h1>
-            <p className="text-xs sm:text-sm text-[#5A5855]">
-              Suivez les pirogues en mer, protégez les Aires Marines Protégées et accompagnez chaque débarquement en toute sérénité.
+            <p className="text-sm sm:text-[15px] text-[#5A5855] leading-relaxed">
+              Suivez les pirogues en mer, préservez les aires marines protégées et accompagnez chaque retour au quai en toute sérénité.
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="rounded-md border border-[#E3BEB8] bg-[#FAEAE7] px-2.5 py-1 text-xs font-semibold text-[#B3392B]">
-              {openSosCount} alerte{openSosCount > 1 ? 's' : ''} SOS
-            </span>
-            <span className="rounded-md border border-[#DFC4B0] bg-[#F7ECE4] px-2.5 py-1 text-xs font-semibold text-[#7A4322]">
-              {iuuFlagCount} navire{iuuFlagCount > 1 ? 's' : ''} à vérifier
-            </span>
-          </div>
-        </div>
-        <OceanWaveScene variant="hero" showPirogue bottomColor="#FFFFFF" height={74} />
-      </section>
 
-      {/* Galerie côtière lumineuse — 4 vraies photos sans voile sombre */}
-      <section aria-label="Galerie de la pêche sénégalaise" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {coastalGallery.map((card) => (
-          <figure
-            key={card.src}
-            className="coastal-card overflow-hidden rounded-lg border border-[#DDD7CD] bg-white shadow-xs"
-          >
-            <div className="h-40 overflow-hidden bg-[#E6EEF1]">
-              <img
-                src={card.src}
-                alt={card.alt}
-                className="h-full w-full object-cover object-center"
-                loading="eager"
-              />
-            </div>
-            <figcaption className="px-3.5 py-2.5 bg-white">
-              <div className="font-display text-sm font-bold text-[#20424C] leading-snug">
-                {card.title}
-              </div>
-              <div className="text-[11px] text-[#5A5855] mt-0.5">{card.subtitle}</div>
-            </figcaption>
-          </figure>
-        ))}
-      </section>
-
-      {/* Bandeau d'alertes en direct */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#DDD7CD] bg-white px-4 py-2.5 shadow-xs">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FAEAE7] text-[#B3392B]">
-            <Radio className="h-4 w-4" />
-            {openSosCount > 0 && (
-              <span className="absolute inset-0 rounded-full bg-[#B3392B] opacity-40 animate-sos-ping" />
-            )}
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#B3392B]">
-              <span>En direct</span>
-              <span className="rounded bg-[#FAEAE7] px-1.5 py-0.5 text-[11px]">
-                {openSosCount} SOS actif{openSosCount > 1 ? 's' : ''}
-              </span>
-              <span className="rounded bg-[#F7ECE4] px-1.5 py-0.5 text-[11px] text-[#7A4322]">
-                {iuuFlagCount} à contrôler
-              </span>
-            </div>
-            <p className="truncate text-sm text-[#26282A]">
-              {liveEvents[0]?.title} — <span className="text-[#5A5855]">{liveEvents[0]?.message}</span>
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={onOpenSosCenter}
-          className="inline-flex items-center gap-1.5 rounded bg-[#B3392B] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#a52222] cursor-pointer"
-        >
-          <ShieldAlert className="h-3.5 w-3.5" />
-          Centre Secours &amp; Contrôle
-        </button>
-      </div>
-
-      {/* KPIs maritimes rapides */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-md border border-[#DDD7CD] bg-white p-3.5">
-          <div className="flex items-center justify-between text-xs text-[#5A5855]">
-            <span>Embarcations suivies</span>
-            <Ship className="h-4 w-4 text-[#2F5E6B]" />
-          </div>
-          <div className="mt-1 font-display text-2xl font-bold text-[#20424C] tabular-nums">
-            {vessels.length}
-          </div>
-          <div className="text-xs text-[#5A5855]">
-            {vessels.filter((v) => v.vessel_type === 'PIROGUE').length} pirogues ·{' '}
-            {vessels.filter((v) => v.vessel_type === 'CHALUTIER').length} chalutiers
-          </div>
-        </div>
-
-        <div className="rounded-md border border-[#DDD7CD] bg-white p-3.5">
-          <div className="flex items-center justify-between text-xs text-[#5A5855]">
-            <span>Zones protégées</span>
-            <Anchor className="h-4 w-4 text-[#5E7250]" />
-          </div>
-          <div className="mt-1 font-display text-2xl font-bold text-[#5E7250] tabular-nums">
-            5 AMP
-          </div>
-          <div className="text-xs text-[#5A5855]">+ Bande côtière artisanale 6 NM</div>
-        </div>
-
-        <div className="rounded-md border border-[#DDD7CD] bg-white p-3.5">
-          <div className="flex items-center justify-between text-xs text-[#5A5855]">
-            <span>Alertes SOS ouvertes</span>
-            <AlertTriangle className="h-4 w-4 text-[#B3392B]" />
-          </div>
-          <div className="mt-1 font-display text-2xl font-bold text-[#B3392B] tabular-nums">
-            {openSosCount}
-          </div>
-          <div className="text-xs text-[#5A5855]">Priorité sauvetage maritime</div>
-        </div>
-
-        <div className="rounded-md border border-[#DDD7CD] bg-white p-3.5">
-          <div className="flex items-center justify-between text-xs text-[#5A5855]">
-            <span>État mer moyen</span>
-            <Waves className="h-4 w-4 text-[#4D818A]" />
-          </div>
-          <div className="mt-1 font-display text-2xl font-bold text-[#26282A] tabular-nums">
-            1.4 m
-          </div>
-          <div className="text-xs text-[#5E7250] font-medium">Houle favorable (Nord-Ouest)</div>
-        </div>
-      </div>
-
-      {/* Grille principale : Carte Leaflet + Panneau contextuel */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-8 flex flex-col rounded-md border border-[#DDD7CD] bg-white overflow-hidden shadow-xs">
-          {/* Barre d'outils couches */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDD7CD] bg-[#F2EFE9] px-3 py-2 text-xs">
-            <div className="flex items-center gap-1.5 font-semibold text-[#20424C]">
-              <Layers className="h-3.5 w-3.5" />
-              Littoral Sénégal (Saint-Louis → Kafountine)
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded bg-white px-2 py-1 border border-[#DDD7CD]">
-                <input
-                  type="checkbox"
-                  checked={showAmp}
-                  onChange={(e) => setShowAmp(e.target.checked)}
-                  className="accent-[#5E7250]"
-                />
-                <span className="h-2 w-2 rounded-full bg-[#5E7250]" />
-                5 AMP
-              </label>
-              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded bg-white px-2 py-1 border border-[#DDD7CD]">
-                <input
-                  type="checkbox"
-                  checked={showBand6nm}
-                  onChange={(e) => setShowBand6nm(e.target.checked)}
-                  className="accent-[#A65E32]"
-                />
-                <span className="h-2 w-2 rounded-full bg-[#A65E32]" />
-                Bande 6 NM
-              </label>
-              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded bg-white px-2 py-1 border border-[#DDD7CD]">
-                <input
-                  type="checkbox"
-                  checked={showVessels}
-                  onChange={(e) => setShowVessels(e.target.checked)}
-                  className="accent-[#2F5E6B]"
-                />
-                <span className="h-2 w-2 rounded-full bg-[#2F5E6B]" />
+          {/* Chiffres clés discrets et respirants */}
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-3 shrink-0">
+            <div className="rounded-2xl border border-[#E8E3DA] bg-white px-4 py-3 text-left min-w-[112px]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#5A5855]">
+                <Ship className="h-3.5 w-3.5 text-[#2F5E6B]" />
                 Flotte
-              </label>
-              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded bg-white px-2 py-1 border border-[#DDD7CD]">
-                <input
-                  type="checkbox"
-                  checked={showSites}
-                  onChange={(e) => setShowSites(e.target.checked)}
-                  className="accent-[#20424C]"
-                />
-                7 Débarcadères
-              </label>
+              </div>
+              <div className="mt-0.5 font-display text-2xl font-semibold text-[#20424C] tabular-nums">
+                {vessels.length}
+              </div>
             </div>
-          </div>
 
-          {/* Conteneur Leaflet */}
-          <div ref={mapContainerRef} className="h-[480px] w-full z-0" />
-
-          {/* Légende bas de carte */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DDD7CD] bg-[#FAF8F4] px-3 py-1.5 text-[11px] text-[#5A5855]">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#2F5E6B]" /> Pirogue
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#4D818A]" /> Chalutier
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#B3392B]" /> SOS actif
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#A65E32]" /> À contrôler
-              </span>
+            <div className="rounded-2xl border border-[#E8E3DA] bg-white px-4 py-3 text-left min-w-[112px]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#5A5855]">
+                <Anchor className="h-3.5 w-3.5 text-[#5E7250]" />
+                Protégées
+              </div>
+              <div className="mt-0.5 font-display text-2xl font-semibold text-[#5E7250] tabular-nums">
+                5 AMP
+              </div>
             </div>
-            <span className="text-[11px] text-[#8F887F]">Aires Marines Protégées du Sénégal</span>
+
+            <div className="rounded-2xl border border-[#E8E3DA] bg-white px-4 py-3 text-left min-w-[112px]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#5A5855]">
+                <AlertTriangle className="h-3.5 w-3.5 text-[#B3392B]" />
+                Urgences
+              </div>
+              <div className="mt-0.5 font-display text-2xl font-semibold text-[#B3392B] tabular-nums">
+                {openSosCount}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#E8E3DA] bg-white px-4 py-3 text-left min-w-[112px]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#5A5855]">
+                <Waves className="h-3.5 w-3.5 text-[#4D818A]" />
+                Houle
+              </div>
+              <div className="mt-0.5 font-display text-2xl font-semibold text-[#26282A] tabular-nums">
+                1,4 m
+              </div>
+            </div>
           </div>
         </div>
+        <OceanWaveScene variant="hero" showPirogue bottomColor="#FAF8F4" height={64} />
+      </section>
 
-        {/* Panneau latéral contextuel */}
-        <div className="lg:col-span-4 flex flex-col gap-3">
-          {selectedVessel ? (
-            <div className="rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="inline-flex items-center gap-1 rounded bg-[#E6EEF1] px-2 py-0.5 text-[11px] font-semibold text-[#20424C]">
-                    {VESSEL_TYPE_LABELS[selectedVessel.vessel_type]}
-                  </span>
-                  <h3 className="mt-1.5 font-display text-lg font-bold text-[#26282A]">
-                    {selectedVessel.name}
-                  </h3>
-                  <p className="font-mono text-xs text-[#5A5855]">
-                    {selectedVessel.registration_number} · Port : {selectedVessel.home_port_code}
-                  </p>
-                </div>
-                <span
-                  className={`rounded px-2 py-0.5 text-xs font-bold ${
-                    selectedVessel.status_flag === 'SOS'
-                      ? 'bg-[#FAEAE7] text-[#B3392B]'
-                      : selectedVessel.status_flag === 'IUU'
-                        ? 'bg-[#F7ECE4] text-[#A65E32]'
-                        : selectedVessel.status_flag === 'WARNING'
-                          ? 'bg-[#F7ECE4] text-[#7A4322]'
-                          : 'bg-[#EAF0E5] text-[#5E7250]'
-                  }`}
-                >
-                  {VESSEL_STATUS_LABELS[selectedVessel.status_flag || 'OK'] || 'En mer'}
-                </span>
-              </div>
-
-              {selectedVessel.last_position && (
-                <div className="mt-3 grid grid-cols-2 gap-2 rounded bg-[#FAF8F4] p-2.5 text-xs">
-                  <div>
-                    <div className="text-[#5A5855]">Latitude / Longitude</div>
-                    <div className="font-mono font-semibold text-[#26282A]">
-                      {selectedVessel.last_position.latitude.toFixed(3)}°N,{' '}
-                      {selectedVessel.last_position.longitude.toFixed(3)}°
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[#5A5855]">Vitesse / Cap</div>
-                    <div className="font-mono font-semibold text-[#26282A]">
-                      {selectedVessel.last_position.speed_knots} kt ·{' '}
-                      {selectedVessel.last_position.heading_deg}°
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[#5A5855]">Batterie balise</div>
-                    <div className="font-mono font-semibold text-[#26282A]">
-                      {selectedVessel.last_position.battery_pct ?? 100}%
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[#5A5855]">Dernière trame</div>
-                    <div className="font-mono text-[#26282A]">
-                      {formatUtcTime(selectedVessel.last_position.recorded_at)}
-                    </div>
-                  </div>
-                </div>
+      {/* Bandeau d'alerte discret en direct */}
+      {liveEvents[0] && (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[#E8E3DA] bg-[#F2EFE9] px-5 py-3.5">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#B3392B]/12 text-[#B3392B]">
+              <Radio className="h-4 w-4" />
+              {openSosCount > 0 && (
+                <span className="absolute inset-0 rounded-full bg-[#B3392B] opacity-30 animate-sos-ping" />
               )}
-
-              <div className="mt-3 flex items-center justify-between text-xs text-[#5A5855] border-t border-[#E8E3DA] pt-2.5">
-                <span>Longueur : {selectedVessel.length_m} m</span>
-                <span>Équipage : {selectedVessel.crew_capacity} pers.</span>
-                <span>Autonomie : {selectedVessel.max_range_nm} NM</span>
-              </div>
             </div>
-          ) : selectedZone ? (
-            <div className="rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs">
-              <div className="flex items-center gap-2">
-                <Compass className="h-4 w-4 text-[#5E7250]" />
-                <span className="text-xs font-semibold uppercase tracking-wide text-[#5E7250]">
-                  {selectedZone.zone_type === 'AMP' ? 'Aire Marine Protégée' : 'Zone Réglementaire'}
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#B3392B]">
+                <span className="uppercase tracking-wider">En direct</span>
+                {openSosCount > 0 && (
+                  <span className="rounded-full bg-white px-2.5 py-0.5 border border-[#B3392B]/20">
+                    {openSosCount} appel{openSosCount > 1 ? 's' : ''} SOS
+                  </span>
+                )}
+                {iuuFlagCount > 0 && (
+                  <span className="rounded-full bg-white px-2.5 py-0.5 border border-[#A65E32]/25 text-[#A65E32]">
+                    {iuuFlagCount} à vérifier
+                  </span>
+                )}
+              </div>
+              <p className="truncate text-sm text-[#26282A] mt-0.5">
+                <span className="font-semibold">{liveEvents[0].title}</span>{' '}
+                <span className="text-[#5A5855]">— {liveEvents[0].message}</span>
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={onOpenSosCenter}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#B3392B] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#992F23] cursor-pointer"
+          >
+            <ShieldAlert className="h-3.5 w-3.5" />
+            Ouvrir le centre de secours
+          </button>
+        </div>
+      )}
+
+      {/* Espace carte principale : pilules de couches au-dessus + carte 8/12 + panneau unique 4/12 */}
+      <section className="space-y-4">
+        {/* Pilules de filtres de couches alignées proprement au-dessus de la carte */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+            {layerToggles.map((layer) => (
+              <button
+                key={layer.id}
+                type="button"
+                onClick={layer.toggle}
+                aria-pressed={layer.active}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition cursor-pointer ${
+                  layer.active
+                    ? 'border-[#20424C] bg-[#20424C] text-[#FAF8F4] shadow-xs'
+                    : 'border-[#DDD7CD] bg-white text-[#5A5855] hover:border-[#4D818A] hover:text-[#20424C]'
+                }`}
+              >
+                <span
+                  className="h-2.5 w-2.5 rounded-full ring-2 ring-white/40"
+                  style={{ backgroundColor: layer.dot }}
+                />
+                {layer.label}
+              </button>
+            ))}
+          </div>
+
+          <p className="hidden xl:block text-xs text-[#5A5855]">
+            Cliquez sur une embarcation ou une zone pour afficher ses détails.
+          </p>
+        </div>
+
+        {/* Grille 8/12 Carte Leaflet + 4/12 Panneau latéral unique épuré */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+          <div className="lg:col-span-8 flex flex-col overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-xs">
+            <div ref={mapContainerRef} className="h-[460px] sm:h-[520px] lg:h-[580px] w-full z-0" />
+
+            {/* Légende subtile en bas de carte */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8E3DA] bg-[#FAF8F4] px-5 py-3 text-xs text-[#5A5855]">
+              <div className="flex flex-wrap items-center gap-4">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#2F5E6B]" /> Pirogue
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-sm bg-[#4D818A]" /> Chalutier
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#B3392B]" /> Détresse SOS
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-sm bg-[#A65E32]" /> À vérifier
                 </span>
               </div>
-              <h3 className="mt-1 font-display text-lg font-bold text-[#26282A]">
-                {selectedZone.name}
-              </h3>
-              <p className="mt-1.5 text-sm text-[#5A5855]">{selectedZone.description}</p>
-              <div className="mt-3 text-xs text-[#5A5855]">
-                Interdit aux :{' '}
-                <span className="font-mono font-semibold text-[#B3392B]">
-                  {selectedZone.prohibited_vessel_types.join(', ')}
-                </span>
-              </div>
-            </div>
-          ) : null}
-
-          {/* Carte photo lumineuse — Culture maritime sénégalaise */}
-          <div className="coastal-card overflow-hidden rounded-md border border-[#DDD7CD] bg-white shadow-xs">
-            <div className="h-36 overflow-hidden">
-              <img
-                src="/images/GALLPERS.jpg"
-                alt="Débarquement aérien d'une pirogue sénégalaise chargée de poissons"
-                className="h-full w-full object-cover object-center"
-              />
-            </div>
-            <div className="flex items-center justify-between px-3 py-2 bg-white">
-              <div>
-                <div className="font-display text-xs font-bold text-[#20424C]">
-                  Pêche artisanale &amp; veille côtière
-                </div>
-                <div className="text-[11px] text-[#5A5855]">Littoral de Saint-Louis à Kafountine</div>
-              </div>
-              <span className="rounded bg-[#EAF0E5] px-2 py-0.5 text-[10px] font-semibold text-[#5E7250]">
-                5 AMP
+              <span className="text-[11px] text-[#5A5855]/80">
+                Suivi côtier sénégalais
               </span>
             </div>
           </div>
 
-          {/* Liste rapide de la flotte */}
-          <div className="flex-1 rounded-md border border-[#DDD7CD] bg-white overflow-hidden shadow-xs">
-            <div className="flex items-center justify-between border-b border-[#DDD7CD] bg-[#F2EFE9] px-3 py-2 text-xs font-semibold text-[#20424C]">
-              <span className="inline-flex items-center gap-1.5">
-                <Navigation className="h-3.5 w-3.5" />
-                Positions actives ({vessels.length})
-              </span>
-              <span className="font-mono text-[10px] text-[#5A5855]">Cliquer pour centrer</span>
+          {/* Panneau latéral unique épuré */}
+          <aside className="lg:col-span-4 flex flex-col overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-xs lg:h-[626px]">
+            {/* Détail du navire ou de la zone sélectionnée */}
+            <div className="p-6 border-b border-[#E8E3DA] bg-[#FAF8F4]/60">
+              {selectedVessel ? (
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center rounded-full bg-[#F2EFE9] border border-[#DDD7CD] px-2.5 py-0.5 text-[11px] font-semibold text-[#20424C]">
+                        {VESSEL_TYPE_LABELS[selectedVessel.vessel_type]}
+                      </span>
+                      <h2 className="mt-2 font-display text-xl font-semibold text-[#20424C] leading-snug truncate">
+                        {selectedVessel.name}
+                      </h2>
+                      <p className="text-xs text-[#5A5855] mt-0.5">
+                        {selectedVessel.registration_number} · Port d&apos;attache {selectedVessel.home_port_code}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold ${vesselStatusTone(selectedVessel.status_flag)}`}
+                    >
+                      {VESSEL_STATUS_LABELS[selectedVessel.status_flag || 'OK'] || 'En mer'}
+                    </span>
+                  </div>
+
+                  {selectedVessel.last_position && (
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="rounded-2xl border border-[#E8E3DA] bg-white px-3.5 py-2.5">
+                        <div className="text-[11px] text-[#5A5855]">Position</div>
+                        <div className="mt-0.5 text-xs font-semibold text-[#26282A] tabular-nums">
+                          {selectedVessel.last_position.latitude.toFixed(3)}°N,{' '}
+                          {selectedVessel.last_position.longitude.toFixed(3)}°
+                        </div>
+                      </div>
+                      <div className="rounded-2xl border border-[#E8E3DA] bg-white px-3.5 py-2.5">
+                        <div className="text-[11px] text-[#5A5855]">Vitesse &amp; cap</div>
+                        <div className="mt-0.5 text-xs font-semibold text-[#26282A] tabular-nums">
+                          {selectedVessel.last_position.speed_knots} nœuds ·{' '}
+                          {selectedVessel.last_position.heading_deg}°
+                        </div>
+                      </div>
+                      <div className="rounded-2xl border border-[#E8E3DA] bg-white px-3.5 py-2.5">
+                        <div className="text-[11px] text-[#5A5855]">Batterie balise</div>
+                        <div className="mt-0.5 text-xs font-semibold text-[#26282A] tabular-nums">
+                          {selectedVessel.last_position.battery_pct ?? 100}%
+                        </div>
+                      </div>
+                      <div className="rounded-2xl border border-[#E8E3DA] bg-white px-3.5 py-2.5">
+                        <div className="text-[11px] text-[#5A5855]">Dernier signal</div>
+                        <div className="mt-0.5 text-xs font-semibold text-[#26282A] tabular-nums">
+                          {formatUtcTime(selectedVessel.last_position.recorded_at)}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between text-xs text-[#5A5855] pt-1">
+                    <span>{selectedVessel.length_m} m</span>
+                    <span className="h-1 w-1 rounded-full bg-[#DDD7CD]" />
+                    <span>{selectedVessel.crew_capacity} marins</span>
+                    <span className="h-1 w-1 rounded-full bg-[#DDD7CD]" />
+                    <span>Autonomie {selectedVessel.max_range_nm} NM</span>
+                  </div>
+                </div>
+              ) : selectedZone ? (
+                <div className="space-y-3">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#5E7250]/10 px-3 py-1 text-[11px] font-semibold text-[#5E7250]">
+                    <Compass className="h-3.5 w-3.5" />
+                    {selectedZone.zone_type === 'AMP' ? 'Aire Marine Protégée' : 'Zone côtière réservée'}
+                  </div>
+                  <h2 className="font-display text-xl font-semibold text-[#20424C] leading-snug">
+                    {selectedZone.name}
+                  </h2>
+                  <p className="text-sm text-[#5A5855] leading-relaxed">{selectedZone.description}</p>
+                  <div className="rounded-2xl border border-[#E8E3DA] bg-white px-3.5 py-2.5 text-xs text-[#5A5855]">
+                    Accès interdit aux :{' '}
+                    <span className="font-semibold text-[#B3392B]">
+                      {selectedZone.prohibited_vessel_types
+                        .map((type) => VESSEL_TYPE_LABELS[type] ?? type)
+                        .join(', ')}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-[#5A5855]">
+                  Sélectionnez une embarcation dans la liste ou directement sur la carte.
+                </p>
+              )}
             </div>
-            <div className="divide-y divide-[#E8E3DA] max-h-[300px] overflow-y-auto">
+
+            {/* Liste fluide des embarcations */}
+            <div className="flex items-center justify-between px-6 py-3.5 border-b border-[#E8E3DA] bg-white">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#20424C]">
+                <Navigation className="h-3.5 w-3.5 text-[#4D818A]" />
+                Embarcations en mer
+              </span>
+              <span className="rounded-full bg-[#F2EFE9] px-2.5 py-0.5 text-[11px] font-semibold text-[#5A5855] tabular-nums">
+                {vessels.length}
+              </span>
+            </div>
+
+            <div className="flex-1 overflow-y-auto divide-y divide-[#E8E3DA] px-3 py-2">
               {vessels.map((v) => {
                 const isSelected = selectedVessel?.id === v.id;
                 return (
                   <button
                     key={v.id}
                     onClick={() => handleFocusVessel(v)}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 text-left transition cursor-pointer ${
-                      isSelected ? 'bg-[#E6EEF1]/70' : 'hover:bg-[#FAF8F4]'
+                    className={`w-full flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3 my-0.5 text-left transition cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#2F5E6B]/10 text-[#20424C]'
+                        : 'hover:bg-[#FAF8F4]'
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold text-[#26282A]">{v.name}</div>
-                      <div className="font-mono text-[11px] text-[#5A5855]">
-                        {v.registration_number} · {VESSEL_TYPE_LABELS[v.vessel_type]}
+                      <div className="text-xs text-[#5A5855] mt-0.5">
+                        {VESSEL_TYPE_LABELS[v.vessel_type]} · {v.registration_number}
                       </div>
                     </div>
                     <span
-                      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                        v.status_flag === 'SOS'
-                          ? 'bg-[#FAEAE7] text-[#B3392B]'
-                          : v.status_flag === 'IUU'
-                            ? 'bg-[#F7ECE4] text-[#A65E32]'
-                            : v.status_flag === 'WARNING'
-                              ? 'bg-[#F7ECE4] text-[#7A4322]'
-                              : 'bg-[#EAF0E5] text-[#5E7250]'
-                      }`}
+                      className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${vesselStatusTone(v.status_flag)}`}
                     >
-                      {v.status_flag === 'SOS'
-                        ? 'SOS'
-                        : v.status_flag === 'IUU'
-                          ? 'À contrôler'
-                          : v.status_flag === 'WARNING'
-                            ? 'Vigilance'
-                            : 'En mer'}
+                      {vesselStatusShort(v.status_flag)}
                     </span>
                   </button>
                 );
               })}
             </div>
-          </div>
+          </aside>
         </div>
-      </div>
+      </section>
+
+      {/* Galerie côtière propre en dessous avec des espacements parfaits */}
+      <section aria-label="Galerie de la pêche sénégalaise" className="space-y-5 pt-2">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="font-display text-2xl font-semibold text-[#20424C]">
+              Regards sur le littoral sénégalais
+            </h2>
+            <p className="text-sm text-[#5A5855] mt-1">
+              Des plages de Kayar aux quais de la Petite-Côte, la pêche artisanale fait vivre tout le pays.
+            </p>
+          </div>
+          <span className="text-xs font-medium text-[#5A5855]">
+            Photographies de terrain · Sénégal
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {coastalGallery.map((card) => (
+            <figure
+              key={card.src}
+              className="coastal-card group overflow-hidden rounded-2xl border border-[#DDD7CD] bg-white shadow-xs transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <div className="aspect-[4/3] overflow-hidden bg-[#F2EFE9]">
+                <img
+                  src={card.src}
+                  alt={card.alt}
+                  className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.03]"
+                  loading="eager"
+                />
+              </div>
+              <figcaption className="p-4 sm:p-5 bg-white">
+                <div className="font-display text-base font-semibold text-[#20424C] leading-snug">
+                  {card.title}
+                </div>
+                <div className="text-xs text-[#5A5855] mt-1 leading-relaxed">
+                  {card.subtitle}
+                </div>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };
