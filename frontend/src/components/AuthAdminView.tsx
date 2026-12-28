@@ -419,8 +419,8 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                 onClick={() => onQuickSwitchRole(r)}
                 className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition cursor-pointer backdrop-blur-md ${
                   user.role === r
-                    ? 'border-[#FAF8F4] bg-[#FAF8F4] text-[#071419]'
-                    : 'border-white/25 bg-[#071419]/60 text-white hover:bg-[#071419]/80'
+                    ? 'hero-light-btn border-[#FAF8F4] shadow-xs'
+                    : 'border-white/35 bg-[#071419]/70 text-white hover:bg-[#071419]/90'
                 }`}
               >
                 {ROLE_LABELS[r]}

@@ -144,7 +144,8 @@ html[data-theme="light"] {
   border-color: #22404d !important;
 }
 
-/* Textes — règle stricte : jamais de mot sombre sur fond sombre */
+/* Textes — règle stricte : contraste maximum en mode sombre (zéro caractère sombre/invisible) */
+.dark-shell [class*="text-[#071419]"]:not(.hero-light-btn),
 .dark-shell [class*="text-[#26282A]"],
 .dark-shell [class*="text-[#171C22]"],
 .dark-shell [class*="text-[#20424C]"],
@@ -155,23 +156,38 @@ html[data-theme="light"] {
 .dark-shell [class*="text-[#465161]"],
 .dark-shell [class*="text-[#8F887F]"],
 .dark-shell [class*="text-[#6E7B8F]"] {
-  color: #cfe0e6 !important;
+  color: #dce8ec !important;
+}
+.dark-shell .text-white\/60,
+.dark-shell .text-white\/70,
+.dark-shell .text-white\/75,
+.dark-shell .text-white\/80 {
+  color: rgba(244, 248, 249, 0.92) !important;
 }
 .dark-shell [class*="text-[#2F5E6B]"],
 .dark-shell [class*="text-[#4D818A]"] {
-  color: #9dd1dd !important;
+  color: #a9dae5 !important;
 }
 .dark-shell [class*="text-[#5E7250]"],
 .dark-shell [class*="text-[#47593B]"] {
-  color: #b9dca4 !important;
+  color: #c2e3ad !important;
 }
 .dark-shell [class*="text-[#A65E32]"],
 .dark-shell [class*="text-[#7A4322]"] {
-  color: #f5be91 !important;
+  color: #f7c59c !important;
 }
 .dark-shell [class*="text-[#B3392B]"],
 .dark-shell [class*="text-[#84281D]"] {
-  color: #ffa296 !important;
+  color: #ffb0a6 !important;
+}
+.dark-shell code {
+  color: #b7e2ec !important;
+}
+.dark-shell table th {
+  color: #ffffff !important;
+}
+.dark-shell table td {
+  color: #eef5f7 !important;
 }
 .dark-shell [class*="bg-[#EAF0E5]"],
 .dark-shell [class*="bg-[#5E7250]/10"] {
@@ -198,7 +214,8 @@ html[data-theme="light"] {
 }
 .dark-shell input::placeholder,
 .dark-shell textarea::placeholder {
-  color: #a9c0c8 !important;
+  color: #c5d9e0 !important;
+  opacity: 1 !important;
 }
 .dark-shell option {
   background-color: #0d1f27;
