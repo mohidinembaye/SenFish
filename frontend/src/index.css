@@ -2,76 +2,63 @@
 @import "leaflet/dist/leaflet.css";
 
 @theme {
-  /* Palette officielle extraite de gaal.webp */
-  --color-gaal-blue: #0A6EA8;
-  --color-gaal-blue-deep: #084C75;
-  --color-gaal-blue-soft: #E1F0F9;
-  --color-gaal-blue-ink: #063654;
+  /* Palette naturelle extraite directement des pixels de gaal.webp, GALLPERS.jpg, GALFL.jpeg et GAA.jpg */
+  --color-ivory: #faf8f4;
+  --color-linen: #f2efe9;
+  --color-sand: #e8e3da;
+  --color-pebble: #ddd7cd;
+  --color-driftwood: #b7b0a9;
+  --color-stone: #8f887f;
+  --color-ink: #26282a;
+  --color-ink-soft: #5a5855;
 
-  --color-gaal-green: #0D7A43;
-  --color-gaal-green-soft: #E1F5EB;
-  --color-gaal-green-ink: #084F2B;
+  --color-lagune: #2f5e6b;
+  --color-lagune-deep: #20424c;
+  --color-ocean: #4d818a;
+  --color-sky: #7e9ab3;
+  --color-mist: #aabacd;
 
-  --color-gaal-yellow: #D99B0C;
-  --color-gaal-yellow-text: #6E4B00;
-  --color-gaal-yellow-soft: #FEF5D6;
+  --color-sage: #5e7250;
+  --color-sage-soft: #eaf0e5;
+  --color-ochre: #a65e32;
+  --color-ochre-soft: #f7ece4;
+  --color-coral: #b3392b;
+  --color-coral-soft: #faeae7;
+  --color-timber: #74615d;
 
-  --color-gaal-red: #C42B2B;
-  --color-gaal-red-soft: #FCE8E8;
-  --color-gaal-red-ink: #7A1616;
-
-  --color-gaal-warning: #B45309;
-  --color-gaal-warning-soft: #FEF3C7;
-  --color-gaal-info: #0E7490;
-  --color-gaal-info-soft: #DFF4F9;
-
-  /* Surfaces minérales lumineuses */
-  --color-mist: #F5F7FB;
-  --color-surface: #FFFFFF;
-  --color-surface-low: #EEF2F7;
-  --color-surface-mid: #E5EAF2;
-  --color-surface-high: #DCE3EE;
-  --color-ink: #171C22;
-  --color-ink-muted: #465161;
-  --color-outline: #6E7B8F;
-  --color-border: #CFD6E3;
-
-  /* Typographie */
-  --font-display: "Space Grotesk", system-ui, sans-serif;
-  --font-sans: "Commissioner", system-ui, sans-serif;
-  --font-mono: "Space Mono", ui-monospace, monospace;
+  /* Typographie éditoriale (National Geographic × Airbnb) */
+  --font-display: "Fraunces", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
-  body {
+  html {
+    scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: var(--color-mist);
-    color: var(--color-ink);
+    background-color: #faf8f4;
+    color: #26282a;
   }
 
-  h1, h2, h3, h4 {
+  body {
+    overflow-x: hidden;
+    background-color: #faf8f4;
+    color: #26282a;
+  }
+
+  .font-display {
     font-family: var(--font-display);
+    font-feature-settings: "soft" 50, "onum" 0;
   }
 
-  code, pre, .font-mono, .tabular-nums {
+  .font-mono {
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* ===========================
-   Animations Maritimes Gaal (60fps GPU)
-   =========================== */
-
-@keyframes floatPirogue {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(-1.6deg);
-  }
-  50% {
-    transform: translate3d(0, -6px, 0) rotate(1.8deg);
-  }
-}
-
-@keyframes waveSlow {
+/* Animations océaniques fluides 60fps (GPU translate3d) */
+@keyframes waveDriftForward {
   0% {
     transform: translate3d(0, 0, 0);
   }
@@ -80,7 +67,7 @@
   }
 }
 
-@keyframes waveCounterFlow {
+@keyframes waveDriftReverse {
   0% {
     transform: translate3d(-50%, 0, 0);
   }
@@ -89,43 +76,20 @@
   }
 }
 
-@keyframes waveFoamShimmer {
-  0%, 100% {
-    opacity: 0.62;
+@keyframes pirogueGlide {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(-1.2deg);
   }
   50% {
-    opacity: 0.96;
+    transform: translate3d(8px, -7px, 0) rotate(1.4deg);
   }
 }
 
-@keyframes gaalRibbonShift {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 200% 50%;
-  }
-}
-
-@keyframes sosPing {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.9;
-  }
-  70% {
-    transform: scale(2.2);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(2.2);
-    opacity: 0;
-  }
-}
-
-@keyframes fadeUp {
+@keyframes editorialReveal {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 14px, 0);
   }
   to {
     opacity: 1;
@@ -133,142 +97,72 @@
   }
 }
 
-.ocean-layer {
+@keyframes sosPulseSoft {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.animate-wave-deep {
+  animation: waveDriftReverse 24s linear infinite;
   will-change: transform;
-  transform: translate3d(0, 0, 0);
 }
 
-.ocean-layer-back {
-  animation: waveCounterFlow 24s linear infinite;
-}
-
-.ocean-layer-mid {
-  animation: waveSlow 18s linear infinite;
-}
-
-.ocean-layer-crest {
-  animation: waveSlow 13s linear infinite;
-}
-
-.ocean-layer-blend {
-  animation: waveCounterFlow 20s linear infinite;
-}
-
-.ocean-foam-line {
-  animation: waveFoamShimmer 5.5s ease-in-out infinite;
-}
-
-.ocean-pirogue-float {
+.animate-wave-mid {
+  animation: waveDriftForward 16s linear infinite;
   will-change: transform;
-  animation: floatPirogue 5.2s ease-in-out infinite;
-  transform-origin: center 75%;
 }
 
-.animate-float-pirogue {
-  animation: floatPirogue 4.8s ease-in-out infinite;
-  transform-origin: center 70%;
+.animate-wave-front {
+  animation: waveDriftForward 11s linear infinite;
+  will-change: transform;
 }
 
-.animate-wave-slow {
-  animation: waveSlow 18s linear infinite;
+.animate-pirogue-glide {
+  animation: pirogueGlide 6.5s ease-in-out infinite;
+  transform-origin: center bottom;
 }
 
-.animate-gaal-ribbon {
-  background: repeating-linear-gradient(
-    90deg,
-    #0A6EA8 0px,
-    #0A6EA8 48px,
-    #0D7A43 48px,
-    #0D7A43 88px,
-    #D99B0C 88px,
-    #D99B0C 120px,
-    #C42B2B 120px,
-    #C42B2B 152px
-  );
-  background-size: 304px 100%;
-  animation: gaalRibbonShift 14s linear infinite;
+.animate-editorial-in {
+  animation: editorialReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-sos-ping {
-  animation: sosPing 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation: sosPulseSoft 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-.animate-fade-up {
-  animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* Cartes photo éditoriales épurées */
+.story-card {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.story-card:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 18px 40px -18px rgba(32, 66, 76, 0.18);
 }
 
-/* Cartes photo lumineuses avec élévation douce */
-.coastal-card {
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.25s ease;
+/* Leaflet ajusté à la palette sable & lagune */
+.leaflet-container {
+  font-family: var(--font-sans) !important;
+  background: #e8e3da;
+  z-index: 1;
 }
 
-.coastal-card:hover {
-  transform: translate3d(0, -3px, 0);
-  box-shadow: 0 12px 28px -8px rgba(8, 76, 117, 0.16);
-  border-color: #9ECAE6;
-}
-
-.coastal-card img {
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.coastal-card:hover img {
-  transform: scale(1.045);
-}
-
-/* Accessibilité : respecter prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
-  .ocean-layer-back,
-  .ocean-layer-mid,
-  .ocean-layer-crest,
-  .ocean-layer-blend,
-  .ocean-foam-line,
-  .ocean-pirogue-float,
-  .animate-float-pirogue,
-  .animate-wave-slow,
-  .animate-gaal-ribbon,
-  .animate-sos-ping,
-  .animate-fade-up {
+  .animate-wave-deep,
+  .animate-wave-mid,
+  .animate-wave-front,
+  .animate-pirogue-glide,
+  .animate-editorial-in,
+  .animate-sos-ping {
     animation: none !important;
   }
-
-  .coastal-card,
-  .coastal-card img {
-    transition: none !important;
+  .story-card:hover {
+    transform: none;
   }
-}
-
-/* Personnalisation propre des contrôles Leaflet */
-.leaflet-container {
-  font-family: var(--font-sans);
-  background: #DCEBFA;
-}
-
-.leaflet-popup-content-wrapper {
-  border-radius: 6px;
-  border: 1px solid #CFD6E3;
-  box-shadow: 0 8px 24px rgba(8, 76, 117, 0.14);
-}
-
-.senfish-marker-icon {
-  background: transparent;
-  border: none;
-}
-
-/* Barre de défilement fine */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-::-webkit-scrollbar-track {
-  background: #EEF2F7;
-}
-::-webkit-scrollbar-thumb {
-  background: #B8C4D6;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #6E7B8F;
 }

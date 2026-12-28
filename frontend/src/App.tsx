@@ -1,14 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  Compass,
-  Map as MapIcon,
-  QrCode,
-  ShieldAlert,
-  ThermometerSnowflake,
-  UserCog,
-  Wifi,
-  WifiOff,
-} from 'lucide-react';
+import { LifeBuoy, Menu, X } from 'lucide-react';
 import type {
   ApiMode,
   AppView,
@@ -39,30 +30,34 @@ import {
   updateIuuStatusApi,
   updateSosStatusApi,
 } from './services/api';
-import { GaalRibbon, SenFishLogo } from './components/MaritimeArtwork';
+import { ROLE_LABELS } from './utils/labels';
+import { SenFishLogo } from './components/MaritimeArtwork';
 import { OceanWaveScene } from './components/OceanWaveScene';
+import { HomeLandingView } from './components/HomeLandingView';
 import { MaritimeMapView } from './components/MaritimeMapView';
 import { SosIuuView } from './components/SosIuuView';
 import { TraceabilityView } from './components/TraceabilityView';
 import { PublicQrView } from './components/PublicQrView';
 import { FishingMarketView } from './components/FishingMarketView';
 import { AuthAdminView } from './components/AuthAdminView';
-import { ROLE_LABELS } from './utils/labels';
 
-function parseInitialRoute(): { view: AppView; lotCode?: string } {
+type ExtendedView = 'home' | AppView;
+
+function parseInitialRoute(): { view: ExtendedView; lotCode?: string } {
   const path = window.location.pathname;
   const match = path.match(/^\/trace\/(SNF-[0-9]{8}-[A-Z0-9]{4})/i);
   if (match) {
     return { view: 'public-qr', lotCode: match[1].toUpperCase() };
   }
-  return { view: 'map' };
+  return { view: 'home' };
 }
 
 export default function App() {
   const initialRoute = parseInitialRoute();
   const initialSnapshot = getDemoSnapshot();
 
-  const [view, setView] = useState<AppView>(initialRoute.view);
+  const [view, setView] = useState<ExtendedView>(initialRoute.view);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [publicLotCode, setPublicLotCode] = useState<string>(
     initialRoute.lotCode || 'SNF-20261226-A4F9',
   );
@@ -97,7 +92,35 @@ export default function App() {
     );
   }, [token]);
 
-  const appendAudit = (action: string, entity_type: string, entity_id: string, http_method: string, http_path: string, status_code = 200) => {
+  const navigate = (next: ExtendedView) => {
+    setView(next);
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const mapLandingTab = (
+    tab: 'home' | 'map' | 'safety' | 'trace' | 'qr' | 'market' | 'auth',
+  ) => {
+    const mapping: Record<typeof tab, ExtendedView> = {
+      home: 'home',
+      map: 'map',
+      safety: 'sos-iuu',
+      trace: 'traceability',
+      qr: 'public-qr',
+      market: 'fishing-market',
+      auth: 'auth-admin',
+    };
+    navigate(mapping[tab]);
+  };
+
+  const appendAudit = (
+    action: string,
+    entity_type: string,
+    entity_id: string,
+    http_method: string,
+    http_path: string,
+    status_code = 200,
+  ) => {
     setAuditLogs((prev) => [
       {
         id: `aud-${Date.now()}`,
@@ -135,13 +158,7 @@ export default function App() {
     void updateIuuStatusApi(id, status, note, token);
     setIuuAlerts((prev) =>
       prev.map((a) =>
-        a.id === id
-          ? {
-              ...a,
-              status,
-              investigation_note: note || a.investigation_note,
-            }
-          : a,
+        a.id === id ? { ...a, status, investigation_note: note || a.investigation_note } : a,
       ),
     );
     appendAudit('IUU_STATUS_UPDATED', 'iuu_alerts', id, 'PATCH', `/api/iuu/alerts/${id}/status`, 200);
@@ -186,7 +203,7 @@ export default function App() {
           to_status: 'CAPTURE',
           actor_role: user.role,
           location_label: payload.capture_zone_label,
-          notes: 'Capture déclarée depuis le cockpit SenFish.',
+          notes: 'Capture déclarée depuis SenFish.',
           occurred_at: now,
         },
       ],
@@ -333,100 +350,136 @@ export default function App() {
 
   const openPublicQr = (lotCode: string) => {
     setPublicLotCode(lotCode);
-    setView('public-qr');
+    navigate('public-qr');
   };
 
   const activeQrLot = lots.find((l) => l.lot_code === publicLotCode) ?? lots[0];
-  const openSosBadge = sosAlerts.filter((s) => s.status === 'OUVERTE' || s.status === 'SECOURS_EN_COURS').length;
+  const openSosBadge = sosAlerts.filter(
+    (s) => s.status === 'OUVERTE' || s.status === 'SECOURS_EN_COURS',
+  ).length;
+  const isHome = view === 'home';
 
-  const navItems: { id: AppView; label: string; icon: typeof MapIcon; badge?: number }[] = [
-    { id: 'map', label: 'Carte Maritime', icon: MapIcon },
-    { id: 'sos-iuu', label: 'Secours & Protection', icon: ShieldAlert, badge: openSosBadge || undefined },
-    { id: 'traceability', label: 'Traçabilité', icon: ThermometerSnowflake },
-    { id: 'public-qr', label: 'Vérifier un lot', icon: QrCode },
-    { id: 'fishing-market', label: 'Zones & Marchés', icon: Compass },
-    { id: 'auth-admin', label: 'Mon espace', icon: UserCog },
+  const navItems: { id: ExtendedView; label: string }[] = [
+    { id: 'home', label: 'Accueil' },
+    { id: 'map', label: 'Carte' },
+    { id: 'fishing-market', label: 'Zones & Prix' },
+    { id: 'traceability', label: 'Traçabilité' },
+    { id: 'sos-iuu', label: 'Sécurité' },
+    { id: 'auth-admin', label: 'Espace' },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F7FB] text-[#171C22]">
-      {/* Barre utilitaire supérieure (56px) */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xs shadow-xs">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4">
-          {/* Logo officiel SenFish */}
+    <div className="min-h-screen flex flex-col bg-[#FAF8F4] text-[#26282A]">
+      {/* Navigation épurée (68px) — Style éditorial Airbnb / National Geographic */}
+      <header
+        className={`sticky top-0 z-40 border-b transition-colors ${
+          isHome
+            ? 'border-[#DDD7CD]/80 bg-[#FAF8F4]/92 backdrop-blur-md'
+            : 'border-[#DDD7CD] bg-white/95 backdrop-blur-md'
+        }`}
+      >
+        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-6">
           <button
-            onClick={() => setView('map')}
-            className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
+            onClick={() => navigate('home')}
+            className="flex items-center gap-3 text-left cursor-pointer shrink-0"
           >
             <SenFishLogo size={34} />
             <div className="leading-tight">
-              <div className="font-display text-base font-bold text-[#084C75] tracking-tight">
+              <div className="font-display text-xl font-semibold tracking-tight text-[#20424C]">
                 SenFish
               </div>
-              <div className="text-[10px] font-medium text-[#465161] hidden sm:block">
-                La mer du Sénégal, en direct
+              <div className="text-[11px] font-medium text-[#5A5855]">
+                Mer &amp; Pêche · Sénégal
               </div>
             </div>
           </button>
 
-          {/* Navigation principale */}
-          <nav className="flex items-center gap-1 overflow-x-auto py-1" aria-label="Navigation principale">
+          <nav className="hidden md:flex items-center gap-1" aria-label="Navigation principale">
             {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = view === item.id;
+              const isActive = view === item.id;
               return (
                 <button
                   key={item.id}
-                  onClick={() => setView(item.id)}
-                  className={`relative inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
-                    active
-                      ? 'bg-[#084C75] text-white'
-                      : 'text-[#465161] hover:bg-[#E1F0F9] hover:text-[#084C75]'
+                  onClick={() => navigate(item.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition cursor-pointer ${
+                    isActive
+                      ? 'bg-[#2F5E6B] text-white'
+                      : 'text-[#5A5855] hover:bg-[#F2EFE9] hover:text-[#26282A]'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span className="hidden md:inline">{item.label}</span>
-                  {item.badge ? (
-                    <span className="ml-0.5 rounded-full bg-[#C42B2B] px-1.5 py-0.2 font-mono text-[10px] font-bold text-white">
-                      {item.badge}
-                    </span>
-                  ) : null}
+                  {item.label}
+                  {item.id === 'sos-iuu' && openSosBadge > 0 && (
+                    <span className="h-2 w-2 rounded-full bg-[#B3392B]" />
+                  )}
                 </button>
               );
             })}
           </nav>
 
-          {/* Indicateur de service & profil actif */}
-          <div className="flex items-center gap-2 shrink-0">
-            <span
-              className={`hidden sm:inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold border ${
-                apiMode === 'live'
-                  ? 'bg-[#E1F5EB] text-[#0D7A43] border-[#9ED6B8]'
-                  : 'bg-[#FEF5D6] text-[#6E4B00] border-[#F2D27A]'
-              }`}
-              title={
-                sseConnected
-                  ? 'Suivi en direct actif'
-                  : 'Consultation avec les données côtières du Sénégal'
-              }
-            >
-              {apiMode === 'live' ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
-              {apiMode === 'live' ? 'En ligne' : 'Aperçu'}
-            </span>
+          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+            {openSosBadge > 0 && view !== 'sos-iuu' && (
+              <button
+                onClick={() => navigate('sos-iuu')}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#FAEAE7] px-3 py-1.5 text-xs font-semibold text-[#B3392B] hover:bg-[#f5dcd7] cursor-pointer"
+              >
+                <LifeBuoy className="h-3.5 w-3.5" />
+                {openSosBadge} alerte{openSosBadge > 1 ? 's' : ''}
+              </button>
+            )}
             <button
-              onClick={() => setView('auth-admin')}
-              className="rounded border border-[#CFD6E3] bg-[#EEF2F7] px-2.5 py-1 text-[11px] font-semibold text-[#084C75] hover:bg-[#E1F0F9] cursor-pointer"
+              onClick={() => navigate('auth-admin')}
+              className="inline-flex items-center gap-2 rounded-full border border-[#DDD7CD] bg-[#FAF8F4] px-3.5 py-1.5 text-xs font-medium text-[#5A5855] hover:bg-[#F2EFE9] cursor-pointer"
+              title={sseConnected ? 'Suivi en direct actif' : 'Données côtières du Sénégal'}
             >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  apiMode === 'live' ? 'bg-[#5E7250]' : 'bg-[#A65E32]'
+                }`}
+              />
               {ROLE_LABELS[user.role]}
             </button>
           </div>
+
+          <button
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="md:hidden rounded-full border border-[#DDD7CD] p-2 text-[#20424C] cursor-pointer"
+            aria-label="Menu"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
-        {/* Liseré gaal animé inspiré des bandes peintes de la pirogue */}
-        <GaalRibbon height={3} />
+
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-[#DDD7CD] bg-[#FAF8F4] px-6 py-4 space-y-1">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => navigate(item.id)}
+                className={`block w-full rounded-xl px-4 py-2.5 text-left text-sm font-medium ${
+                  view === item.id
+                    ? 'bg-[#2F5E6B] text-white'
+                    : 'text-[#26282A] hover:bg-[#F2EFE9]'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
       {/* Contenu principal */}
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5">
+      <main className={isHome ? 'flex-1 w-full' : 'mx-auto w-full max-w-7xl flex-1 px-6 py-8 sm:py-10'}>
+        {view === 'home' && (
+          <HomeLandingView
+            onNavigate={mapLandingTab}
+            onVerifyLot={openPublicQr}
+            vesselCount={vessels.length}
+            ampCount={zones.filter((z) => z.zone_type === 'AMP').length}
+            landingSiteCount={landingSites.length}
+          />
+        )}
+
         {view === 'map' && (
           <MaritimeMapView
             vessels={vessels}
@@ -434,7 +487,7 @@ export default function App() {
             landingSites={landingSites}
             sosAlerts={sosAlerts}
             liveEvents={liveEvents}
-            onOpenSosCenter={() => setView('sos-iuu')}
+            onOpenSosCenter={() => navigate('sos-iuu')}
           />
         )}
 
@@ -464,7 +517,7 @@ export default function App() {
         )}
 
         {view === 'public-qr' && activeQrLot && (
-          <PublicQrView lot={activeQrLot} onBackToCockpit={() => setView('traceability')} />
+          <PublicQrView lot={activeQrLot} onBackToCockpit={() => navigate('home')} />
         )}
 
         {view === 'fishing-market' && (
@@ -497,18 +550,30 @@ export default function App() {
         )}
       </main>
 
-      {/* Pied de page maritime subtil */}
-      <footer className="mt-8 bg-white">
-        <OceanWaveScene variant="footer" bottomColor="#FFFFFF" className="bg-[#F5F7FB]" />
-        <div className="border-t border-[#E5EAF2] py-4 text-xs text-[#465161]">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4">
-            <span>
-              <strong className="text-[#084C75]">SenFish</strong> — Veille maritime, sécurité en mer
-              et pêche durable au Sénégal
-            </span>
-            <span className="text-[11px] text-[#6E7B8F]">
-              De Saint-Louis à Kafountine · Au service des pêcheurs et des consommateurs
-            </span>
+      {/* Transition océanique vers le pied de page lagune */}
+      <OceanWaveScene bottomColor="#20424C" heightClass="h-16 sm:h-24" variant="footer" />
+
+      <footer className="bg-[#20424C] text-[#FAF8F4]/90">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <div className="font-display text-lg font-medium text-white">SenFish</div>
+            <p className="text-xs text-[#AABACD]">
+              De Saint-Louis à Kafountine — au service des pêcheurs et des consommateurs.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-5 text-xs text-[#AABACD]">
+            <button onClick={() => navigate('map')} className="hover:text-white cursor-pointer">
+              Carte
+            </button>
+            <button onClick={() => navigate('fishing-market')} className="hover:text-white cursor-pointer">
+              Zones &amp; prix
+            </button>
+            <button onClick={() => navigate('traceability')} className="hover:text-white cursor-pointer">
+              Traçabilité
+            </button>
+            <button onClick={() => navigate('sos-iuu')} className="hover:text-white cursor-pointer">
+              Sécurité
+            </button>
           </div>
         </div>
       </footer>

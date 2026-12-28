@@ -89,7 +89,7 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
         [12.93, -16.75],
         [12.4, -16.74],
       ],
-      { color: '#084C75', weight: 2, opacity: 0.35, dashArray: '4 4' },
+      { color: '#20424C', weight: 2, opacity: 0.35, dashArray: '4 4' },
     ).addTo(map);
 
     const groups = {
@@ -120,9 +120,9 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
         .filter((z) => z.zone_type === 'AMP')
         .forEach((zone) => {
           const poly = L.polygon(zone.coordinates, {
-            color: '#0D7A43',
+            color: '#5E7250',
             weight: 2,
-            fillColor: '#0D7A43',
+            fillColor: '#5E7250',
             fillOpacity: 0.22,
           });
           poly.bindTooltip(`${zone.name} (AMP)`, { sticky: true });
@@ -141,10 +141,10 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
         .filter((z) => z.zone_type === 'BAND_6NM')
         .forEach((zone) => {
           const poly = L.polygon(zone.coordinates, {
-            color: '#D99B0C',
+            color: '#A65E32',
             weight: 2,
             dashArray: '6 5',
-            fillColor: '#D99B0C',
+            fillColor: '#A65E32',
             fillOpacity: 0.13,
           });
           poly.bindTooltip(zone.name, { sticky: true });
@@ -163,8 +163,8 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
         const icon = L.divIcon({
           className: 'senfish-marker-icon',
           html: `<div style="display:flex;align-items:center;gap:4px;transform:translate(-6px,-6px);">
-            <span style="width:10px;height:10px;border-radius:9999px;background:#084C75;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.35);"></span>
-            <span style="font-size:10px;font-weight:700;color:#084C75;background:rgba(255,255,255,0.92);padding:1px 5px;border-radius:3px;border:1px solid #CFD6E3;white-space:nowrap;">${site.name}</span>
+            <span style="width:10px;height:10px;border-radius:9999px;background:#20424C;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.35);"></span>
+            <span style="font-size:10px;font-weight:700;color:#20424C;background:rgba(255,255,255,0.92);padding:1px 5px;border-radius:3px;border:1px solid #DDD7CD;white-space:nowrap;">${site.name}</span>
           </div>`,
         });
         L.marker([site.latitude, site.longitude], { icon }).addTo(groups.sites);
@@ -180,17 +180,17 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
         const isIuu = vessel.status_flag === 'IUU';
         const isWarn = vessel.status_flag === 'WARNING';
         const color = isSos
-          ? '#C42B2B'
+          ? '#B3392B'
           : isIuu
-            ? '#B45309'
+            ? '#A65E32'
             : isWarn
-              ? '#D99B0C'
+              ? '#A65E32'
               : vessel.vessel_type === 'CHALUTIER'
-                ? '#0E7490'
-                : '#0A6EA8';
+                ? '#4D818A'
+                : '#2F5E6B';
         const shape = vessel.vessel_type === 'CHALUTIER' ? 'border-radius:3px;' : 'border-radius:9999px;';
         const pingHtml = isSos
-          ? `<span class="animate-sos-ping" style="position:absolute;inset:-4px;border-radius:9999px;background:#C42B2B;opacity:0.6;"></span>`
+          ? `<span class="animate-sos-ping" style="position:absolute;inset:-4px;border-radius:9999px;background:#B3392B;opacity:0.6;"></span>`
           : '';
         const icon = L.divIcon({
           className: 'senfish-marker-icon',
@@ -256,21 +256,21 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
       <section className="overflow-hidden rounded-lg border border-[#CFE2F0] bg-gradient-to-br from-[#F0F8FD] via-[#FFFFFF] to-[#E6F4FA] shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-4 px-5 pt-5 pb-2">
           <div className="space-y-1 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E1F0F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#084C75]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6EEF1] px-2.5 py-0.5 text-[11px] font-semibold text-[#20424C]">
               Littoral du Sénégal · Suivi temps réel
             </span>
-            <h1 className="font-display text-2xl sm:text-[26px] font-bold text-[#084C75] tracking-tight leading-tight">
+            <h1 className="font-display text-2xl sm:text-[26px] font-bold text-[#20424C] tracking-tight leading-tight">
               Bienvenue sur le Cockpit Maritime SenFish
             </h1>
-            <p className="text-xs sm:text-sm text-[#465161]">
+            <p className="text-xs sm:text-sm text-[#5A5855]">
               Suivez les pirogues en mer, protégez les Aires Marines Protégées et accompagnez chaque débarquement en toute sérénité.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="rounded-md border border-[#F5B7B7] bg-[#FCE8E8] px-2.5 py-1 text-xs font-semibold text-[#C42B2B]">
+            <span className="rounded-md border border-[#E3BEB8] bg-[#FAEAE7] px-2.5 py-1 text-xs font-semibold text-[#B3392B]">
               {openSosCount} alerte{openSosCount > 1 ? 's' : ''} SOS
             </span>
-            <span className="rounded-md border border-[#F2D27A] bg-[#FEF5D6] px-2.5 py-1 text-xs font-semibold text-[#6E4B00]">
+            <span className="rounded-md border border-[#DFC4B0] bg-[#F7ECE4] px-2.5 py-1 text-xs font-semibold text-[#7A4322]">
               {iuuFlagCount} navire{iuuFlagCount > 1 ? 's' : ''} à vérifier
             </span>
           </div>
@@ -283,9 +283,9 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
         {coastalGallery.map((card) => (
           <figure
             key={card.src}
-            className="coastal-card overflow-hidden rounded-lg border border-[#CFD6E3] bg-white shadow-xs"
+            className="coastal-card overflow-hidden rounded-lg border border-[#DDD7CD] bg-white shadow-xs"
           >
-            <div className="h-40 overflow-hidden bg-[#E1F0F9]">
+            <div className="h-40 overflow-hidden bg-[#E6EEF1]">
               <img
                 src={card.src}
                 alt={card.alt}
@@ -294,42 +294,42 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
               />
             </div>
             <figcaption className="px-3.5 py-2.5 bg-white">
-              <div className="font-display text-sm font-bold text-[#084C75] leading-snug">
+              <div className="font-display text-sm font-bold text-[#20424C] leading-snug">
                 {card.title}
               </div>
-              <div className="text-[11px] text-[#465161] mt-0.5">{card.subtitle}</div>
+              <div className="text-[11px] text-[#5A5855] mt-0.5">{card.subtitle}</div>
             </figcaption>
           </figure>
         ))}
       </section>
 
       {/* Bandeau d'alertes en direct */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#CFD6E3] bg-white px-4 py-2.5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#DDD7CD] bg-white px-4 py-2.5 shadow-xs">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FCE8E8] text-[#C42B2B]">
+          <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FAEAE7] text-[#B3392B]">
             <Radio className="h-4 w-4" />
             {openSosCount > 0 && (
-              <span className="absolute inset-0 rounded-full bg-[#C42B2B] opacity-40 animate-sos-ping" />
+              <span className="absolute inset-0 rounded-full bg-[#B3392B] opacity-40 animate-sos-ping" />
             )}
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#C42B2B]">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#B3392B]">
               <span>En direct</span>
-              <span className="rounded bg-[#FCE8E8] px-1.5 py-0.5 text-[11px]">
+              <span className="rounded bg-[#FAEAE7] px-1.5 py-0.5 text-[11px]">
                 {openSosCount} SOS actif{openSosCount > 1 ? 's' : ''}
               </span>
-              <span className="rounded bg-[#FEF5D6] px-1.5 py-0.5 text-[11px] text-[#6E4B00]">
+              <span className="rounded bg-[#F7ECE4] px-1.5 py-0.5 text-[11px] text-[#7A4322]">
                 {iuuFlagCount} à contrôler
               </span>
             </div>
-            <p className="truncate text-sm text-[#171C22]">
-              {liveEvents[0]?.title} — <span className="text-[#465161]">{liveEvents[0]?.message}</span>
+            <p className="truncate text-sm text-[#26282A]">
+              {liveEvents[0]?.title} — <span className="text-[#5A5855]">{liveEvents[0]?.message}</span>
             </p>
           </div>
         </div>
         <button
           onClick={onOpenSosCenter}
-          className="inline-flex items-center gap-1.5 rounded bg-[#C42B2B] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#a52222] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded bg-[#B3392B] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#a52222] cursor-pointer"
         >
           <ShieldAlert className="h-3.5 w-3.5" />
           Centre Secours &amp; Contrôle
@@ -338,100 +338,100 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
 
       {/* KPIs maritimes rapides */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-md border border-[#CFD6E3] bg-white p-3.5">
-          <div className="flex items-center justify-between text-xs text-[#465161]">
+        <div className="rounded-md border border-[#DDD7CD] bg-white p-3.5">
+          <div className="flex items-center justify-between text-xs text-[#5A5855]">
             <span>Embarcations suivies</span>
-            <Ship className="h-4 w-4 text-[#0A6EA8]" />
+            <Ship className="h-4 w-4 text-[#2F5E6B]" />
           </div>
-          <div className="mt-1 font-display text-2xl font-bold text-[#084C75] tabular-nums">
+          <div className="mt-1 font-display text-2xl font-bold text-[#20424C] tabular-nums">
             {vessels.length}
           </div>
-          <div className="text-xs text-[#465161]">
+          <div className="text-xs text-[#5A5855]">
             {vessels.filter((v) => v.vessel_type === 'PIROGUE').length} pirogues ·{' '}
             {vessels.filter((v) => v.vessel_type === 'CHALUTIER').length} chalutiers
           </div>
         </div>
 
-        <div className="rounded-md border border-[#CFD6E3] bg-white p-3.5">
-          <div className="flex items-center justify-between text-xs text-[#465161]">
+        <div className="rounded-md border border-[#DDD7CD] bg-white p-3.5">
+          <div className="flex items-center justify-between text-xs text-[#5A5855]">
             <span>Zones protégées</span>
-            <Anchor className="h-4 w-4 text-[#0D7A43]" />
+            <Anchor className="h-4 w-4 text-[#5E7250]" />
           </div>
-          <div className="mt-1 font-display text-2xl font-bold text-[#0D7A43] tabular-nums">
+          <div className="mt-1 font-display text-2xl font-bold text-[#5E7250] tabular-nums">
             5 AMP
           </div>
-          <div className="text-xs text-[#465161]">+ Bande côtière artisanale 6 NM</div>
+          <div className="text-xs text-[#5A5855]">+ Bande côtière artisanale 6 NM</div>
         </div>
 
-        <div className="rounded-md border border-[#CFD6E3] bg-white p-3.5">
-          <div className="flex items-center justify-between text-xs text-[#465161]">
+        <div className="rounded-md border border-[#DDD7CD] bg-white p-3.5">
+          <div className="flex items-center justify-between text-xs text-[#5A5855]">
             <span>Alertes SOS ouvertes</span>
-            <AlertTriangle className="h-4 w-4 text-[#C42B2B]" />
+            <AlertTriangle className="h-4 w-4 text-[#B3392B]" />
           </div>
-          <div className="mt-1 font-display text-2xl font-bold text-[#C42B2B] tabular-nums">
+          <div className="mt-1 font-display text-2xl font-bold text-[#B3392B] tabular-nums">
             {openSosCount}
           </div>
-          <div className="text-xs text-[#465161]">Priorité sauvetage maritime</div>
+          <div className="text-xs text-[#5A5855]">Priorité sauvetage maritime</div>
         </div>
 
-        <div className="rounded-md border border-[#CFD6E3] bg-white p-3.5">
-          <div className="flex items-center justify-between text-xs text-[#465161]">
+        <div className="rounded-md border border-[#DDD7CD] bg-white p-3.5">
+          <div className="flex items-center justify-between text-xs text-[#5A5855]">
             <span>État mer moyen</span>
-            <Waves className="h-4 w-4 text-[#0E7490]" />
+            <Waves className="h-4 w-4 text-[#4D818A]" />
           </div>
-          <div className="mt-1 font-display text-2xl font-bold text-[#171C22] tabular-nums">
+          <div className="mt-1 font-display text-2xl font-bold text-[#26282A] tabular-nums">
             1.4 m
           </div>
-          <div className="text-xs text-[#0D7A43] font-medium">Houle favorable (Nord-Ouest)</div>
+          <div className="text-xs text-[#5E7250] font-medium">Houle favorable (Nord-Ouest)</div>
         </div>
       </div>
 
       {/* Grille principale : Carte Leaflet + Panneau contextuel */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-8 flex flex-col rounded-md border border-[#CFD6E3] bg-white overflow-hidden shadow-xs">
+        <div className="lg:col-span-8 flex flex-col rounded-md border border-[#DDD7CD] bg-white overflow-hidden shadow-xs">
           {/* Barre d'outils couches */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CFD6E3] bg-[#EEF2F7] px-3 py-2 text-xs">
-            <div className="flex items-center gap-1.5 font-semibold text-[#084C75]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDD7CD] bg-[#F2EFE9] px-3 py-2 text-xs">
+            <div className="flex items-center gap-1.5 font-semibold text-[#20424C]">
               <Layers className="h-3.5 w-3.5" />
               Littoral Sénégal (Saint-Louis → Kafountine)
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded bg-white px-2 py-1 border border-[#CFD6E3]">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded bg-white px-2 py-1 border border-[#DDD7CD]">
                 <input
                   type="checkbox"
                   checked={showAmp}
                   onChange={(e) => setShowAmp(e.target.checked)}
-                  className="accent-[#0D7A43]"
+                  className="accent-[#5E7250]"
                 />
-                <span className="h-2 w-2 rounded-full bg-[#0D7A43]" />
+                <span className="h-2 w-2 rounded-full bg-[#5E7250]" />
                 5 AMP
               </label>
-              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded bg-white px-2 py-1 border border-[#CFD6E3]">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded bg-white px-2 py-1 border border-[#DDD7CD]">
                 <input
                   type="checkbox"
                   checked={showBand6nm}
                   onChange={(e) => setShowBand6nm(e.target.checked)}
-                  className="accent-[#D99B0C]"
+                  className="accent-[#A65E32]"
                 />
-                <span className="h-2 w-2 rounded-full bg-[#D99B0C]" />
+                <span className="h-2 w-2 rounded-full bg-[#A65E32]" />
                 Bande 6 NM
               </label>
-              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded bg-white px-2 py-1 border border-[#CFD6E3]">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded bg-white px-2 py-1 border border-[#DDD7CD]">
                 <input
                   type="checkbox"
                   checked={showVessels}
                   onChange={(e) => setShowVessels(e.target.checked)}
-                  className="accent-[#0A6EA8]"
+                  className="accent-[#2F5E6B]"
                 />
-                <span className="h-2 w-2 rounded-full bg-[#0A6EA8]" />
+                <span className="h-2 w-2 rounded-full bg-[#2F5E6B]" />
                 Flotte
               </label>
-              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded bg-white px-2 py-1 border border-[#CFD6E3]">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded bg-white px-2 py-1 border border-[#DDD7CD]">
                 <input
                   type="checkbox"
                   checked={showSites}
                   onChange={(e) => setShowSites(e.target.checked)}
-                  className="accent-[#084C75]"
+                  className="accent-[#20424C]"
                 />
                 7 Débarcadères
               </label>
@@ -442,50 +442,50 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
           <div ref={mapContainerRef} className="h-[480px] w-full z-0" />
 
           {/* Légende bas de carte */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#CFD6E3] bg-[#F5F7FB] px-3 py-1.5 text-[11px] text-[#465161]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DDD7CD] bg-[#FAF8F4] px-3 py-1.5 text-[11px] text-[#5A5855]">
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#0A6EA8]" /> Pirogue
+                <span className="h-2.5 w-2.5 rounded-full bg-[#2F5E6B]" /> Pirogue
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#0E7490]" /> Chalutier
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#4D818A]" /> Chalutier
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#C42B2B]" /> SOS actif
+                <span className="h-2.5 w-2.5 rounded-full bg-[#B3392B]" /> SOS actif
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#B45309]" /> À contrôler
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#A65E32]" /> À contrôler
               </span>
             </div>
-            <span className="text-[11px] text-[#6E7B8F]">Aires Marines Protégées du Sénégal</span>
+            <span className="text-[11px] text-[#8F887F]">Aires Marines Protégées du Sénégal</span>
           </div>
         </div>
 
         {/* Panneau latéral contextuel */}
         <div className="lg:col-span-4 flex flex-col gap-3">
           {selectedVessel ? (
-            <div className="rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs">
+            <div className="rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="inline-flex items-center gap-1 rounded bg-[#E1F0F9] px-2 py-0.5 text-[11px] font-semibold text-[#063654]">
+                  <span className="inline-flex items-center gap-1 rounded bg-[#E6EEF1] px-2 py-0.5 text-[11px] font-semibold text-[#20424C]">
                     {VESSEL_TYPE_LABELS[selectedVessel.vessel_type]}
                   </span>
-                  <h3 className="mt-1.5 font-display text-lg font-bold text-[#171C22]">
+                  <h3 className="mt-1.5 font-display text-lg font-bold text-[#26282A]">
                     {selectedVessel.name}
                   </h3>
-                  <p className="font-mono text-xs text-[#465161]">
+                  <p className="font-mono text-xs text-[#5A5855]">
                     {selectedVessel.registration_number} · Port : {selectedVessel.home_port_code}
                   </p>
                 </div>
                 <span
                   className={`rounded px-2 py-0.5 text-xs font-bold ${
                     selectedVessel.status_flag === 'SOS'
-                      ? 'bg-[#FCE8E8] text-[#C42B2B]'
+                      ? 'bg-[#FAEAE7] text-[#B3392B]'
                       : selectedVessel.status_flag === 'IUU'
-                        ? 'bg-[#FEF3C7] text-[#B45309]'
+                        ? 'bg-[#F7ECE4] text-[#A65E32]'
                         : selectedVessel.status_flag === 'WARNING'
-                          ? 'bg-[#FEF5D6] text-[#6E4B00]'
-                          : 'bg-[#E1F5EB] text-[#0D7A43]'
+                          ? 'bg-[#F7ECE4] text-[#7A4322]'
+                          : 'bg-[#EAF0E5] text-[#5E7250]'
                   }`}
                 >
                   {VESSEL_STATUS_LABELS[selectedVessel.status_flag || 'OK'] || 'En mer'}
@@ -493,57 +493,57 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
               </div>
 
               {selectedVessel.last_position && (
-                <div className="mt-3 grid grid-cols-2 gap-2 rounded bg-[#F5F7FB] p-2.5 text-xs">
+                <div className="mt-3 grid grid-cols-2 gap-2 rounded bg-[#FAF8F4] p-2.5 text-xs">
                   <div>
-                    <div className="text-[#465161]">Latitude / Longitude</div>
-                    <div className="font-mono font-semibold text-[#171C22]">
+                    <div className="text-[#5A5855]">Latitude / Longitude</div>
+                    <div className="font-mono font-semibold text-[#26282A]">
                       {selectedVessel.last_position.latitude.toFixed(3)}°N,{' '}
                       {selectedVessel.last_position.longitude.toFixed(3)}°
                     </div>
                   </div>
                   <div>
-                    <div className="text-[#465161]">Vitesse / Cap</div>
-                    <div className="font-mono font-semibold text-[#171C22]">
+                    <div className="text-[#5A5855]">Vitesse / Cap</div>
+                    <div className="font-mono font-semibold text-[#26282A]">
                       {selectedVessel.last_position.speed_knots} kt ·{' '}
                       {selectedVessel.last_position.heading_deg}°
                     </div>
                   </div>
                   <div>
-                    <div className="text-[#465161]">Batterie balise</div>
-                    <div className="font-mono font-semibold text-[#171C22]">
+                    <div className="text-[#5A5855]">Batterie balise</div>
+                    <div className="font-mono font-semibold text-[#26282A]">
                       {selectedVessel.last_position.battery_pct ?? 100}%
                     </div>
                   </div>
                   <div>
-                    <div className="text-[#465161]">Dernière trame</div>
-                    <div className="font-mono text-[#171C22]">
+                    <div className="text-[#5A5855]">Dernière trame</div>
+                    <div className="font-mono text-[#26282A]">
                       {formatUtcTime(selectedVessel.last_position.recorded_at)}
                     </div>
                   </div>
                 </div>
               )}
 
-              <div className="mt-3 flex items-center justify-between text-xs text-[#465161] border-t border-[#E5EAF2] pt-2.5">
+              <div className="mt-3 flex items-center justify-between text-xs text-[#5A5855] border-t border-[#E8E3DA] pt-2.5">
                 <span>Longueur : {selectedVessel.length_m} m</span>
                 <span>Équipage : {selectedVessel.crew_capacity} pers.</span>
                 <span>Autonomie : {selectedVessel.max_range_nm} NM</span>
               </div>
             </div>
           ) : selectedZone ? (
-            <div className="rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs">
+            <div className="rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs">
               <div className="flex items-center gap-2">
-                <Compass className="h-4 w-4 text-[#0D7A43]" />
-                <span className="text-xs font-semibold uppercase tracking-wide text-[#0D7A43]">
+                <Compass className="h-4 w-4 text-[#5E7250]" />
+                <span className="text-xs font-semibold uppercase tracking-wide text-[#5E7250]">
                   {selectedZone.zone_type === 'AMP' ? 'Aire Marine Protégée' : 'Zone Réglementaire'}
                 </span>
               </div>
-              <h3 className="mt-1 font-display text-lg font-bold text-[#171C22]">
+              <h3 className="mt-1 font-display text-lg font-bold text-[#26282A]">
                 {selectedZone.name}
               </h3>
-              <p className="mt-1.5 text-sm text-[#465161]">{selectedZone.description}</p>
-              <div className="mt-3 text-xs text-[#465161]">
+              <p className="mt-1.5 text-sm text-[#5A5855]">{selectedZone.description}</p>
+              <div className="mt-3 text-xs text-[#5A5855]">
                 Interdit aux :{' '}
-                <span className="font-mono font-semibold text-[#C42B2B]">
+                <span className="font-mono font-semibold text-[#B3392B]">
                   {selectedZone.prohibited_vessel_types.join(', ')}
                 </span>
               </div>
@@ -551,7 +551,7 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
           ) : null}
 
           {/* Carte photo lumineuse — Culture maritime sénégalaise */}
-          <div className="coastal-card overflow-hidden rounded-md border border-[#CFD6E3] bg-white shadow-xs">
+          <div className="coastal-card overflow-hidden rounded-md border border-[#DDD7CD] bg-white shadow-xs">
             <div className="h-36 overflow-hidden">
               <img
                 src="/images/GALLPERS.jpg"
@@ -561,27 +561,27 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
             </div>
             <div className="flex items-center justify-between px-3 py-2 bg-white">
               <div>
-                <div className="font-display text-xs font-bold text-[#084C75]">
+                <div className="font-display text-xs font-bold text-[#20424C]">
                   Pêche artisanale &amp; veille côtière
                 </div>
-                <div className="text-[11px] text-[#465161]">Littoral de Saint-Louis à Kafountine</div>
+                <div className="text-[11px] text-[#5A5855]">Littoral de Saint-Louis à Kafountine</div>
               </div>
-              <span className="rounded bg-[#E1F5EB] px-2 py-0.5 text-[10px] font-semibold text-[#0D7A43]">
+              <span className="rounded bg-[#EAF0E5] px-2 py-0.5 text-[10px] font-semibold text-[#5E7250]">
                 5 AMP
               </span>
             </div>
           </div>
 
           {/* Liste rapide de la flotte */}
-          <div className="flex-1 rounded-md border border-[#CFD6E3] bg-white overflow-hidden shadow-xs">
-            <div className="flex items-center justify-between border-b border-[#CFD6E3] bg-[#EEF2F7] px-3 py-2 text-xs font-semibold text-[#084C75]">
+          <div className="flex-1 rounded-md border border-[#DDD7CD] bg-white overflow-hidden shadow-xs">
+            <div className="flex items-center justify-between border-b border-[#DDD7CD] bg-[#F2EFE9] px-3 py-2 text-xs font-semibold text-[#20424C]">
               <span className="inline-flex items-center gap-1.5">
                 <Navigation className="h-3.5 w-3.5" />
                 Positions actives ({vessels.length})
               </span>
-              <span className="font-mono text-[10px] text-[#465161]">Cliquer pour centrer</span>
+              <span className="font-mono text-[10px] text-[#5A5855]">Cliquer pour centrer</span>
             </div>
-            <div className="divide-y divide-[#E5EAF2] max-h-[300px] overflow-y-auto">
+            <div className="divide-y divide-[#E8E3DA] max-h-[300px] overflow-y-auto">
               {vessels.map((v) => {
                 const isSelected = selectedVessel?.id === v.id;
                 return (
@@ -589,24 +589,24 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
                     key={v.id}
                     onClick={() => handleFocusVessel(v)}
                     className={`w-full flex items-center justify-between px-3 py-2.5 text-left transition cursor-pointer ${
-                      isSelected ? 'bg-[#E1F0F9]/70' : 'hover:bg-[#F5F7FB]'
+                      isSelected ? 'bg-[#E6EEF1]/70' : 'hover:bg-[#FAF8F4]'
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-[#171C22]">{v.name}</div>
-                      <div className="font-mono text-[11px] text-[#465161]">
+                      <div className="truncate text-sm font-semibold text-[#26282A]">{v.name}</div>
+                      <div className="font-mono text-[11px] text-[#5A5855]">
                         {v.registration_number} · {VESSEL_TYPE_LABELS[v.vessel_type]}
                       </div>
                     </div>
                     <span
                       className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                         v.status_flag === 'SOS'
-                          ? 'bg-[#FCE8E8] text-[#C42B2B]'
+                          ? 'bg-[#FAEAE7] text-[#B3392B]'
                           : v.status_flag === 'IUU'
-                            ? 'bg-[#FEF3C7] text-[#B45309]'
+                            ? 'bg-[#F7ECE4] text-[#A65E32]'
                             : v.status_flag === 'WARNING'
-                              ? 'bg-[#FEF5D6] text-[#6E4B00]'
-                              : 'bg-[#E1F5EB] text-[#0D7A43]'
+                              ? 'bg-[#F7ECE4] text-[#7A4322]'
+                              : 'bg-[#EAF0E5] text-[#5E7250]'
                       }`}
                     >
                       {v.status_flag === 'SOS'

@@ -1,191 +1,141 @@
 import React from 'react';
 
 interface OceanWaveSceneProps {
-  /** Variante d'ambiance visuelle */
-  variant?: 'hero' | 'panel' | 'passport' | 'footer';
-  /** Afficher la pirogue traditionnelle gaal qui tangue sur la crête */
-  showPirogue?: boolean;
-  /** Couleur de fusion de la vague de premier plan */
+  /** Couleur de transition tout en bas de la vague (ex. #FAF8F4 ou #20424C) */
   bottomColor?: string;
-  /** Classes CSS additionnelles */
-  className?: string;
-  /** Hauteur personnalisée en px */
+  /** Hauteur visuelle (classe Tailwind) */
+  heightClass?: string;
+  /** Hauteur explicite en pixels (prioritaire si fournie) */
   height?: number;
+  /** Affiche une fine silhouette de pirogue sénégalaise glissant sur la houle */
+  showPirogue?: boolean;
+  /** Palette lumineuse (sur fond clair) ou profonde (en pied de page) */
+  variant?: 'hero' | 'footer' | 'divider' | 'panel' | 'passport';
+  className?: string;
 }
 
-const DEFAULT_HEIGHT: Record<NonNullable<OceanWaveSceneProps['variant']>, number> = {
-  hero: 88,
-  panel: 78,
-  passport: 96,
-  footer: 54,
-};
-
 /**
- * Scène maritime atlantique multi-couches parallaxe 60fps (GPU translate3d) :
- * - Houle profonde en contre-courant inversé
- * - Vague intermédiaire turquoise atlantique
- * - Crête lumineuse et fine écume scintillante
- * - Optionnel : pirogue sénégalaise `gaal` peinte tanguant doucement
- * Respecte automatiquement `prefers-reduced-motion`.
+ * Animation de vagues atlantiques multi-couches 60fps (parallaxe + contre-courant),
+ * harmonisée avec les tons lagune (#2F5E6B, #4D818A) et ciel (#7E9AB3, #AABACD)
+ * extraits de gaal.webp et GALFL.jpeg.
  */
 export const OceanWaveScene: React.FC<OceanWaveSceneProps> = ({
-  variant = 'hero',
-  showPirogue = false,
-  bottomColor = '#FFFFFF',
-  className = '',
+  bottomColor = '#FAF8F4',
+  heightClass = 'h-24 sm:h-32',
   height,
+  showPirogue = false,
+  variant = 'hero',
+  className = '',
 }) => {
-  const h = height ?? DEFAULT_HEIGHT[variant];
-  const isFooter = variant === 'footer';
-
-  // Teintes atlantiques lumineuses accordées à la palette SenFish
-  const backWaveFill = isFooter ? '#CBE4F4' : '#0A6EA8';
-  const backWaveOpacity = isFooter ? 0.45 : 0.22;
-  const midWaveFill = isFooter ? '#7DB8DC' : '#0E8BC0';
-  const midWaveOpacity = isFooter ? 0.38 : 0.32;
-  const frontWaveFill = isFooter ? '#4FA1CE' : '#086092';
-  const frontWaveOpacity = isFooter ? 0.28 : 0.24;
+  const colors =
+    variant === 'footer'
+      ? {
+          back: 'rgba(170, 186, 205, 0.35)',
+          mid: 'rgba(77, 129, 138, 0.55)',
+          front: 'rgba(47, 94, 107, 0.85)',
+          foam: 'rgba(250, 248, 244, 0.45)',
+        }
+      : variant === 'divider' || variant === 'panel' || variant === 'passport'
+        ? {
+            back: 'rgba(170, 186, 205, 0.34)',
+            mid: 'rgba(126, 154, 179, 0.44)',
+            front: 'rgba(77, 129, 138, 0.30)',
+            foam: 'rgba(255, 255, 255, 0.72)',
+          }
+        : {
+            back: 'rgba(47, 94, 107, 0.34)',
+            mid: 'rgba(77, 129, 138, 0.52)',
+            front: 'rgba(250, 248, 244, 0.88)',
+            foam: 'rgba(255, 255, 255, 0.90)',
+          };
 
   return (
     <div
+      style={height ? { height: `${height}px` } : undefined}
+      className={`pointer-events-none relative w-full overflow-hidden select-none leading-none ${height ? '' : heightClass} ${className}`}
       aria-hidden="true"
-      className={`relative w-full overflow-hidden select-none pointer-events-none ${className}`}
-      style={{ height: h }}
     >
-      {/* Couche 1 : Houle profonde (contre-courant inversé) */}
-      <div className="ocean-layer ocean-layer-back absolute inset-x-0 bottom-0 h-full w-[200%]">
-        <svg
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          className="h-full w-full"
-          fill="none"
-        >
-          <path
-            d="M0 54C120 26 240 82 360 54C480 26 600 82 720 54C840 26 960 82 1080 54C1200 26 1320 82 1440 54V120H0V54Z"
-            fill={backWaveFill}
-            fillOpacity={backWaveOpacity}
-          />
-        </svg>
-      </div>
-
-      {/* Couche 2 : Vague intermédiaire atlantique */}
-      <div className="ocean-layer ocean-layer-mid absolute inset-x-0 bottom-0 h-full w-[200%]">
-        <svg
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          className="h-full w-full"
-          fill="none"
-        >
-          <path
-            d="M0 68C90 48 180 88 270 68C360 48 450 88 540 68C630 48 720 88 810 68C900 48 990 88 1080 68C1170 48 1260 88 1350 68C1395 58 1425 63 1440 68V120H0V68Z"
-            fill={midWaveFill}
-            fillOpacity={midWaveOpacity}
-          />
-        </svg>
-      </div>
-
-      {/* Silhouette poétique de pirogue sénégalaise `gaal` sur la crête */}
+      {/* Silhouette délicate de pirogue sénégalaise */}
       {showPirogue && (
-        <div
-          className="ocean-pirogue-float absolute left-1/2 -translate-x-1/2"
-          style={{ bottom: Math.round(h * 0.22), width: variant === 'passport' ? 148 : 118 }}
-        >
+        <div className="animate-pirogue-glide absolute left-[10%] sm:left-[16%] bottom-[38%] z-20">
           <svg
-            viewBox="0 0 220 74"
+            width="92"
+            height="46"
+            viewBox="0 0 120 60"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-auto drop-shadow-xs"
           >
-            {/* Mât & fanions colorés */}
-            <line x1="88" y1="36" x2="88" y2="11" stroke="#084C75" strokeWidth="1.8" />
-            <path d="M88 11L103 16L88 21Z" fill="#C42B2B" />
-            <path d="M88 13.5L97 16L88 18.5Z" fill="#D99B0C" />
-
-            <line x1="154" y1="32" x2="154" y2="10" stroke="#084C75" strokeWidth="1.6" />
-            <path d="M154 10L167 14.5L154 19Z" fill="#D99B0C" />
-
-            <path d="M88 12Q121 26 154 11" stroke="#084C75" strokeWidth="0.9" fill="none" />
-            <polygon points="108,18 111,24 114,19" fill="#0D7A43" />
-            <polygon points="122,20 125,26 128,20" fill="#D99B0C" />
-            <polygon points="136,18 139,24 142,17" fill="#C42B2B" />
-
-            {/* Coque traditionnelle élancée */}
+            {/* Coque traditionnelle effilée (gaal) */}
             <path
-              d="M24 46C56 44 104 45 142 42C168 40 190 32 208 20C202 36 188 49 164 56C126 64 78 64 42 58C31 55 25 51 24 46Z"
-              fill="#0A6EA8"
-              stroke="#063654"
-              strokeWidth="1.4"
+              d="M6 34C22 44 48 48 76 45C96 43 108 35 115 24C106 32 92 36 74 37C46 39 22 36 6 34Z"
+              fill="#20424C"
             />
-            {/* Bandes peintes de la gaal */}
+            {/* Bande d'accent ocre-bois & sauge inspirée de gaal.webp */}
             <path
-              d="M32 49C74 52 146 53 196 34"
-              stroke="#FFFFFF"
-              strokeWidth="3.8"
-              strokeLinecap="round"
+              d="M19 37C38 43 66 44 96 36L93 33C65 40 39 39 22 35L19 37Z"
+              fill="#A65E32"
             />
-            <path
-              d="M36 49.5C78 52 146 53 193 35"
-              stroke="#0D7A43"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-            />
-            <path
-              d="M44 55C88 57 146 57 183 43"
-              stroke="#D99B0C"
-              strokeWidth="2.3"
-              strokeLinecap="round"
-            />
-            <path
-              d="M58 59C98 61 142 60 171 50"
-              stroke="#C42B2B"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-            />
-            {/* Rosace peinte */}
-            <circle cx="164" cy="41" r="4.2" fill="#FFFFFF" stroke="#063654" strokeWidth="1" />
-            <circle cx="164" cy="41" r="2" fill="#0D7A43" />
+            {/* Petit mât et fanion */}
+            <path d="M56 12V37" stroke="#20424C" strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M57 13L72 18L57 23Z" fill="#A65E32" />
+            <path d="M55 19L42 35H55V19Z" fill="#FAF8F4" fillOpacity="0.88" />
           </svg>
         </div>
       )}
 
-      {/* Couche 3 : Crête turquoise + écume blanche fine */}
-      <div className="ocean-layer ocean-layer-crest absolute inset-x-0 bottom-0 h-full w-[200%]">
-        <svg
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          className="h-full w-full"
-          fill="none"
-        >
-          <path
-            d="M0 80C60 66 120 94 180 80C240 66 300 94 360 80C420 66 480 94 540 80C600 66 660 94 720 80C780 66 840 94 900 80C960 66 1020 94 1080 80C1140 66 1200 94 1260 80C1320 66 1380 94 1440 80V120H0V80Z"
-            fill={frontWaveFill}
-            fillOpacity={frontWaveOpacity}
-          />
-          <path
-            className="ocean-foam-line"
-            d="M0 80C60 66 120 94 180 80C240 66 300 94 360 80C420 66 480 94 540 80C600 66 660 94 720 80C780 66 840 94 900 80C960 66 1020 94 1080 80C1140 66 1200 94 1260 80C1320 66 1380 94 1440 80"
-            stroke="#FFFFFF"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeOpacity="0.85"
-          />
-        </svg>
-      </div>
+      {/* Strate 1 — Houle lointaine (contre-courant inversé) */}
+      <svg
+        className="animate-wave-deep absolute bottom-0 left-0 h-full w-[200%]"
+        viewBox="0 0 1440 120"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M0,48 C180,96 360,8 540,48 C720,88 900,8 1080,48 C1260,88 1350,28 1440,48 L1440,120 L0,120 Z"
+          fill={colors.back}
+        />
+      </svg>
 
-      {/* Couche 4 : Vague de fusion propre avec la surface inférieure */}
-      <div className="ocean-layer ocean-layer-blend absolute inset-x-0 bottom-0 h-full w-[200%]">
-        <svg
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          className="h-full w-full"
+      {/* Strate 2 — Vague médiane */}
+      <svg
+        className="animate-wave-mid absolute bottom-0 left-0 h-[84%] w-[200%]"
+        viewBox="0 0 1440 120"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M0,58 C200,12 400,104 600,56 C800,8 1000,104 1200,56 C1320,28 1380,44 1440,58 L1440,120 L0,120 Z"
+          fill={colors.mid}
+        />
+      </svg>
+
+      {/* Strate 3 — Ligne d'écume fine */}
+      <svg
+        className="animate-wave-front absolute bottom-0 left-0 h-[66%] w-[200%]"
+        viewBox="0 0 1440 120"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M0,62 C180,26 360,96 540,62 C720,28 900,96 1080,62 C1260,28 1350,52 1440,62"
           fill="none"
-        >
-          <path
-            d="M0 95C120 82 240 108 360 95C480 82 600 108 720 95C840 82 960 108 1080 95C1200 82 1320 108 1440 95V120H0V95Z"
-            fill={bottomColor}
-          />
-        </svg>
-      </div>
+          stroke={colors.foam}
+          strokeWidth="2.5"
+        />
+        <path
+          d="M0,66 C180,30 360,100 540,66 C720,32 900,100 1080,66 C1260,32 1350,56 1440,66 L1440,120 L0,120 Z"
+          fill={colors.front}
+        />
+      </svg>
+
+      {/* Strate 4 — Fusion nette vers le fond de section */}
+      <svg
+        className="absolute bottom-0 left-0 h-[44%] w-full"
+        viewBox="0 0 1440 80"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M0,36 C240,68 480,10 720,38 C960,66 1200,12 1440,36 L1440,80 L0,80 Z"
+          fill={bottomColor}
+        />
+      </svg>
     </div>
   );
 };

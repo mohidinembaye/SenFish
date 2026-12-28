@@ -71,17 +71,17 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
       <section className="overflow-hidden rounded-xl border border-[#DCE6F0] bg-white shadow-xs">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-7 flex flex-col justify-center p-6 sm:p-7 space-y-2">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#FEF5D6] border border-[#F2D27A] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6E4B00]">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#F7ECE4] border border-[#DFC4B0] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#7A4322]">
               Espace Pêcheur &amp; Marchés Côtiers
             </span>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-[#084C75]">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-[#20424C]">
               Meilleures Zones de Pêche &amp; Prix du Jour
             </h1>
-            <p className="text-xs sm:text-sm text-[#465161] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#5A5855] leading-relaxed">
               Kayar · Soumbédioune · Mbour · Joal-Fadiouth · Saint-Louis · Hann · Kafountine
             </p>
           </div>
-          <div className="lg:col-span-5 h-52 lg:h-auto lg:min-h-[200px] overflow-hidden bg-[#E1F0F9]">
+          <div className="lg:col-span-5 h-52 lg:h-auto lg:min-h-[200px] overflow-hidden bg-[#E6EEF1]">
             <img
               src="/images/GALFL.jpeg"
               alt="Pêcheurs sénégalais en pleine action sur l'Atlantique"
@@ -102,8 +102,8 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
               onClick={() => setSelectedSpecies(sp.code)}
               className={`rounded-md border px-3 py-2 text-left transition cursor-pointer ${
                 active
-                  ? 'border-[#0A6EA8] bg-[#084C75] text-white shadow-xs'
-                  : 'border-[#CFD6E3] bg-white text-[#171C22] hover:bg-[#E1F0F9]/60'
+                  ? 'border-[#2F5E6B] bg-[#20424C] text-white shadow-xs'
+                  : 'border-[#DDD7CD] bg-white text-[#26282A] hover:bg-[#E6EEF1]/60'
               }`}
             >
               <div className="font-display text-sm font-bold leading-none">
@@ -111,7 +111,7 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
               </div>
               <div
                 className={`mt-1 text-[11px] ${
-                  active ? 'text-[#FEF5D6]' : 'text-[#465161]'
+                  active ? 'text-[#F7ECE4]' : 'text-[#5A5855]'
                 }`}
               >
                 {sp.local_name_wolof} · {sp.depth_zone}
@@ -124,11 +124,11 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
       {/* Section 1 : Zones favorables */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-bold text-[#084C75] flex items-center gap-2">
-            <Compass className="h-5 w-5 text-[#0A6EA8]" />
+          <h2 className="font-display text-lg font-bold text-[#20424C] flex items-center gap-2">
+            <Compass className="h-5 w-5 text-[#2F5E6B]" />
             Où trouver du poisson aujourd&apos;hui — {currentSpecies.common_name_fr}
           </h2>
-          <span className="text-xs text-[#465161]">
+          <span className="text-xs text-[#5A5855]">
             Eau idéale : <strong>{currentSpecies.sst_opt_c} °C</strong> · Mer riche en plancton
           </span>
         </div>
@@ -137,19 +137,19 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
           {hsiZones.map((zone) => {
             const scoreColor =
               zone.hsi_score >= 80
-                ? 'text-[#0D7A43] bg-[#E1F5EB]'
+                ? 'text-[#5E7250] bg-[#EAF0E5]'
                 : zone.hsi_score >= 65
-                  ? 'text-[#0A6EA8] bg-[#E1F0F9]'
-                  : 'text-[#6E4B00] bg-[#FEF5D6]';
+                  ? 'text-[#2F5E6B] bg-[#E6EEF1]'
+                  : 'text-[#7A4322] bg-[#F7ECE4]';
             return (
               <div
                 key={zone.zone_id}
-                className="rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs flex flex-col justify-between gap-3"
+                className="rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs flex flex-col justify-between gap-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-xs text-[#465161]">{zone.region}</div>
-                    <h3 className="font-display text-base font-bold text-[#171C22]">
+                    <div className="text-xs text-[#5A5855]">{zone.region}</div>
+                    <h3 className="font-display text-base font-bold text-[#26282A]">
                       {zone.zone_name}
                     </h3>
                   </div>
@@ -159,53 +159,53 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
                 </div>
 
                 {/* Barre visuelle HSI */}
-                <div className="h-2 w-full rounded-full bg-[#EEF2F7] overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-[#F2EFE9] overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all duration-500"
                     style={{
                       width: `${zone.hsi_score}%`,
                       backgroundColor:
                         zone.hsi_score >= 80
-                          ? '#0D7A43'
+                          ? '#5E7250'
                           : zone.hsi_score >= 65
-                            ? '#0A6EA8'
-                            : '#D99B0C',
+                            ? '#2F5E6B'
+                            : '#A65E32',
                     }}
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs text-[#465161]">
+                <div className="grid grid-cols-2 gap-2 text-xs text-[#5A5855]">
                   <span className="inline-flex items-center gap-1 font-mono">
-                    <Thermometer className="h-3.5 w-3.5 text-[#C42B2B]" />
+                    <Thermometer className="h-3.5 w-3.5 text-[#B3392B]" />
                     {zone.sst_c} °C
                   </span>
                   <span className="inline-flex items-center gap-1 font-mono">
-                    <Droplets className="h-3.5 w-3.5 text-[#0D7A43]" />
+                    <Droplets className="h-3.5 w-3.5 text-[#5E7250]" />
                     {zone.chlorophyll_mg_m3} mg/m³
                   </span>
                   <span className="inline-flex items-center gap-1 font-mono">
-                    <Navigation2 className="h-3.5 w-3.5 text-[#0A6EA8]" />
+                    <Navigation2 className="h-3.5 w-3.5 text-[#2F5E6B]" />
                     {zone.current_speed_ms} m/s
                   </span>
                   <span className="inline-flex items-center gap-1 font-mono">
-                    <Waves className="h-3.5 w-3.5 text-[#0E7490]" />
+                    <Waves className="h-3.5 w-3.5 text-[#4D818A]" />
                     {zone.wave_height_m} m
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[#E5EAF2] pt-2 text-[11px]">
+                <div className="flex items-center justify-between border-t border-[#E8E3DA] pt-2 text-[11px]">
                   <span
                     className={`font-semibold ${
                       zone.sea_safety_status === 'FAVORABLE'
-                        ? 'text-[#0D7A43]'
+                        ? 'text-[#5E7250]'
                         : zone.sea_safety_status === 'VIGILANCE'
-                          ? 'text-[#6E4B00]'
-                          : 'text-[#C42B2B]'
+                          ? 'text-[#7A4322]'
+                          : 'text-[#B3392B]'
                     }`}
                   >
                     Mer : {SEA_SAFETY_LABELS[zone.sea_safety_status] ?? zone.sea_safety_status}
                   </span>
-                  <span className="text-[#6E7B8F]">Météo marine</span>
+                  <span className="text-[#8F887F]">Météo marine</span>
                 </div>
               </div>
             );
@@ -215,13 +215,13 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
 
       {/* Section 2 : Comparateur des 7 débarcadères & Évolution attendue des prix */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-5 rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs">
+        <div className="lg:col-span-5 rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs">
           <div className="flex items-center justify-between gap-2 mb-3">
-            <h2 className="font-display text-base font-bold text-[#084C75]">
+            <h2 className="font-display text-base font-bold text-[#20424C]">
               Comparateur 7 débarcadères (FCFA/kg)
             </h2>
             {recommended && (
-              <span className="inline-flex items-center gap-1 rounded bg-[#FEF5D6] px-2 py-0.5 text-[11px] font-bold text-[#6E4B00]">
+              <span className="inline-flex items-center gap-1 rounded bg-[#F7ECE4] px-2 py-0.5 text-[11px] font-bold text-[#7A4322]">
                 <Award className="h-3 w-3" />
                 Top : {recommended.landing_site_name}
               </span>
@@ -235,29 +235,29 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
                 layout="vertical"
                 margin={{ top: 4, right: 18, left: 20, bottom: 4 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5EAF2" horizontal={false} />
-                <XAxis type="number" tick={{ fontSize: 10, fill: '#465161' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E8E3DA" horizontal={false} />
+                <XAxis type="number" tick={{ fontSize: 10, fill: '#5A5855' }} />
                 <YAxis
                   type="category"
                   dataKey="landing_site_name"
                   width={95}
-                  tick={{ fontSize: 11, fill: '#171C22' }}
+                  tick={{ fontSize: 11, fill: '#26282A' }}
                 />
                 <Tooltip
                   formatter={(v: number) => [`${v.toLocaleString('fr-FR')} FCFA/kg`, 'Prix']}
-                  contentStyle={{ borderRadius: 6, border: '1px solid #CFD6E3', fontSize: 12 }}
+                  contentStyle={{ borderRadius: 6, border: '1px solid #DDD7CD', fontSize: 12 }}
                 />
-                <Bar dataKey="price_fcfa_kg" fill="#0A6EA8" radius={[0, 3, 3, 0]} />
+                <Bar dataKey="price_fcfa_kg" fill="#2F5E6B" radius={[0, 3, 3, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="lg:col-span-7 rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs">
+        <div className="lg:col-span-7 rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-[#0D7A43]" />
-              <h2 className="font-display text-base font-bold text-[#084C75]">
+              <TrendingUp className="h-5 w-5 text-[#5E7250]" />
+              <h2 className="font-display text-base font-bold text-[#20424C]">
                 Évolution attendue des prix (fourchette estimée)
               </h2>
             </div>
@@ -266,7 +266,7 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
               <select
                 value={selectedSite}
                 onChange={(e) => setSelectedSite(e.target.value)}
-                className="rounded border border-[#CFD6E3] bg-[#F5F7FB] px-2 py-1 text-xs font-medium"
+                className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2 py-1 text-xs font-medium"
               >
                 {landingSites.map((s) => (
                   <option key={s.code} value={s.code}>
@@ -274,11 +274,11 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
                   </option>
                 ))}
               </select>
-              <div className="inline-flex rounded border border-[#CFD6E3] overflow-hidden text-xs">
+              <div className="inline-flex rounded border border-[#DDD7CD] overflow-hidden text-xs">
                 <button
                   onClick={() => setHorizon(7)}
                   className={`px-2.5 py-1 font-semibold cursor-pointer ${
-                    horizon === 7 ? 'bg-[#084C75] text-white' : 'bg-white text-[#465161]'
+                    horizon === 7 ? 'bg-[#20424C] text-white' : 'bg-white text-[#5A5855]'
                   }`}
                 >
                   7j
@@ -286,7 +286,7 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
                 <button
                   onClick={() => setHorizon(14)}
                   className={`px-2.5 py-1 font-semibold cursor-pointer ${
-                    horizon === 14 ? 'bg-[#084C75] text-white' : 'bg-white text-[#465161]'
+                    horizon === 14 ? 'bg-[#20424C] text-white' : 'bg-white text-[#5A5855]'
                   }`}
                 >
                   14j
@@ -298,10 +298,10 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
           <div className="h-[250px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={forecast} margin={{ top: 10, right: 16, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5EAF2" />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#465161' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E8E3DA" />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#5A5855' }} />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#465161' }}
+                  tick={{ fontSize: 11, fill: '#5A5855' }}
                   domain={['auto', 'auto']}
                   tickFormatter={(v) => `${v}`}
                 />
@@ -310,14 +310,14 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
                     `${v.toLocaleString('fr-FR')} FCFA/kg`,
                     name,
                   ]}
-                  contentStyle={{ borderRadius: 6, border: '1px solid #CFD6E3', fontSize: 12 }}
+                  contentStyle={{ borderRadius: 6, border: '1px solid #DDD7CD', fontSize: 12 }}
                 />
                 <Area
                   type="monotone"
                   dataKey="confidence_upper_fcfa"
                   name="Borne haute"
                   stroke="none"
-                  fill="#0A6EA8"
+                  fill="#2F5E6B"
                   fillOpacity={0.14}
                 />
                 <Area
@@ -332,7 +332,7 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
                   type="monotone"
                   dataKey="predicted_price_fcfa"
                   name="Prix prévu"
-                  stroke="#0D7A43"
+                  stroke="#5E7250"
                   strokeWidth={2.5}
                   dot={{ r: 3 }}
                 />

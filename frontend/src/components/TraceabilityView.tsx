@@ -145,17 +145,17 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
       <section className="overflow-hidden rounded-xl border border-[#DCE6F0] bg-white shadow-xs">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-7 flex flex-col justify-center p-6 sm:p-7 space-y-2">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E1F5EB] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0D7A43]">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#EAF0E5] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#5E7250]">
               De la pirogue à l&apos;étal
             </span>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-[#084C75]">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-[#20424C]">
               Traçabilité &amp; Fraîcheur
             </h1>
-            <p className="text-xs sm:text-sm text-[#465161] leading-relaxed max-w-xl">
+            <p className="text-xs sm:text-sm text-[#5A5855] leading-relaxed max-w-xl">
               Chaque étape de la pêche jusqu&apos;au marché est enregistrée dans un historique protégé et infalsifiable pour garantir la fraîcheur de vos produits.
             </p>
           </div>
-          <div className="lg:col-span-5 h-52 lg:h-auto lg:min-h-[190px] overflow-hidden bg-[#E1F0F9]">
+          <div className="lg:col-span-5 h-52 lg:h-auto lg:min-h-[190px] overflow-hidden bg-[#E6EEF1]">
             <img
               src="/images/GALLPERS.jpg"
               alt="Vue aérienne de pirogue sénégalaise chargée de poissons frais"
@@ -174,15 +174,15 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
               onClick={() => setSelectedCode(lot.lot_code)}
               className={`rounded border px-3 py-1.5 text-left text-xs transition cursor-pointer ${
                 lot.lot_code === selectedLot.lot_code
-                  ? 'border-[#0A6EA8] bg-[#E1F0F9] text-[#063654] font-semibold'
-                  : 'border-[#CFD6E3] bg-white text-[#465161] hover:bg-[#EEF2F7]'
+                  ? 'border-[#2F5E6B] bg-[#E6EEF1] text-[#20424C] font-semibold'
+                  : 'border-[#DDD7CD] bg-white text-[#5A5855] hover:bg-[#F2EFE9]'
               }`}
             >
               <div className="font-mono font-bold">{lot.lot_code}</div>
               <div className="flex items-center gap-1.5">
                 <span>{lot.species_code}</span>
                 {lot.cold_chain_status === 'BREACHED' && (
-                  <span className="h-2 w-2 rounded-full bg-[#C42B2B]" title="Rupture froid" />
+                  <span className="h-2 w-2 rounded-full bg-[#B3392B]" title="Rupture froid" />
                 )}
               </div>
             </button>
@@ -191,18 +191,18 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
       </div>
 
       {/* Fiche lot principale */}
-      <div className="rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs space-y-4">
+      <div className="rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-sm font-bold text-[#084C75] bg-[#E1F0F9] px-2.5 py-0.5 rounded">
+              <span className="font-mono text-sm font-bold text-[#20424C] bg-[#E6EEF1] px-2.5 py-0.5 rounded">
                 {selectedLot.lot_code}
               </span>
               <span
                 className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-bold ${
                   selectedLot.cold_chain_status === 'CONFORME'
-                    ? 'bg-[#E1F5EB] text-[#0D7A43]'
-                    : 'bg-[#FCE8E8] text-[#C42B2B]'
+                    ? 'bg-[#EAF0E5] text-[#5E7250]'
+                    : 'bg-[#FAEAE7] text-[#B3392B]'
                 }`}
               >
                 {selectedLot.cold_chain_status === 'CONFORME' ? (
@@ -212,14 +212,14 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
                 )}
                 Fraîcheur : {COLD_CHAIN_LABELS[selectedLot.cold_chain_status] ?? selectedLot.cold_chain_status}
               </span>
-              <span className="rounded bg-[#FEF5D6] px-2 py-0.5 text-xs font-semibold text-[#6E4B00]">
+              <span className="rounded bg-[#F7ECE4] px-2 py-0.5 text-xs font-semibold text-[#7A4322]">
                 {PRESERVATION_LABELS[selectedLot.preservation_mode]} (max {threshold > 0 ? `+${threshold}` : threshold} °C)
               </span>
             </div>
-            <h2 className="mt-2 font-display text-xl font-bold text-[#171C22]">
+            <h2 className="mt-2 font-display text-xl font-bold text-[#26282A]">
               {selectedLot.species_name} — {selectedLot.weight_kg} kg
             </h2>
-            <p className="text-xs text-[#465161]">
+            <p className="text-xs text-[#5A5855]">
               {selectedLot.vessel_name} · {selectedLot.capture_zone_label} · GPS{' '}
               <span className="font-mono">
                 {selectedLot.capture_lat.toFixed(3)}°N, {selectedLot.capture_lon.toFixed(3)}°
@@ -230,7 +230,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => onOpenPublicQr(selectedLot.lot_code)}
-              className="inline-flex items-center gap-1.5 rounded bg-[#084C75] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0A6EA8] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded bg-[#20424C] px-3 py-2 text-xs font-semibold text-white hover:bg-[#2F5E6B] cursor-pointer"
             >
               <QrCode className="h-4 w-4" />
               Voir Passeport QR public
@@ -245,7 +245,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
                     `Transition validée vers ${nextStatus}`,
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded bg-[#0D7A43] px-3 py-2 text-xs font-semibold text-white hover:bg-[#084F2B] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded bg-[#5E7250] px-3 py-2 text-xs font-semibold text-white hover:bg-[#47593B] cursor-pointer"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 Passer à « {STEP_LABELS[nextStatus]} »
@@ -255,7 +255,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
         </div>
 
         {/* Frise horizontale des étapes */}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 pt-2 border-t border-[#E5EAF2]">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 pt-2 border-t border-[#E8E3DA]">
           {ORDERED_STEPS.map((step, idx) => {
             const done = idx <= currentStepIdx;
             const current = idx === currentStepIdx;
@@ -264,10 +264,10 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
                 key={step}
                 className={`rounded border p-2.5 text-xs transition ${
                   current
-                    ? 'border-[#0A6EA8] bg-[#E1F0F9] text-[#063654]'
+                    ? 'border-[#2F5E6B] bg-[#E6EEF1] text-[#20424C]'
                     : done
-                      ? 'border-[#9ED6B8] bg-[#E1F5EB] text-[#084F2B]'
-                      : 'border-[#E5EAF2] bg-[#F5F7FB] text-[#6E7B8F]'
+                      ? 'border-[#C8D6BC] bg-[#EAF0E5] text-[#47593B]'
+                      : 'border-[#E8E3DA] bg-[#FAF8F4] text-[#8F887F]'
                 }`}
               >
                 <div className="font-mono text-[10px] font-bold">ÉTAPE {idx + 1}</div>
@@ -280,15 +280,15 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
 
       {/* Grille : Courbe Recharts + Chronologie immuable */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-7 rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs flex flex-col">
+        <div className="lg:col-span-7 rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs flex flex-col">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
-              <ThermometerSnowflake className="h-5 w-5 text-[#0A6EA8]" />
-              <h3 className="font-display text-base font-bold text-[#084C75]">
+              <ThermometerSnowflake className="h-5 w-5 text-[#2F5E6B]" />
+              <h3 className="font-display text-base font-bold text-[#20424C]">
                 Courbe thermique vs seuil réglementaire
               </h3>
             </div>
-            <span className="font-mono text-[11px] text-[#465161]">
+            <span className="font-mono text-[11px] text-[#5A5855]">
               Seuil max : {threshold > 0 ? `+${threshold}` : threshold} °C
             </span>
           </div>
@@ -296,10 +296,10 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
           <div className="h-[270px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 10, right: 16, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5EAF2" />
-                <XAxis dataKey="time" tick={{ fontSize: 11, fill: '#465161' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E8E3DA" />
+                <XAxis dataKey="time" tick={{ fontSize: 11, fill: '#5A5855' }} />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#465161' }}
+                  tick={{ fontSize: 11, fill: '#5A5855' }}
                   unit="°C"
                   domain={
                     selectedLot.preservation_mode === 'FRAIS' ? [0, 8] : [-24, -10]
@@ -308,18 +308,18 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
                 <Tooltip
                   contentStyle={{
                     borderRadius: 6,
-                    border: '1px solid #CFD6E3',
+                    border: '1px solid #DDD7CD',
                     fontSize: 12,
                   }}
                 />
                 <ReferenceLine
                   y={threshold}
-                  stroke="#C42B2B"
+                  stroke="#B3392B"
                   strokeDasharray="5 4"
                   label={{
                     value: `Seuil ${threshold > 0 ? `+${threshold}` : threshold}°C`,
                     position: 'insideTopRight',
-                    fill: '#C42B2B',
+                    fill: '#B3392B',
                     fontSize: 11,
                   }}
                 />
@@ -327,7 +327,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
                   type="monotone"
                   dataKey="temp"
                   name="Température"
-                  stroke={selectedLot.cold_chain_status === 'BREACHED' ? '#C42B2B' : '#0A6EA8'}
+                  stroke={selectedLot.cold_chain_status === 'BREACHED' ? '#B3392B' : '#2F5E6B'}
                   strokeWidth={2.5}
                   dot={{ r: 4 }}
                   activeDot={{ r: 6 }}
@@ -345,28 +345,28 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
                   onAddColdReading(selectedLot.lot_code, val, tempLoc);
                 }
               }}
-              className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E5EAF2] pt-3"
+              className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E8E3DA] pt-3"
             >
-              <Snowflake className="h-4 w-4 text-[#0A6EA8]" />
+              <Snowflake className="h-4 w-4 text-[#2F5E6B]" />
               <input
                 type="number"
                 step="0.1"
                 value={tempInput}
                 onChange={(e) => setTempInput(e.target.value)}
-                className="w-24 rounded border border-[#CFD6E3] bg-[#F5F7FB] px-2 py-1 text-xs font-mono"
+                className="w-24 rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2 py-1 text-xs font-mono"
                 aria-label="Température relevée"
               />
-              <span className="text-xs text-[#465161]">°C</span>
+              <span className="text-xs text-[#5A5855]">°C</span>
               <input
                 type="text"
                 value={tempLoc}
                 onChange={(e) => setTempLoc(e.target.value)}
-                className="flex-1 min-w-[160px] rounded border border-[#CFD6E3] bg-[#F5F7FB] px-2 py-1 text-xs"
+                className="flex-1 min-w-[160px] rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2 py-1 text-xs"
                 placeholder="Lieu du contrôle"
               />
               <button
                 type="submit"
-                className="rounded bg-[#0A6EA8] px-3 py-1 text-xs font-semibold text-white hover:bg-[#084C75] cursor-pointer"
+                className="rounded bg-[#2F5E6B] px-3 py-1 text-xs font-semibold text-white hover:bg-[#20424C] cursor-pointer"
               >
                 Ajouter relevé
               </button>
@@ -375,29 +375,29 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
         </div>
 
         {/* Chronologie immuable */}
-        <div className="lg:col-span-5 rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs">
+        <div className="lg:col-span-5 rounded-md border border-[#DDD7CD] bg-white p-4 shadow-xs">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display text-base font-bold text-[#084C75]">
+            <h3 className="font-display text-base font-bold text-[#20424C]">
               Historique du lot ({selectedLot.events.length})
             </h3>
-            <span className="inline-flex items-center gap-1 rounded bg-[#E1F5EB] px-2 py-0.5 text-[10px] font-bold text-[#0D7A43]">
+            <span className="inline-flex items-center gap-1 rounded bg-[#EAF0E5] px-2 py-0.5 text-[10px] font-bold text-[#5E7250]">
               <FileCheck2 className="h-3 w-3" /> Protégé &amp; infalsifiable
             </span>
           </div>
-          <ol className="space-y-3 border-l-2 border-[#0A6EA8]/30 pl-4">
+          <ol className="space-y-3 border-l-2 border-[#2F5E6B]/30 pl-4">
             {selectedLot.events.map((evt) => (
               <li key={evt.id} className="relative">
-                <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-[#0A6EA8] ring-4 ring-white" />
+                <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-[#2F5E6B] ring-4 ring-white" />
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-display font-bold text-[#171C22]">
+                  <span className="font-display font-bold text-[#26282A]">
                     {LOT_STATUS_LABELS[evt.to_status]}
                   </span>
-                  <span className="font-mono text-[10px] text-[#6E7B8F]">
+                  <span className="font-mono text-[10px] text-[#8F887F]">
                     {formatUtcTime(evt.occurred_at)}
                   </span>
                 </div>
-                <div className="text-xs text-[#465161]">{evt.location_label}</div>
-                <div className="text-[11px] text-[#6E7B8F] mt-0.5">{evt.notes}</div>
+                <div className="text-xs text-[#5A5855]">{evt.location_label}</div>
+                <div className="text-[11px] text-[#8F887F] mt-0.5">{evt.notes}</div>
               </li>
             ))}
           </ol>
@@ -415,18 +415,18 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
             />
             <div>
               <div className="flex items-center gap-2">
-                <PackagePlus className="h-5 w-5 text-[#0D7A43]" />
-                <h3 className="font-display text-base font-bold text-[#084C75]">
+                <PackagePlus className="h-5 w-5 text-[#5E7250]" />
+                <h3 className="font-display text-base font-bold text-[#20424C]">
                   Déclarer une nouvelle prise
                 </h3>
               </div>
-              <p className="mt-1 text-xs text-[#465161] max-w-md">
+              <p className="mt-1 text-xs text-[#5A5855] max-w-md">
                 Enregistrez votre débarquement et ajoutez une photo ou un certificat sanitaire pour rassurer les acheteurs.
               </p>
             </div>
           </div>
           {!canDeclare && (
-            <span className="text-xs text-[#6E4B00] bg-[#FEF5D6] px-2.5 py-1 rounded-full font-medium">
+            <span className="text-xs text-[#7A4322] bg-[#F7ECE4] px-2.5 py-1 rounded-full font-medium">
               Réservé aux pêcheurs et administrateurs
             </span>
           )}
@@ -449,7 +449,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
           <select
             value={newVessel}
             onChange={(e) => setNewVessel(e.target.value)}
-            className="rounded border border-[#CFD6E3] bg-[#F5F7FB] px-2.5 py-2 text-xs"
+            className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-2 text-xs"
           >
             {vessels.map((v) => (
               <option key={v.id} value={v.id}>
@@ -461,7 +461,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
           <select
             value={newSpecies}
             onChange={(e) => setNewSpecies(e.target.value)}
-            className="rounded border border-[#CFD6E3] bg-[#F5F7FB] px-2.5 py-2 text-xs"
+            className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-2 text-xs"
           >
             {species.map((s) => (
               <option key={s.code} value={s.code}>
@@ -476,13 +476,13 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
             value={newWeight}
             onChange={(e) => setNewWeight(e.target.value)}
             placeholder="Poids (kg)"
-            className="rounded border border-[#CFD6E3] bg-[#F5F7FB] px-2.5 py-2 text-xs font-mono"
+            className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-2 text-xs font-mono"
           />
 
           <select
             value={newMode}
             onChange={(e) => setNewMode(e.target.value as PreservationMode)}
-            className="rounded border border-[#CFD6E3] bg-[#F5F7FB] px-2.5 py-2 text-xs"
+            className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-2 text-xs"
           >
             <option value="FRAIS">FRAIS (+4 °C)</option>
             <option value="SURGELE">SURGELÉ (-18 °C)</option>
@@ -491,7 +491,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
           <select
             value={newSite}
             onChange={(e) => setNewSite(e.target.value)}
-            className="rounded border border-[#CFD6E3] bg-[#F5F7FB] px-2.5 py-2 text-xs"
+            className="rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-2 text-xs"
           >
             {landingSites.map((s) => (
               <option key={s.code} value={s.code}>
@@ -503,7 +503,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
           <button
             type="submit"
             disabled={!canDeclare}
-            className="rounded bg-[#0D7A43] px-3 py-2 text-xs font-semibold text-white hover:bg-[#084F2B] disabled:opacity-45 cursor-pointer"
+            className="rounded bg-[#5E7250] px-3 py-2 text-xs font-semibold text-white hover:bg-[#47593B] disabled:opacity-45 cursor-pointer"
           >
             Créer le lot SNF
           </button>
@@ -513,16 +513,16 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
             value={newZone}
             onChange={(e) => setNewZone(e.target.value)}
             placeholder="Libellé zone de pêche"
-            className="sm:col-span-2 lg:col-span-3 rounded border border-[#CFD6E3] bg-[#F5F7FB] px-2.5 py-1.5 text-xs"
+            className="sm:col-span-2 lg:col-span-3 rounded border border-[#DDD7CD] bg-[#FAF8F4] px-2.5 py-1.5 text-xs"
           />
 
-          <label className="sm:col-span-2 lg:col-span-3 flex items-center gap-2 rounded border border-dashed border-[#0A6EA8] bg-[#E1F0F9]/45 px-3 py-1.5 text-xs text-[#063654] cursor-pointer hover:bg-[#E1F0F9]/80">
+          <label className="sm:col-span-2 lg:col-span-3 flex items-center gap-2 rounded border border-dashed border-[#2F5E6B] bg-[#E6EEF1]/45 px-3 py-1.5 text-xs text-[#20424C] cursor-pointer hover:bg-[#E6EEF1]/80">
             <Upload className="h-3.5 w-3.5 shrink-0" />
             <span>Formats acceptés : JPG, PNG, WebP ou PDF (max 5 Mo)</span>
             <input type="file" onChange={handleFileCheck} className="hidden" />
           </label>
         </form>
-        {uploadMsg && <p className="mt-2 text-xs font-medium text-[#084C75]">{uploadMsg}</p>}
+        {uploadMsg && <p className="mt-2 text-xs font-medium text-[#20424C]">{uploadMsg}</p>}
       </div>
     </div>
   );
