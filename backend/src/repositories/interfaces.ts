@@ -14,6 +14,7 @@ import type {
   IuuStatus,
   LandingSiteEntity,
   LotStatus,
+  MarketPriceEntity,
   MediaAssetEntity,
   MediaBucket,
   MediaMimeType,
@@ -33,6 +34,7 @@ import type {
   SpeciesEntity,
   TelemetryPositionEntity,
   ThresholdConfig,
+  ThresholdMetaEntity,
   TraceabilityEventEntity,
   UserEntity,
   UserRole,
@@ -249,16 +251,38 @@ export interface CreateColdChainReadingInput {
   receivedAt: Date;
 }
 
+// Lot 4 inputs
+export interface CreateMarketPriceInput {
+  speciesCode: string;
+  landingSiteCode: string;
+  priceFcfaKg: number;
+  volumeKg: number | null;
+  demandSignal: number | null;
+  observedDate: string;
+  recordedBy: string;
+}
+
 export interface IRepositoryRegistry {
   // Users
   createUser(input: CreateUserInput): Promise<UserEntity>;
   findUserByEmail(email: string): Promise<UserEntity | null>;
   findUserById(id: string): Promise<UserEntity | null>;
+  listUsers(): Promise<UserEntity[]>;
+  countActiveAdmins(): Promise<number>;
+  updateUserRole(id: string, role: UserRole): Promise<UserEntity | null>;
+  updateUserStatus(id: string, isActive: boolean): Promise<UserEntity | null>;
 
   // Reference & Thresholds
   findLandingSiteByCode(code: string): Promise<LandingSiteEntity | null>;
   listLandingSites(): Promise<LandingSiteEntity[]>;
   getThresholds(): Promise<ThresholdConfig>;
+  listThresholdDefinitions(): Promise<ThresholdMetaEntity[]>;
+  getThresholdDefinition(key: string): Promise<ThresholdMetaEntity | null>;
+  updateThreshold(
+    key: string,
+    valueNumeric: number,
+    updatedBy: string,
+  ): Promise<ThresholdMetaEntity | null>;
 
   // Vessels
   createVessel(input: CreateVesselInput): Promise<VesselEntity>;
@@ -349,6 +373,13 @@ export interface IRepositoryRegistry {
 
   insertColdChainReading(input: CreateColdChainReadingInput): Promise<ColdChainReadingEntity>;
   listColdChainReadingsByLotCode(lotCode: string): Promise<ColdChainReadingEntity[]>;
+
+  // Lot 4 — Market prices
+  createMarketPrice(input: CreateMarketPriceInput): Promise<MarketPriceEntity>;
+  listMarketPrices(filter: {
+    speciesCode?: string;
+    landingSiteCode?: string;
+  }): Promise<MarketPriceEntity[]>;
 
   // Health & Lifecycle
   healthCheck(): Promise<{ database: 'ok' | 'error'; postgis: 'ok' | 'error' }>;

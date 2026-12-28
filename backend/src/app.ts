@@ -26,6 +26,9 @@ import {
 } from './adapters/mediaStorage.js';
 import { MediaService } from './services/mediaService.js';
 import { LotService } from './services/lotService.js';
+import { FishingZoneService } from './services/fishingZoneService.js';
+import { MarketService } from './services/marketService.js';
+import { AdminService } from './services/adminService.js';
 import { registerMethodGuard405 } from './plugins/methodGuard405.js';
 import { createAuthPreHandler, createSseAuthPreHandler } from './plugins/authGuard.js';
 import { registerErrorHandler } from './plugins/errorHandler.js';
@@ -41,6 +44,9 @@ import { registerZoneRoutes } from './routes/zoneRoutes.js';
 import { registerIuuRoutes } from './routes/iuuRoutes.js';
 import { registerMediaRoutes } from './routes/mediaRoutes.js';
 import { registerLotRoutes } from './routes/lotRoutes.js';
+import { registerFishingZoneRoutes } from './routes/fishingZoneRoutes.js';
+import { registerMarketRoutes } from './routes/marketRoutes.js';
+import { registerAdminRoutes } from './routes/adminRoutes.js';
 
 export interface BuildAppOptions {
   config: AppConfig;
@@ -141,8 +147,11 @@ export async function buildApp(options: BuildAppOptions): Promise<SenFishApp> {
     (config.dbMode === 'postgres' ? createMediaStorageFromEnv() : new MemoryMediaStorage());
   const mediaService = new MediaService(repos, mediaStorage, auditService);
   const lotService = new LotService(repos, auditService, sseHub);
+  const fishingZoneService = new FishingZoneService(repos, oceanProvider);
+  const marketService = new MarketService(repos, auditService);
+  const adminService = new AdminService(repos, auditService);
 
-  // 4. Enregistrement des routes Lot 1, Lot 2 & Lot 3
+  // 4. Enregistrement des routes Lot 1, Lot 2, Lot 3 & Lot 4
   registerHealthRoutes(app, repos, config);
   registerAuthRoutes(app, authService, requireAuth);
   registerVesselRoutes(app, vesselService, iotService, requireAuth);
@@ -155,6 +164,9 @@ export async function buildApp(options: BuildAppOptions): Promise<SenFishApp> {
   registerIuuRoutes(app, iuuService, requireAuth);
   registerMediaRoutes(app, mediaService, requireAuth);
   registerLotRoutes(app, lotService, requireAuth);
+  registerFishingZoneRoutes(app, fishingZoneService, requireAuth);
+  registerMarketRoutes(app, marketService, requireAuth);
+  registerAdminRoutes(app, adminService, requireAuth);
 
   app.addHook('onClose', async () => {
     sseHub.closeAll();

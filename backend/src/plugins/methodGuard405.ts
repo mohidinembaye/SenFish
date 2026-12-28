@@ -54,6 +54,19 @@ const ROUTE_METHOD_RULES: RouteMethodRule[] = [
   { pattern: /^\/api\/lots\/[^/]+\/transitions$/, allowed: ['POST'] },
   { pattern: /^\/api\/iot\/cold-chain$/, allowed: ['POST'] },
   { pattern: /^\/api\/public\/traceability\/[^/]+$/, allowed: ['GET'] },
+  // Lot 4 — Zones HSI, Océan, Référentiels, Marché & Administration
+  { pattern: /^\/api\/fishing-zones\/forecast$/, allowed: ['GET'] },
+  { pattern: /^\/api\/fishing-zones\/ocean-conditions$/, allowed: ['GET'] },
+  { pattern: /^\/api\/reference\/species$/, allowed: ['GET'] },
+  { pattern: /^\/api\/reference\/landing-sites$/, allowed: ['GET'] },
+  { pattern: /^\/api\/market\/prices$/, allowed: ['POST'] },
+  { pattern: /^\/api\/market\/prices\/compare$/, allowed: ['GET'] },
+  { pattern: /^\/api\/market\/prices\/forecast$/, allowed: ['GET'] },
+  { pattern: /^\/api\/admin\/users$/, allowed: ['GET'] },
+  { pattern: /^\/api\/admin\/users\/[^/]+\/role$/, allowed: ['PATCH'] },
+  { pattern: /^\/api\/admin\/users\/[^/]+\/status$/, allowed: ['PATCH'] },
+  { pattern: /^\/api\/admin\/thresholds$/, allowed: ['GET'] },
+  { pattern: /^\/api\/admin\/thresholds\/[^/]+$/, allowed: ['PUT'] },
 ];
 
 export function registerMethodGuard405(app: FastifyInstance): void {

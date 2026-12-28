@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import {
   DEFAULT_THRESHOLDS,
+  DEFAULT_THRESHOLD_DEFINITIONS,
   type AuditLogEntity,
   type ColdChainReadingEntity,
   type ColdChainStatus,
@@ -12,6 +13,7 @@ import {
   type IuuStatus,
   type LandingSiteEntity,
   type LotStatus,
+  type MarketPriceEntity,
   type MediaAssetEntity,
   type ProtectedZoneEntity,
   type SafetyAnomalyEntity,
@@ -21,8 +23,10 @@ import {
   type SpeciesEntity,
   type TelemetryPositionEntity,
   type ThresholdConfig,
+  type ThresholdMetaEntity,
   type TraceabilityEventEntity,
   type UserEntity,
+  type UserRole,
   type VesselEntity,
   type VesselType,
 } from '../../domain/types.js';
@@ -34,6 +38,7 @@ import type {
   CreateFishLotInput,
   CreateIotDeviceInput,
   CreateIuuAlertInput,
+  CreateMarketPriceInput,
   CreateMediaAssetInput,
   CreateProtectedZoneInput,
   CreateSafetyAnomalyInput,
@@ -171,6 +176,8 @@ export class MemoryRepositoryRegistry implements IRepositoryRegistry {
   private readonly iuuAlerts = new Map<string, IuuAlertEntity>();
   private readonly auditLogs: AuditLogEntity[] = [];
   private readonly thresholds: ThresholdConfig = { ...DEFAULT_THRESHOLDS };
+  private readonly thresholdDefs = new Map<string, ThresholdMetaEntity>();
+  private readonly marketPrices: MarketPriceEntity[] = [];
   private readonly species = new Map<string, SpeciesEntity>();
   private readonly mediaAssets = new Map<string, MediaAssetEntity>();
   private readonly fishLots = new Map<string, FishLotEntity>();
@@ -185,6 +192,13 @@ export class MemoryRepositoryRegistry implements IRepositoryRegistry {
       this.species.set(sp.code, { ...sp });
     }
     const now = new Date();
+    for (const def of DEFAULT_THRESHOLD_DEFINITIONS) {
+      this.thresholdDefs.set(def.key, {
+        ...def,
+        updatedBy: null,
+        updatedAt: now,
+      });
+    }
     for (const z of DEFAULT_PROTECTED_ZONES_SEED) {
       const entity: ProtectedZoneEntity = {
         ...z,
@@ -234,6 +248,36 @@ export class MemoryRepositoryRegistry implements IRepositoryRegistry {
     return user ? { ...user } : null;
   }
 
+  public async listUsers(): Promise<UserEntity[]> {
+    return Array.from(this.users.values())
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+      .map((u) => ({ ...u }));
+  }
+
+  public async countActiveAdmins(): Promise<number> {
+    let count = 0;
+    for (const u of this.users.values()) {
+      if (u.role === 'ADMIN' && u.isActive) count++;
+    }
+    return count;
+  }
+
+  public async updateUserRole(id: string, role: UserRole): Promise<UserEntity | null> {
+    const existing = this.users.get(id);
+    if (!existing) return null;
+    const updated: UserEntity = { ...existing, role, updatedAt: new Date() };
+    this.users.set(id, updated);
+    return { ...updated };
+  }
+
+  public async updateUserStatus(id: string, isActive: boolean): Promise<UserEntity | null> {
+    const existing = this.users.get(id);
+    if (!existing) return null;
+    const updated: UserEntity = { ...existing, isActive, updatedAt: new Date() };
+    this.users.set(id, updated);
+    return { ...updated };
+  }
+
   public async findLandingSiteByCode(code: string): Promise<LandingSiteEntity | null> {
     const site = this.landingSites.get(code.trim().toUpperCase());
     return site ? { ...site } : null;
@@ -244,7 +288,44 @@ export class MemoryRepositoryRegistry implements IRepositoryRegistry {
   }
 
   public async getThresholds(): Promise<ThresholdConfig> {
-    return { ...this.thresholds };
+    const result: ThresholdConfig = { ...this.thresholds };
+    for (const [key, meta] of this.thresholdDefs.entries()) {
+      if (key in result) {
+        (result as unknown as Record<string, number>)[key] = meta.valueNumeric;
+      }
+    }
+    return result;
+  }
+
+  public async listThresholdDefinitions(): Promise<ThresholdMetaEntity[]> {
+    return Array.from(this.thresholdDefs.values())
+      .sort((a, b) => a.key.localeCompare(b.key))
+      .map((t) => ({ ...t }));
+  }
+
+  public async getThresholdDefinition(key: string): Promise<ThresholdMetaEntity | null> {
+    const def = this.thresholdDefs.get(key);
+    return def ? { ...def } : null;
+  }
+
+  public async updateThreshold(
+    key: string,
+    valueNumeric: number,
+    updatedBy: string,
+  ): Promise<ThresholdMetaEntity | null> {
+    const existing = this.thresholdDefs.get(key);
+    if (!existing) return null;
+    const updated: ThresholdMetaEntity = {
+      ...existing,
+      valueNumeric,
+      updatedBy,
+      updatedAt: new Date(),
+    };
+    this.thresholdDefs.set(key, updated);
+    if (key in this.thresholds) {
+      (this.thresholds as unknown as Record<string, number>)[key] = valueNumeric;
+    }
+    return { ...updated };
   }
 
   public async createVessel(input: CreateVesselInput): Promise<VesselEntity> {
@@ -969,6 +1050,43 @@ export class MemoryRepositoryRegistry implements IRepositoryRegistry {
       .filter((r) => r.lotCode === lotCode)
       .sort((a, b) => a.recordedAt.getTime() - b.recordedAt.getTime())
       .map((r) => ({ ...r }));
+  }
+
+  // Lot 4 — Market prices
+  public async createMarketPrice(input: CreateMarketPriceInput): Promise<MarketPriceEntity> {
+    const entity: MarketPriceEntity = {
+      id: crypto.randomUUID(),
+      speciesCode: input.speciesCode.toUpperCase(),
+      landingSiteCode: input.landingSiteCode.toUpperCase(),
+      priceFcfaKg: input.priceFcfaKg,
+      volumeKg: input.volumeKg,
+      demandSignal: input.demandSignal,
+      observedDate: input.observedDate,
+      recordedBy: input.recordedBy,
+      createdAt: new Date(),
+    };
+    this.marketPrices.push(entity);
+    return { ...entity };
+  }
+
+  public async listMarketPrices(filter: {
+    speciesCode?: string;
+    landingSiteCode?: string;
+  }): Promise<MarketPriceEntity[]> {
+    const sp = filter.speciesCode?.toUpperCase();
+    const site = filter.landingSiteCode?.toUpperCase();
+    return this.marketPrices
+      .filter((p) => {
+        if (sp && p.speciesCode !== sp) return false;
+        if (site && p.landingSiteCode !== site) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        const cmp = a.observedDate.localeCompare(b.observedDate);
+        if (cmp !== 0) return cmp;
+        return a.createdAt.getTime() - b.createdAt.getTime();
+      })
+      .map((p) => ({ ...p }));
   }
 
   public async healthCheck(): Promise<{ database: 'ok' | 'error'; postgis: 'ok' | 'error' }> {
