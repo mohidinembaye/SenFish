@@ -1,25 +1,152 @@
 import pg from 'pg';
-import type {
-  AuditLogEntity,
-  DeviceStatus,
-  IotDeviceEntity,
-  LandingSiteEntity,
-  TelemetryPositionEntity,
-  UserEntity,
-  VesselEntity,
-  VesselType,
+import {
+  DEFAULT_THRESHOLDS,
+  type AuditLogEntity,
+  type DeviceStatus,
+  type IotDeviceEntity,
+  type IuuAlertEntity,
+  type IuuAlertType,
+  type IuuStatus,
+  type LandingSiteEntity,
+  type ProtectedZoneEntity,
+  type SafetyAnomalyEntity,
+  type SafetyAnomalyType,
+  type SosAlertEntity,
+  type SosPositionSource,
+  type SosStatus,
+  type SosTrajectoryPoint,
+  type SosVesselSnapshot,
+  type TelemetryPositionEntity,
+  type ThresholdConfig,
+  type UserEntity,
+  type VesselEntity,
+  type VesselType,
 } from '../../domain/types.js';
+import type { GeoJsonMultiPolygon } from '../../domain/geo.js';
 import { Errors } from '../../domain/errors.js';
 import type {
   AuditLogFilter,
   CreateAuditLogInput,
   CreateIotDeviceInput,
+  CreateIuuAlertInput,
+  CreateProtectedZoneInput,
+  CreateSafetyAnomalyInput,
+  CreateSosAlertInput,
   CreateTelemetryInput,
   CreateUserInput,
   CreateVesselInput,
   IRepositoryRegistry,
+  UpdateIuuAlertInput,
+  UpdateProtectedZoneInput,
+  UpdateSosAlertInput,
   UpdateVesselInput,
 } from '../interfaces.js';
+
+function toDbPositionSource(src: SosPositionSource): string {
+  if (src === 'DEVICE') return 'PAYLOAD_GPS';
+  if (src === 'LAST_KNOWN') return 'LAST_KNOWN_TELEMETRY';
+  return 'UNKNOWN';
+}
+
+function fromDbPositionSource(src: string): SosPositionSource {
+  if (src === 'PAYLOAD_GPS' || src === 'DEVICE') return 'DEVICE';
+  if (src === 'LAST_KNOWN_TELEMETRY' || src === 'LAST_KNOWN') return 'LAST_KNOWN';
+  return 'UNKNOWN';
+}
+
+function mapProtectedZone(row: Record<string, unknown>): ProtectedZoneEntity {
+  const geomRaw = typeof row.geom_json === 'string' ? JSON.parse(row.geom_json) : row.geom_json;
+  return {
+    id: String(row.id),
+    code: String(row.code),
+    name: String(row.name),
+    zoneType: String(row.zone_type) as ProtectedZoneEntity['zoneType'],
+    geometry: geomRaw as GeoJsonMultiPolygon,
+    prohibitedVesselTypes: Array.isArray(row.prohibited_vessel_types)
+      ? (row.prohibited_vessel_types.map(String) as VesselType[])
+      : [],
+    description: String(row.description ?? ''),
+    isActive: Boolean(row.is_active),
+    createdBy: row.created_by ? String(row.created_by) : null,
+    createdAt: new Date(String(row.created_at)),
+    updatedAt: new Date(String(row.updated_at)),
+  };
+}
+
+function mapSafetyAnomaly(row: Record<string, unknown>): SafetyAnomalyEntity {
+  return {
+    id: String(row.id),
+    vesselId: String(row.vessel_id),
+    ownerId: String(row.owner_id ?? ''),
+    anomalyType: String(row.anomaly_type) as SafetyAnomalyType,
+    severity: String(row.severity) as SafetyAnomalyEntity['severity'],
+    latitude: row.latitude === null || row.latitude === undefined ? null : Number(row.latitude),
+    longitude: row.longitude === null || row.longitude === undefined ? null : Number(row.longitude),
+    metrics: (row.metrics ?? {}) as Record<string, unknown>,
+    explanation: String(row.explanation),
+    isActive: Boolean(row.is_active),
+    detectedAt: new Date(String(row.detected_at)),
+    resolvedAt: row.resolved_at ? new Date(String(row.resolved_at)) : null,
+  };
+}
+
+function mapSosAlert(row: Record<string, unknown>): SosAlertEntity {
+  const snapshot: SosVesselSnapshot = {
+    id: String(row.vessel_id),
+    name: String(row.vessel_name ?? ''),
+    registration_number: String(row.vessel_reg ?? ''),
+    vessel_type: (row.vessel_type ? String(row.vessel_type) : 'PIROGUE') as VesselType,
+    home_port_code: String(row.home_port_code ?? ''),
+    crew_capacity: Number(row.crew_capacity ?? 1),
+  };
+  const posSource = fromDbPositionSource(String(row.position_source));
+  return {
+    id: String(row.id),
+    vesselId: String(row.vessel_id),
+    ownerId: String(row.owner_id ?? ''),
+    triggeredByUserId: row.triggered_by_user_id ? String(row.triggered_by_user_id) : null,
+    triggeredByDeviceId: row.triggered_by_device_id ? String(row.triggered_by_device_id) : null,
+    triggerSource: String(row.trigger_source) as SosAlertEntity['triggerSource'],
+    status: String(row.status) as SosStatus,
+    latitude: row.latitude === null || row.latitude === undefined ? null : Number(row.latitude),
+    longitude: row.longitude === null || row.longitude === undefined ? null : Number(row.longitude),
+    positionSource: posSource,
+    lastKnownAt: row.last_known_at ? new Date(String(row.last_known_at)) : null,
+    recentTrajectory: (Array.isArray(row.recent_trajectory)
+      ? row.recent_trajectory
+      : []) as SosTrajectoryPoint[],
+    vesselSnapshot: snapshot,
+    urgencyLevel: posSource === 'UNKNOWN' ? 'MAX_CRITICAL' : 'CRITICAL',
+    message: String(row.message ?? ''),
+    resolutionNote: row.resolution_note === null ? null : String(row.resolution_note),
+    acknowledgedBy: row.acknowledged_by ? String(row.acknowledged_by) : null,
+    acknowledgedAt: row.acknowledged_at ? new Date(String(row.acknowledged_at)) : null,
+    resolvedBy: row.resolved_by ? String(row.resolved_by) : null,
+    resolvedAt: row.resolved_at ? new Date(String(row.resolved_at)) : null,
+    createdAt: new Date(String(row.created_at)),
+    updatedAt: new Date(String(row.updated_at)),
+  };
+}
+
+function mapIuuAlert(row: Record<string, unknown>): IuuAlertEntity {
+  return {
+    id: String(row.id),
+    vesselId: String(row.vessel_id),
+    zoneId: row.zone_id ? String(row.zone_id) : null,
+    alertType: String(row.alert_type) as IuuAlertType,
+    severity: String(row.severity) as IuuAlertEntity['severity'],
+    suspicionScore: Number(row.suspicion_score),
+    status: String(row.status) as IuuStatus,
+    latitude: row.latitude === null || row.latitude === undefined ? null : Number(row.latitude),
+    longitude: row.longitude === null || row.longitude === undefined ? null : Number(row.longitude),
+    evidence: (row.evidence ?? {}) as Record<string, unknown>,
+    investigationNote: row.investigation_note === null ? null : String(row.investigation_note),
+    investigatedBy: row.investigated_by ? String(row.investigated_by) : null,
+    detectedAt: new Date(String(row.detected_at)),
+    closedAt: row.closed_at ? new Date(String(row.closed_at)) : null,
+    updatedAt: new Date(String(row.updated_at)),
+  };
+}
 
 function mapUser(row: Record<string, unknown>): UserEntity {
   return {
@@ -419,6 +546,395 @@ export class PostgresRepositoryRegistry implements IRepositoryRegistry {
       params,
     );
     return res.rows.map((r: Record<string, unknown>) => mapTelemetry(r));
+  }
+
+  public async getThresholds(): Promise<ThresholdConfig> {
+    const res = await this.pool.query('SELECT key, value_numeric FROM config_thresholds');
+    const cfg: ThresholdConfig = { ...DEFAULT_THRESHOLDS };
+    for (const row of res.rows as Array<{ key: string; value_numeric: string | number }>) {
+      if (row.key in cfg) {
+        (cfg as unknown as Record<string, number>)[row.key] = Number(row.value_numeric);
+      }
+    }
+    return cfg;
+  }
+
+  public async listLatestTelemetryByVessel(): Promise<
+    Array<{ vesselId: string; position: TelemetryPositionEntity }>
+  > {
+    const res = await this.pool.query(
+      `SELECT DISTINCT ON (vessel_id) *
+       FROM telemetry_positions
+       ORDER BY vessel_id, recorded_at DESC`,
+    );
+    return (res.rows as Record<string, unknown>[]).map((r) => ({
+      vesselId: String(r.vessel_id),
+      position: mapTelemetry(r),
+    }));
+  }
+
+  public async listProtectedZones(activeOnly = false): Promise<ProtectedZoneEntity[]> {
+    const where = activeOnly ? 'WHERE is_active = TRUE' : '';
+    const res = await this.pool.query(
+      `SELECT id, code, name, zone_type, ST_AsGeoJSON(geom) AS geom_json,
+              prohibited_vessel_types, description, is_active, created_by, created_at, updated_at
+       FROM protected_zones ${where} ORDER BY zone_type ASC, code ASC`,
+    );
+    return (res.rows as Record<string, unknown>[]).map(mapProtectedZone);
+  }
+
+  public async findProtectedZoneById(id: string): Promise<ProtectedZoneEntity | null> {
+    const res = await this.pool.query(
+      `SELECT id, code, name, zone_type, ST_AsGeoJSON(geom) AS geom_json,
+              prohibited_vessel_types, description, is_active, created_by, created_at, updated_at
+       FROM protected_zones WHERE id = $1`,
+      [id],
+    );
+    return res.rows[0] ? mapProtectedZone(res.rows[0] as Record<string, unknown>) : null;
+  }
+
+  public async findProtectedZoneByCode(code: string): Promise<ProtectedZoneEntity | null> {
+    const res = await this.pool.query(
+      `SELECT id, code, name, zone_type, ST_AsGeoJSON(geom) AS geom_json,
+              prohibited_vessel_types, description, is_active, created_by, created_at, updated_at
+       FROM protected_zones WHERE UPPER(code) = UPPER($1)`,
+      [code],
+    );
+    return res.rows[0] ? mapProtectedZone(res.rows[0] as Record<string, unknown>) : null;
+  }
+
+  public async createProtectedZone(input: CreateProtectedZoneInput): Promise<ProtectedZoneEntity> {
+    try {
+      const res = await this.pool.query(
+        `INSERT INTO protected_zones (code, name, zone_type, geom, prohibited_vessel_types, description, created_by)
+         VALUES ($1, $2, $3, ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON($4), 4326)), $5, $6, $7)
+         RETURNING id, code, name, zone_type, ST_AsGeoJSON(geom) AS geom_json,
+                   prohibited_vessel_types, description, is_active, created_by, created_at, updated_at`,
+        [
+          input.code.trim().toUpperCase(),
+          input.name.trim(),
+          input.zoneType,
+          JSON.stringify(input.geometry),
+          input.prohibitedVesselTypes,
+          input.description,
+          input.createdBy,
+        ],
+      );
+      return mapProtectedZone(res.rows[0] as Record<string, unknown>);
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      if (code === '23505') {
+        throw Errors.conflict('ZONE_CODE_EXISTS', 'Une zone protégée existe déjà avec ce code.');
+      }
+      throw err;
+    }
+  }
+
+  public async updateProtectedZone(
+    id: string,
+    input: UpdateProtectedZoneInput,
+  ): Promise<ProtectedZoneEntity | null> {
+    const sets: string[] = ['updated_at = NOW()'];
+    const params: unknown[] = [id];
+    if (input.name !== undefined) {
+      params.push(input.name);
+      sets.push(`name = $${params.length}`);
+    }
+    if (input.geometry !== undefined) {
+      params.push(JSON.stringify(input.geometry));
+      sets.push(`geom = ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON($${params.length}), 4326))`);
+    }
+    if (input.prohibitedVesselTypes !== undefined) {
+      params.push(input.prohibitedVesselTypes);
+      sets.push(`prohibited_vessel_types = $${params.length}`);
+    }
+    if (input.description !== undefined) {
+      params.push(input.description);
+      sets.push(`description = $${params.length}`);
+    }
+    if (input.isActive !== undefined) {
+      params.push(input.isActive);
+      sets.push(`is_active = $${params.length}`);
+    }
+    const res = await this.pool.query(
+      `UPDATE protected_zones SET ${sets.join(', ')} WHERE id = $1
+       RETURNING id, code, name, zone_type, ST_AsGeoJSON(geom) AS geom_json,
+                 prohibited_vessel_types, description, is_active, created_by, created_at, updated_at`,
+      params,
+    );
+    return res.rows[0] ? mapProtectedZone(res.rows[0] as Record<string, unknown>) : null;
+  }
+
+  public async createSafetyAnomaly(input: CreateSafetyAnomalyInput): Promise<SafetyAnomalyEntity> {
+    const posSql =
+      input.latitude !== null && input.longitude !== null
+        ? 'ST_SetSRID(ST_MakePoint($5, $4), 4326)::geography'
+        : 'NULL';
+    const res = await this.pool.query(
+      `INSERT INTO safety_anomalies (vessel_id, anomaly_type, severity, latitude, longitude, position, metrics, explanation, detected_at)
+       VALUES ($1, $2, $3, $4, $5, ${posSql}, $6::jsonb, $7, $8)
+       RETURNING *, $9::uuid AS owner_id`,
+      [
+        input.vesselId,
+        input.anomalyType,
+        input.severity,
+        input.latitude,
+        input.longitude,
+        JSON.stringify(input.metrics),
+        input.explanation,
+        input.detectedAt.toISOString(),
+        input.ownerId,
+      ],
+    );
+    return mapSafetyAnomaly(res.rows[0] as Record<string, unknown>);
+  }
+
+  public async findActiveSafetyAnomaly(
+    vesselId: string,
+    anomalyType: SafetyAnomalyType,
+  ): Promise<SafetyAnomalyEntity | null> {
+    const res = await this.pool.query(
+      `SELECT sa.*, v.owner_id FROM safety_anomalies sa
+       JOIN vessels v ON v.id = sa.vessel_id
+       WHERE sa.vessel_id = $1 AND sa.anomaly_type = $2 AND sa.is_active = TRUE
+       LIMIT 1`,
+      [vesselId, anomalyType],
+    );
+    return res.rows[0] ? mapSafetyAnomaly(res.rows[0] as Record<string, unknown>) : null;
+  }
+
+  public async listSafetyAnomalies(filter: {
+    ownerId?: string;
+    vesselId?: string;
+    anomalyType?: SafetyAnomalyType;
+    activeOnly?: boolean;
+  }): Promise<SafetyAnomalyEntity[]> {
+    const conditions: string[] = [];
+    const params: unknown[] = [];
+    if (filter.ownerId) {
+      params.push(filter.ownerId);
+      conditions.push(`v.owner_id = $${params.length}`);
+    }
+    if (filter.vesselId) {
+      params.push(filter.vesselId);
+      conditions.push(`sa.vessel_id = $${params.length}`);
+    }
+    if (filter.anomalyType) {
+      params.push(filter.anomalyType);
+      conditions.push(`sa.anomaly_type = $${params.length}`);
+    }
+    if (filter.activeOnly) {
+      conditions.push('sa.is_active = TRUE');
+    }
+    const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const res = await this.pool.query(
+      `SELECT sa.*, v.owner_id FROM safety_anomalies sa
+       JOIN vessels v ON v.id = sa.vessel_id
+       ${where} ORDER BY sa.detected_at DESC`,
+      params,
+    );
+    return (res.rows as Record<string, unknown>[]).map(mapSafetyAnomaly);
+  }
+
+  public async createSosAlert(input: CreateSosAlertInput): Promise<SosAlertEntity> {
+    const posSql =
+      input.latitude !== null && input.longitude !== null
+        ? 'ST_SetSRID(ST_MakePoint($7, $6), 4326)::geography'
+        : 'NULL';
+    const res = await this.pool.query(
+      `INSERT INTO sos_alerts
+         (vessel_id, triggered_by_user_id, triggered_by_device_id, trigger_source, status,
+          latitude, longitude, position, position_source, last_known_at, recent_trajectory, message)
+       VALUES ($1, $2, $3, $4, 'OUVERTE', $6, $7, ${posSql}, $5, $8, $9::jsonb, $10)
+       RETURNING *`,
+      [
+        input.vesselId,
+        input.triggeredByUserId,
+        input.triggeredByDeviceId,
+        input.triggerSource,
+        toDbPositionSource(input.positionSource),
+        input.latitude,
+        input.longitude,
+        input.lastKnownAt ? input.lastKnownAt.toISOString() : null,
+        JSON.stringify(input.recentTrajectory),
+        input.message,
+      ],
+    );
+    const entity = mapSosAlert(res.rows[0] as Record<string, unknown>);
+    entity.ownerId = input.ownerId;
+    entity.vesselSnapshot = input.vesselSnapshot;
+    entity.urgencyLevel = input.urgencyLevel;
+    return entity;
+  }
+
+  public async findSosAlertById(id: string): Promise<SosAlertEntity | null> {
+    const res = await this.pool.query(
+      `SELECT s.*, v.owner_id, v.name AS vessel_name, v.registration_number AS vessel_reg,
+              v.vessel_type, v.home_port_code, v.crew_capacity
+       FROM sos_alerts s JOIN vessels v ON v.id = s.vessel_id
+       WHERE s.id = $1`,
+      [id],
+    );
+    return res.rows[0] ? mapSosAlert(res.rows[0] as Record<string, unknown>) : null;
+  }
+
+  public async listSosAlerts(filter: {
+    ownerId?: string;
+    vesselId?: string;
+    status?: SosStatus;
+  }): Promise<SosAlertEntity[]> {
+    const conditions: string[] = [];
+    const params: unknown[] = [];
+    if (filter.ownerId) {
+      params.push(filter.ownerId);
+      conditions.push(`v.owner_id = $${params.length}`);
+    }
+    if (filter.vesselId) {
+      params.push(filter.vesselId);
+      conditions.push(`s.vessel_id = $${params.length}`);
+    }
+    if (filter.status) {
+      params.push(filter.status);
+      conditions.push(`s.status = $${params.length}`);
+    }
+    const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const res = await this.pool.query(
+      `SELECT s.*, v.owner_id, v.name AS vessel_name, v.registration_number AS vessel_reg,
+              v.vessel_type, v.home_port_code, v.crew_capacity
+       FROM sos_alerts s JOIN vessels v ON v.id = s.vessel_id
+       ${where} ORDER BY s.created_at DESC`,
+      params,
+    );
+    return (res.rows as Record<string, unknown>[]).map(mapSosAlert);
+  }
+
+  public async updateSosAlert(
+    id: string,
+    input: UpdateSosAlertInput,
+  ): Promise<SosAlertEntity | null> {
+    const sets: string[] = ['status = $2', 'updated_at = NOW()'];
+    const params: unknown[] = [id, input.status];
+    if (input.resolutionNote !== undefined) {
+      params.push(input.resolutionNote);
+      sets.push(`resolution_note = $${params.length}`);
+    }
+    if (input.acknowledgedBy !== undefined) {
+      params.push(input.acknowledgedBy);
+      sets.push(`acknowledged_by = $${params.length}`);
+    }
+    if (input.acknowledgedAt !== undefined) {
+      params.push(input.acknowledgedAt ? input.acknowledgedAt.toISOString() : null);
+      sets.push(`acknowledged_at = $${params.length}`);
+    }
+    if (input.resolvedBy !== undefined) {
+      params.push(input.resolvedBy);
+      sets.push(`resolved_by = $${params.length}`);
+    }
+    if (input.resolvedAt !== undefined) {
+      params.push(input.resolvedAt ? input.resolvedAt.toISOString() : null);
+      sets.push(`resolved_at = $${params.length}`);
+    }
+    const res = await this.pool.query(
+      `UPDATE sos_alerts SET ${sets.join(', ')} WHERE id = $1 RETURNING id`,
+      params,
+    );
+    if (!res.rows[0]) return null;
+    return this.findSosAlertById(id);
+  }
+
+  public async createIuuAlert(input: CreateIuuAlertInput): Promise<IuuAlertEntity> {
+    const posSql =
+      input.latitude !== null && input.longitude !== null
+        ? 'ST_SetSRID(ST_MakePoint($7, $6), 4326)::geography'
+        : 'NULL';
+    const res = await this.pool.query(
+      `INSERT INTO iuu_alerts
+         (vessel_id, zone_id, alert_type, severity, suspicion_score, status, latitude, longitude, position, evidence, detected_at)
+       VALUES ($1, $2, $3, $4, $5, 'DETECTEE', $6, $7, ${posSql}, $8::jsonb, $9)
+       RETURNING *`,
+      [
+        input.vesselId,
+        input.zoneId,
+        input.alertType,
+        input.severity,
+        input.suspicionScore,
+        input.latitude,
+        input.longitude,
+        JSON.stringify(input.evidence),
+        input.detectedAt.toISOString(),
+      ],
+    );
+    return mapIuuAlert(res.rows[0] as Record<string, unknown>);
+  }
+
+  public async findActiveIuuAlert(
+    vesselId: string,
+    alertType: IuuAlertType,
+  ): Promise<IuuAlertEntity | null> {
+    const res = await this.pool.query(
+      `SELECT * FROM iuu_alerts
+       WHERE vessel_id = $1 AND alert_type = $2 AND status IN ('DETECTEE', 'EN_ENQUETE')
+       LIMIT 1`,
+      [vesselId, alertType],
+    );
+    return res.rows[0] ? mapIuuAlert(res.rows[0] as Record<string, unknown>) : null;
+  }
+
+  public async findIuuAlertById(id: string): Promise<IuuAlertEntity | null> {
+    const res = await this.pool.query('SELECT * FROM iuu_alerts WHERE id = $1', [id]);
+    return res.rows[0] ? mapIuuAlert(res.rows[0] as Record<string, unknown>) : null;
+  }
+
+  public async listIuuAlerts(filter: {
+    status?: IuuStatus;
+    alertType?: IuuAlertType;
+    vesselId?: string;
+  }): Promise<IuuAlertEntity[]> {
+    const conditions: string[] = [];
+    const params: unknown[] = [];
+    if (filter.status) {
+      params.push(filter.status);
+      conditions.push(`status = $${params.length}`);
+    }
+    if (filter.alertType) {
+      params.push(filter.alertType);
+      conditions.push(`alert_type = $${params.length}`);
+    }
+    if (filter.vesselId) {
+      params.push(filter.vesselId);
+      conditions.push(`vessel_id = $${params.length}`);
+    }
+    const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const res = await this.pool.query(
+      `SELECT * FROM iuu_alerts ${where} ORDER BY detected_at DESC`,
+      params,
+    );
+    return (res.rows as Record<string, unknown>[]).map(mapIuuAlert);
+  }
+
+  public async updateIuuAlert(
+    id: string,
+    input: UpdateIuuAlertInput,
+  ): Promise<IuuAlertEntity | null> {
+    const sets: string[] = ['status = $2', 'updated_at = NOW()'];
+    const params: unknown[] = [id, input.status];
+    if (input.investigationNote !== undefined) {
+      params.push(input.investigationNote);
+      sets.push(`investigation_note = $${params.length}`);
+    }
+    if (input.investigatedBy !== undefined) {
+      params.push(input.investigatedBy);
+      sets.push(`investigated_by = $${params.length}`);
+    }
+    if (input.closedAt !== undefined) {
+      params.push(input.closedAt ? input.closedAt.toISOString() : null);
+      sets.push(`closed_at = $${params.length}`);
+    }
+    const res = await this.pool.query(
+      `UPDATE iuu_alerts SET ${sets.join(', ')} WHERE id = $1 RETURNING *`,
+      params,
+    );
+    return res.rows[0] ? mapIuuAlert(res.rows[0] as Record<string, unknown>) : null;
   }
 
   public async insertAuditLog(input: CreateAuditLogInput): Promise<AuditLogEntity> {

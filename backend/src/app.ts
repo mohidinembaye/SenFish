@@ -10,18 +10,33 @@ import { AuditService } from './services/auditService.js';
 import { AuthService } from './services/authService.js';
 import { VesselService } from './services/vesselService.js';
 import { IotService } from './services/iotService.js';
+import { SseHub } from './services/sseHub.js';
+import { ZoneService } from './services/zoneService.js';
+import { IuuService } from './services/iuuService.js';
+import { SafetyService } from './services/safetyService.js';
+import { SosService } from './services/sosService.js';
+import {
+  DeterministicOceanAdapter,
+  type IOceanConditionProvider,
+} from './adapters/oceanAdapter.js';
 import { registerMethodGuard405 } from './plugins/methodGuard405.js';
-import { createAuthPreHandler } from './plugins/authGuard.js';
+import { createAuthPreHandler, createSseAuthPreHandler } from './plugins/authGuard.js';
 import { registerErrorHandler } from './plugins/errorHandler.js';
 import { registerHealthRoutes } from './routes/healthRoutes.js';
 import { registerAuthRoutes } from './routes/authRoutes.js';
 import { registerVesselRoutes } from './routes/vesselRoutes.js';
 import { registerIotRoutes } from './routes/iotRoutes.js';
 import { registerAuditRoutes } from './routes/auditRoutes.js';
+import { registerSseRoutes } from './routes/sseRoutes.js';
+import { registerSafetyRoutes } from './routes/safetyRoutes.js';
+import { registerSosRoutes } from './routes/sosRoutes.js';
+import { registerZoneRoutes } from './routes/zoneRoutes.js';
+import { registerIuuRoutes } from './routes/iuuRoutes.js';
 
 export interface BuildAppOptions {
   config: AppConfig;
   repos?: IRepositoryRegistry;
+  oceanProvider?: IOceanConditionProvider;
   logger?: boolean;
 }
 
@@ -29,6 +44,7 @@ export interface SenFishApp {
   app: FastifyInstance;
   repos: IRepositoryRegistry;
   jwt: JwtService;
+  sseHub: SseHub;
 }
 
 export async function buildApp(options: BuildAppOptions): Promise<SenFishApp> {
@@ -86,22 +102,39 @@ export async function buildApp(options: BuildAppOptions): Promise<SenFishApp> {
   // 3. Instanciation des services
   const jwt = new JwtService(config.jwtSecret, config.jwtExpiresInSec);
   const replayCache = new InMemoryReplayCache();
+  const sseHub = new SseHub();
+  const oceanProvider = options.oceanProvider ?? new DeterministicOceanAdapter();
   const auditService = new AuditService(repos);
   const authService = new AuthService(repos, jwt, auditService);
   const vesselService = new VesselService(repos, auditService);
-  const iotService = new IotService(repos, config, replayCache, auditService);
+  const zoneService = new ZoneService(repos, auditService);
+  const iuuService = new IuuService(repos, auditService, sseHub);
+  const safetyService = new SafetyService(repos, oceanProvider, sseHub, iuuService, auditService);
+  const sosService = new SosService(repos, auditService, sseHub);
+  const iotService = new IotService(repos, config, replayCache, auditService, {
+    safetyService,
+    iuuService,
+    sseHub,
+  });
   const requireAuth = createAuthPreHandler(jwt, repos);
+  const requireSseAuth = createSseAuthPreHandler(jwt, repos);
 
-  // 4. Enregistrement des routes Lot 1
+  // 4. Enregistrement des routes Lot 1 & Lot 2
   registerHealthRoutes(app, repos, config);
   registerAuthRoutes(app, authService, requireAuth);
   registerVesselRoutes(app, vesselService, iotService, requireAuth);
-  registerIotRoutes(app, iotService, requireAuth);
+  registerIotRoutes(app, iotService, requireAuth, sosService);
   registerAuditRoutes(app, auditService, requireAuth);
+  registerSseRoutes(app, sseHub, requireSseAuth);
+  registerSafetyRoutes(app, safetyService, requireAuth);
+  registerSosRoutes(app, sosService, requireAuth);
+  registerZoneRoutes(app, zoneService, requireAuth);
+  registerIuuRoutes(app, iuuService, requireAuth);
 
   app.addHook('onClose', async () => {
+    sseHub.closeAll();
     await repos.close();
   });
 
-  return { app, repos, jwt };
+  return { app, repos, jwt, sseHub };
 }

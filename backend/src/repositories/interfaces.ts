@@ -4,14 +4,31 @@ import type {
   DeviceStatus,
   DeviceType,
   IotDeviceEntity,
+  IuuAlertEntity,
+  IuuAlertType,
+  IuuSeverity,
+  IuuStatus,
   LandingSiteEntity,
+  ProtectedZoneEntity,
+  ProtectedZoneType,
+  SafetyAnomalyEntity,
+  SafetyAnomalyType,
+  SafetySeverity,
+  SosAlertEntity,
+  SosPositionSource,
+  SosStatus,
+  SosTrajectoryPoint,
+  SosTriggerSource,
+  SosVesselSnapshot,
   SourceTransport,
   TelemetryPositionEntity,
+  ThresholdConfig,
   UserEntity,
   UserRole,
   VesselEntity,
   VesselType,
 } from '../domain/types.js';
+import type { GeoJsonMultiPolygon } from '../domain/geo.js';
 
 export interface CreateUserInput {
   email: string;
@@ -91,15 +108,90 @@ export interface AuditLogFilter {
   offset: number;
 }
 
+export interface CreateProtectedZoneInput {
+  code: string;
+  name: string;
+  zoneType: ProtectedZoneType;
+  geometry: GeoJsonMultiPolygon;
+  prohibitedVesselTypes: VesselType[];
+  description: string;
+  createdBy: string | null;
+}
+
+export interface UpdateProtectedZoneInput {
+  name?: string;
+  geometry?: GeoJsonMultiPolygon;
+  prohibitedVesselTypes?: VesselType[];
+  description?: string;
+  isActive?: boolean;
+}
+
+export interface CreateSafetyAnomalyInput {
+  vesselId: string;
+  ownerId: string;
+  anomalyType: SafetyAnomalyType;
+  severity: SafetySeverity;
+  latitude: number | null;
+  longitude: number | null;
+  metrics: Record<string, unknown>;
+  explanation: string;
+  detectedAt: Date;
+}
+
+export interface CreateSosAlertInput {
+  vesselId: string;
+  ownerId: string;
+  triggeredByUserId: string | null;
+  triggeredByDeviceId: string | null;
+  triggerSource: SosTriggerSource;
+  latitude: number | null;
+  longitude: number | null;
+  positionSource: SosPositionSource;
+  lastKnownAt: Date | null;
+  recentTrajectory: SosTrajectoryPoint[];
+  vesselSnapshot: SosVesselSnapshot;
+  urgencyLevel: 'CRITICAL' | 'MAX_CRITICAL';
+  message: string;
+}
+
+export interface UpdateSosAlertInput {
+  status: SosStatus;
+  resolutionNote?: string | null;
+  acknowledgedBy?: string | null;
+  acknowledgedAt?: Date | null;
+  resolvedBy?: string | null;
+  resolvedAt?: Date | null;
+}
+
+export interface CreateIuuAlertInput {
+  vesselId: string;
+  zoneId: string | null;
+  alertType: IuuAlertType;
+  severity: IuuSeverity;
+  suspicionScore: number;
+  latitude: number | null;
+  longitude: number | null;
+  evidence: Record<string, unknown>;
+  detectedAt: Date;
+}
+
+export interface UpdateIuuAlertInput {
+  status: IuuStatus;
+  investigationNote?: string | null;
+  investigatedBy?: string | null;
+  closedAt?: Date | null;
+}
+
 export interface IRepositoryRegistry {
   // Users
   createUser(input: CreateUserInput): Promise<UserEntity>;
   findUserByEmail(email: string): Promise<UserEntity | null>;
   findUserById(id: string): Promise<UserEntity | null>;
 
-  // Reference
+  // Reference & Thresholds
   findLandingSiteByCode(code: string): Promise<LandingSiteEntity | null>;
   listLandingSites(): Promise<LandingSiteEntity[]>;
+  getThresholds(): Promise<ThresholdConfig>;
 
   // Vessels
   createVessel(input: CreateVesselInput): Promise<VesselEntity>;
@@ -122,6 +214,44 @@ export interface IRepositoryRegistry {
     vesselId: string,
     filter: { from?: Date; to?: Date; limit: number },
   ): Promise<TelemetryPositionEntity[]>;
+  listLatestTelemetryByVessel(): Promise<Array<{ vesselId: string; position: TelemetryPositionEntity }>>;
+
+  // Protected Zones (Lot 2)
+  listProtectedZones(activeOnly?: boolean): Promise<ProtectedZoneEntity[]>;
+  findProtectedZoneById(id: string): Promise<ProtectedZoneEntity | null>;
+  findProtectedZoneByCode(code: string): Promise<ProtectedZoneEntity | null>;
+  createProtectedZone(input: CreateProtectedZoneInput): Promise<ProtectedZoneEntity>;
+  updateProtectedZone(id: string, input: UpdateProtectedZoneInput): Promise<ProtectedZoneEntity | null>;
+
+  // Safety Anomalies (Lot 2)
+  createSafetyAnomaly(input: CreateSafetyAnomalyInput): Promise<SafetyAnomalyEntity>;
+  findActiveSafetyAnomaly(
+    vesselId: string,
+    anomalyType: SafetyAnomalyType,
+  ): Promise<SafetyAnomalyEntity | null>;
+  listSafetyAnomalies(filter: {
+    ownerId?: string;
+    vesselId?: string;
+    anomalyType?: SafetyAnomalyType;
+    activeOnly?: boolean;
+  }): Promise<SafetyAnomalyEntity[]>;
+
+  // SOS Alerts (Lot 2)
+  createSosAlert(input: CreateSosAlertInput): Promise<SosAlertEntity>;
+  findSosAlertById(id: string): Promise<SosAlertEntity | null>;
+  listSosAlerts(filter: { ownerId?: string; vesselId?: string; status?: SosStatus }): Promise<SosAlertEntity[]>;
+  updateSosAlert(id: string, input: UpdateSosAlertInput): Promise<SosAlertEntity | null>;
+
+  // IUU Alerts (Lot 2)
+  createIuuAlert(input: CreateIuuAlertInput): Promise<IuuAlertEntity>;
+  findActiveIuuAlert(vesselId: string, alertType: IuuAlertType): Promise<IuuAlertEntity | null>;
+  findIuuAlertById(id: string): Promise<IuuAlertEntity | null>;
+  listIuuAlerts(filter: {
+    status?: IuuStatus;
+    alertType?: IuuAlertType;
+    vesselId?: string;
+  }): Promise<IuuAlertEntity[]>;
+  updateIuuAlert(id: string, input: UpdateIuuAlertInput): Promise<IuuAlertEntity | null>;
 
   // Audit logs (append-only)
   insertAuditLog(input: CreateAuditLogInput): Promise<AuditLogEntity>;

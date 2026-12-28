@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { IotService } from '../services/iotService.js';
+import type { SosService } from '../services/sosService.js';
 
 function singleHeader(value: string | string[] | undefined): string | undefined {
   if (typeof value === 'string') return value;
@@ -11,6 +12,7 @@ export function registerIotRoutes(
   app: FastifyInstance,
   iotService: IotService,
   requireAuth: (request: FastifyRequest, reply: FastifyReply) => Promise<void>,
+  sosService?: SosService,
 ): void {
   app.post('/api/iot/devices', { preHandler: [requireAuth] }, async (request, reply) => {
     const provisioned = await iotService.provisionDevice(
@@ -61,4 +63,24 @@ export function registerIotRoutes(
     const telemetry = await iotService.ingestTelemetry(device, timestamp, request.body, 'HTTP');
     return reply.status(201).send(telemetry);
   });
+
+  if (sosService) {
+    // SOS matériel IoT authentifié exclusivement par HMAC-SHA256 canonique (OPERATEUR_IOT)
+    app.post('/api/iot/sos', async (request, reply) => {
+      const rawBody = request.rawBody ?? Buffer.from(JSON.stringify(request.body ?? {}), 'utf8');
+      const pathOnly = (request.url.split('?')[0] ?? '/api/iot/sos').replace(/\/+$/, '');
+
+      const { device } = await iotService.verifyHmacRequest({
+        deviceId: singleHeader(request.headers['x-device-id']),
+        timestampHeader: singleHeader(request.headers['x-device-timestamp']),
+        signatureHeader: singleHeader(request.headers['x-device-signature']),
+        method: 'POST',
+        path: pathOnly,
+        rawBody,
+      });
+
+      const sos = await sosService.createIotSos(device, request.body, request.ip || null);
+      return reply.status(201).send(sos);
+    });
+  }
 }

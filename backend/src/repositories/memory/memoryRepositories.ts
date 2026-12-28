@@ -1,25 +1,133 @@
 import crypto from 'node:crypto';
-import type {
-  AuditLogEntity,
-  DeviceStatus,
-  IotDeviceEntity,
-  LandingSiteEntity,
-  TelemetryPositionEntity,
-  UserEntity,
-  VesselEntity,
-  VesselType,
+import {
+  DEFAULT_THRESHOLDS,
+  type AuditLogEntity,
+  type DeviceStatus,
+  type IotDeviceEntity,
+  type IuuAlertEntity,
+  type IuuAlertType,
+  type IuuStatus,
+  type LandingSiteEntity,
+  type ProtectedZoneEntity,
+  type SafetyAnomalyEntity,
+  type SafetyAnomalyType,
+  type SosAlertEntity,
+  type SosStatus,
+  type TelemetryPositionEntity,
+  type ThresholdConfig,
+  type UserEntity,
+  type VesselEntity,
+  type VesselType,
 } from '../../domain/types.js';
 import { Errors } from '../../domain/errors.js';
 import type {
   AuditLogFilter,
   CreateAuditLogInput,
   CreateIotDeviceInput,
+  CreateIuuAlertInput,
+  CreateProtectedZoneInput,
+  CreateSafetyAnomalyInput,
+  CreateSosAlertInput,
   CreateTelemetryInput,
   CreateUserInput,
   CreateVesselInput,
   IRepositoryRegistry,
+  UpdateIuuAlertInput,
+  UpdateProtectedZoneInput,
+  UpdateSosAlertInput,
   UpdateVesselInput,
 } from '../interfaces.js';
+
+const DEFAULT_PROTECTED_ZONES_SEED: Array<Omit<ProtectedZoneEntity, 'id' | 'createdAt' | 'updatedAt'>> = [
+  {
+    code: 'AMP_SAINT_LOUIS',
+    name: 'Aire Marine Protégée de Saint-Louis',
+    zoneType: 'AMP',
+    geometry: {
+      type: 'MultiPolygon',
+      coordinates: [[[[-16.62, 15.8], [-16.51, 15.8], [-16.51, 15.98], [-16.62, 15.98], [-16.62, 15.8]]]],
+    },
+    prohibitedVesselTypes: ['PIROGUE', 'CHALUTIER'],
+    description: 'AMP côtière au large de la Langue de Barbarie (Saint-Louis)',
+    isActive: true,
+    createdBy: null,
+  },
+  {
+    code: 'AMP_KAYAR',
+    name: 'Aire Marine Protégée de Kayar',
+    zoneType: 'AMP',
+    geometry: {
+      type: 'MultiPolygon',
+      coordinates: [[[[-17.24, 14.88], [-17.13, 14.88], [-17.13, 15.0], [-17.24, 15.0], [-17.24, 14.88]]]],
+    },
+    prohibitedVesselTypes: ['PIROGUE', 'CHALUTIER'],
+    description: 'AMP de la fosse de Kayar — zone de frai et nurserie',
+    isActive: true,
+    createdBy: null,
+  },
+  {
+    code: 'AMP_JOAL_FADIOUTH',
+    name: 'Aire Marine Protégée de Joal-Fadiouth',
+    zoneType: 'AMP',
+    geometry: {
+      type: 'MultiPolygon',
+      coordinates: [[[[-16.95, 14.08], [-16.82, 14.08], [-16.82, 14.22], [-16.95, 14.22], [-16.95, 14.08]]]],
+    },
+    prohibitedVesselTypes: ['PIROGUE', 'CHALUTIER'],
+    description: 'AMP de Joal-Fadiouth — herbiers marins et mangroves',
+    isActive: true,
+    createdBy: null,
+  },
+  {
+    code: 'AMP_BAMBOUNG',
+    name: 'Aire Marine Protégée de Bamboung',
+    zoneType: 'AMP',
+    geometry: {
+      type: 'MultiPolygon',
+      coordinates: [[[[-16.62, 13.78], [-16.5, 13.78], [-16.5, 13.88], [-16.62, 13.88], [-16.62, 13.78]]]],
+    },
+    prohibitedVesselTypes: ['PIROGUE', 'CHALUTIER'],
+    description: 'AMP communautaire du bolong de Bamboung (Sine-Saloum)',
+    isActive: true,
+    createdBy: null,
+  },
+  {
+    code: 'AMP_ABENE',
+    name: "Aire Marine Protégée d'Abéné",
+    zoneType: 'AMP',
+    geometry: {
+      type: 'MultiPolygon',
+      coordinates: [[[[-16.88, 12.96], [-16.74, 12.96], [-16.74, 13.08], [-16.88, 13.08], [-16.88, 12.96]]]],
+    },
+    prohibitedVesselTypes: ['PIROGUE', 'CHALUTIER'],
+    description: "AMP d'Abéné en Basse-Casamance",
+    isActive: true,
+    createdBy: null,
+  },
+  {
+    code: 'BANDE_6NM',
+    name: 'Bande Côtière Artisanale des 6 Milles Nautiques',
+    zoneType: 'BAND_6NM',
+    geometry: {
+      type: 'MultiPolygon',
+      coordinates: [
+        [
+          [
+            [-16.48, 16.05], [-16.58, 15.5], [-17.1, 14.92], [-17.46, 14.72], [-17.44, 14.65],
+            [-17.08, 14.48], [-16.96, 14.4], [-16.83, 14.16], [-16.72, 13.7], [-16.74, 13.0],
+            [-16.74, 12.35], [-16.85, 12.35], [-16.85, 13.0], [-16.83, 13.7], [-16.94, 14.16],
+            [-17.07, 14.4], [-17.19, 14.48], [-17.55, 14.65], [-17.57, 14.72], [-17.21, 14.92],
+            [-16.69, 15.5], [-16.59, 16.05], [-16.48, 16.05],
+          ],
+        ],
+      ],
+    },
+    prohibitedVesselTypes: ['CHALUTIER'],
+    description: 'Zone côtière réservée exclusivement à la pêche artisanale (interdite aux chalutiers industriels)',
+    isActive: true,
+    createdBy: null,
+  },
+];
 
 const DEFAULT_LANDING_SITES: LandingSiteEntity[] = [
   { code: 'SOUMBEDIOUNE', name: 'Soumbédioune', region: 'Dakar', latitude: 14.6775, longitude: -17.4545, isActive: true },
@@ -37,11 +145,26 @@ export class MemoryRepositoryRegistry implements IRepositoryRegistry {
   private readonly vessels = new Map<string, VesselEntity>();
   private readonly devices = new Map<string, IotDeviceEntity>();
   private readonly telemetry: TelemetryPositionEntity[] = [];
+  private readonly protectedZones = new Map<string, ProtectedZoneEntity>();
+  private readonly safetyAnomalies = new Map<string, SafetyAnomalyEntity>();
+  private readonly sosAlerts = new Map<string, SosAlertEntity>();
+  private readonly iuuAlerts = new Map<string, IuuAlertEntity>();
   private readonly auditLogs: AuditLogEntity[] = [];
+  private readonly thresholds: ThresholdConfig = { ...DEFAULT_THRESHOLDS };
 
   constructor() {
     for (const site of DEFAULT_LANDING_SITES) {
       this.landingSites.set(site.code, { ...site });
+    }
+    const now = new Date();
+    for (const z of DEFAULT_PROTECTED_ZONES_SEED) {
+      const entity: ProtectedZoneEntity = {
+        ...z,
+        id: crypto.randomUUID(),
+        createdAt: now,
+        updatedAt: now,
+      };
+      this.protectedZones.set(entity.id, entity);
     }
   }
 
@@ -90,6 +213,10 @@ export class MemoryRepositoryRegistry implements IRepositoryRegistry {
 
   public async listLandingSites(): Promise<LandingSiteEntity[]> {
     return Array.from(this.landingSites.values()).map((s) => ({ ...s }));
+  }
+
+  public async getThresholds(): Promise<ThresholdConfig> {
+    return { ...this.thresholds };
   }
 
   public async createVessel(input: CreateVesselInput): Promise<VesselEntity> {
@@ -294,6 +421,294 @@ export class MemoryRepositoryRegistry implements IRepositoryRegistry {
       .sort((a, b) => b.recordedAt.getTime() - a.recordedAt.getTime())
       .slice(0, filter.limit)
       .map((t) => ({ ...t }));
+  }
+
+  public async listLatestTelemetryByVessel(): Promise<
+    Array<{ vesselId: string; position: TelemetryPositionEntity }>
+  > {
+    const latest = new Map<string, TelemetryPositionEntity>();
+    for (const t of this.telemetry) {
+      const prev = latest.get(t.vesselId);
+      if (!prev || t.recordedAt.getTime() > prev.recordedAt.getTime()) {
+        latest.set(t.vesselId, t);
+      }
+    }
+    return Array.from(latest.entries()).map(([vesselId, position]) => ({
+      vesselId,
+      position: { ...position },
+    }));
+  }
+
+  // Protected Zones
+  public async listProtectedZones(activeOnly = false): Promise<ProtectedZoneEntity[]> {
+    return Array.from(this.protectedZones.values())
+      .filter((z) => !activeOnly || z.isActive)
+      .map((z) => ({ ...z }));
+  }
+
+  public async findProtectedZoneById(id: string): Promise<ProtectedZoneEntity | null> {
+    const z = this.protectedZones.get(id);
+    return z ? { ...z } : null;
+  }
+
+  public async findProtectedZoneByCode(code: string): Promise<ProtectedZoneEntity | null> {
+    const upper = code.trim().toUpperCase();
+    for (const z of this.protectedZones.values()) {
+      if (z.code.toUpperCase() === upper) return { ...z };
+    }
+    return null;
+  }
+
+  public async createProtectedZone(input: CreateProtectedZoneInput): Promise<ProtectedZoneEntity> {
+    const existing = await this.findProtectedZoneByCode(input.code);
+    if (existing) {
+      throw Errors.conflict('ZONE_CODE_EXISTS', 'Une zone protégée existe déjà avec ce code.');
+    }
+    const now = new Date();
+    const entity: ProtectedZoneEntity = {
+      id: crypto.randomUUID(),
+      code: input.code.trim().toUpperCase(),
+      name: input.name.trim(),
+      zoneType: input.zoneType,
+      geometry: input.geometry,
+      prohibitedVesselTypes: [...input.prohibitedVesselTypes],
+      description: input.description,
+      isActive: true,
+      createdBy: input.createdBy,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.protectedZones.set(entity.id, entity);
+    return { ...entity };
+  }
+
+  public async updateProtectedZone(
+    id: string,
+    input: UpdateProtectedZoneInput,
+  ): Promise<ProtectedZoneEntity | null> {
+    const existing = this.protectedZones.get(id);
+    if (!existing) return null;
+    const updated: ProtectedZoneEntity = {
+      ...existing,
+      name: input.name ?? existing.name,
+      geometry: input.geometry ?? existing.geometry,
+      prohibitedVesselTypes: input.prohibitedVesselTypes
+        ? [...input.prohibitedVesselTypes]
+        : existing.prohibitedVesselTypes,
+      description: input.description ?? existing.description,
+      isActive: input.isActive ?? existing.isActive,
+      updatedAt: new Date(),
+    };
+    this.protectedZones.set(id, updated);
+    return { ...updated };
+  }
+
+  // Safety Anomalies
+  public async createSafetyAnomaly(input: CreateSafetyAnomalyInput): Promise<SafetyAnomalyEntity> {
+    const entity: SafetyAnomalyEntity = {
+      id: crypto.randomUUID(),
+      vesselId: input.vesselId,
+      ownerId: input.ownerId,
+      anomalyType: input.anomalyType,
+      severity: input.severity,
+      latitude: input.latitude,
+      longitude: input.longitude,
+      metrics: { ...input.metrics },
+      explanation: input.explanation,
+      isActive: true,
+      detectedAt: new Date(input.detectedAt.getTime()),
+      resolvedAt: null,
+    };
+    this.safetyAnomalies.set(entity.id, entity);
+    return { ...entity };
+  }
+
+  public async findActiveSafetyAnomaly(
+    vesselId: string,
+    anomalyType: SafetyAnomalyType,
+  ): Promise<SafetyAnomalyEntity | null> {
+    for (const a of this.safetyAnomalies.values()) {
+      if (a.vesselId === vesselId && a.anomalyType === anomalyType && a.isActive) {
+        return { ...a };
+      }
+    }
+    return null;
+  }
+
+  public async listSafetyAnomalies(filter: {
+    ownerId?: string;
+    vesselId?: string;
+    anomalyType?: SafetyAnomalyType;
+    activeOnly?: boolean;
+  }): Promise<SafetyAnomalyEntity[]> {
+    return Array.from(this.safetyAnomalies.values())
+      .filter((a) => {
+        if (filter.ownerId && a.ownerId !== filter.ownerId) return false;
+        if (filter.vesselId && a.vesselId !== filter.vesselId) return false;
+        if (filter.anomalyType && a.anomalyType !== filter.anomalyType) return false;
+        if (filter.activeOnly && !a.isActive) return false;
+        return true;
+      })
+      .sort((a, b) => b.detectedAt.getTime() - a.detectedAt.getTime())
+      .map((a) => ({ ...a }));
+  }
+
+  // SOS Alerts
+  public async createSosAlert(input: CreateSosAlertInput): Promise<SosAlertEntity> {
+    const now = new Date();
+    const entity: SosAlertEntity = {
+      id: crypto.randomUUID(),
+      vesselId: input.vesselId,
+      ownerId: input.ownerId,
+      triggeredByUserId: input.triggeredByUserId,
+      triggeredByDeviceId: input.triggeredByDeviceId,
+      triggerSource: input.triggerSource,
+      status: 'OUVERTE',
+      latitude: input.latitude,
+      longitude: input.longitude,
+      positionSource: input.positionSource,
+      lastKnownAt: input.lastKnownAt ? new Date(input.lastKnownAt.getTime()) : null,
+      recentTrajectory: [...input.recentTrajectory],
+      vesselSnapshot: { ...input.vesselSnapshot },
+      urgencyLevel: input.urgencyLevel,
+      message: input.message,
+      resolutionNote: null,
+      acknowledgedBy: null,
+      acknowledgedAt: null,
+      resolvedBy: null,
+      resolvedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.sosAlerts.set(entity.id, entity);
+    return { ...entity };
+  }
+
+  public async findSosAlertById(id: string): Promise<SosAlertEntity | null> {
+    const s = this.sosAlerts.get(id);
+    return s ? { ...s } : null;
+  }
+
+  public async listSosAlerts(filter: {
+    ownerId?: string;
+    vesselId?: string;
+    status?: SosStatus;
+  }): Promise<SosAlertEntity[]> {
+    return Array.from(this.sosAlerts.values())
+      .filter((s) => {
+        if (filter.ownerId && s.ownerId !== filter.ownerId) return false;
+        if (filter.vesselId && s.vesselId !== filter.vesselId) return false;
+        if (filter.status && s.status !== filter.status) return false;
+        return true;
+      })
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .map((s) => ({ ...s }));
+  }
+
+  public async updateSosAlert(
+    id: string,
+    input: UpdateSosAlertInput,
+  ): Promise<SosAlertEntity | null> {
+    const existing = this.sosAlerts.get(id);
+    if (!existing) return null;
+    const updated: SosAlertEntity = {
+      ...existing,
+      status: input.status,
+      resolutionNote:
+        input.resolutionNote !== undefined ? input.resolutionNote : existing.resolutionNote,
+      acknowledgedBy:
+        input.acknowledgedBy !== undefined ? input.acknowledgedBy : existing.acknowledgedBy,
+      acknowledgedAt:
+        input.acknowledgedAt !== undefined ? input.acknowledgedAt : existing.acknowledgedAt,
+      resolvedBy: input.resolvedBy !== undefined ? input.resolvedBy : existing.resolvedBy,
+      resolvedAt: input.resolvedAt !== undefined ? input.resolvedAt : existing.resolvedAt,
+      updatedAt: new Date(),
+    };
+    this.sosAlerts.set(id, updated);
+    return { ...updated };
+  }
+
+  // IUU Alerts
+  public async createIuuAlert(input: CreateIuuAlertInput): Promise<IuuAlertEntity> {
+    const now = new Date();
+    const entity: IuuAlertEntity = {
+      id: crypto.randomUUID(),
+      vesselId: input.vesselId,
+      zoneId: input.zoneId,
+      alertType: input.alertType,
+      severity: input.severity,
+      suspicionScore: input.suspicionScore,
+      status: 'DETECTEE',
+      latitude: input.latitude,
+      longitude: input.longitude,
+      evidence: { ...input.evidence },
+      investigationNote: null,
+      investigatedBy: null,
+      detectedAt: new Date(input.detectedAt.getTime()),
+      closedAt: null,
+      updatedAt: now,
+    };
+    this.iuuAlerts.set(entity.id, entity);
+    return { ...entity };
+  }
+
+  public async findActiveIuuAlert(
+    vesselId: string,
+    alertType: IuuAlertType,
+  ): Promise<IuuAlertEntity | null> {
+    for (const a of this.iuuAlerts.values()) {
+      if (
+        a.vesselId === vesselId &&
+        a.alertType === alertType &&
+        (a.status === 'DETECTEE' || a.status === 'EN_ENQUETE')
+      ) {
+        return { ...a };
+      }
+    }
+    return null;
+  }
+
+  public async findIuuAlertById(id: string): Promise<IuuAlertEntity | null> {
+    const a = this.iuuAlerts.get(id);
+    return a ? { ...a } : null;
+  }
+
+  public async listIuuAlerts(filter: {
+    status?: IuuStatus;
+    alertType?: IuuAlertType;
+    vesselId?: string;
+  }): Promise<IuuAlertEntity[]> {
+    return Array.from(this.iuuAlerts.values())
+      .filter((a) => {
+        if (filter.status && a.status !== filter.status) return false;
+        if (filter.alertType && a.alertType !== filter.alertType) return false;
+        if (filter.vesselId && a.vesselId !== filter.vesselId) return false;
+        return true;
+      })
+      .sort((a, b) => b.detectedAt.getTime() - a.detectedAt.getTime())
+      .map((a) => ({ ...a }));
+  }
+
+  public async updateIuuAlert(
+    id: string,
+    input: UpdateIuuAlertInput,
+  ): Promise<IuuAlertEntity | null> {
+    const existing = this.iuuAlerts.get(id);
+    if (!existing) return null;
+    const updated: IuuAlertEntity = {
+      ...existing,
+      status: input.status,
+      investigationNote:
+        input.investigationNote !== undefined
+          ? input.investigationNote
+          : existing.investigationNote,
+      investigatedBy:
+        input.investigatedBy !== undefined ? input.investigatedBy : existing.investigatedBy,
+      closedAt: input.closedAt !== undefined ? input.closedAt : existing.closedAt,
+      updatedAt: new Date(),
+    };
+    this.iuuAlerts.set(id, updated);
+    return { ...updated };
   }
 
   public async insertAuditLog(input: CreateAuditLogInput): Promise<AuditLogEntity> {

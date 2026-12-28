@@ -26,6 +26,15 @@ import {
 } from '../iot/hmacVerifier.js';
 import type { IReplayCache } from '../iot/replayCache.js';
 import type { AuditService } from './auditService.js';
+import type { SafetyService } from './safetyService.js';
+import type { IuuService } from './iuuService.js';
+import type { SseHub } from './sseHub.js';
+
+export interface TelemetryHooks {
+  safetyService?: SafetyService;
+  iuuService?: IuuService;
+  sseHub?: SseHub;
+}
 
 export interface IotAuthInput {
   deviceId: string | undefined;
@@ -42,6 +51,7 @@ export class IotService {
     private readonly config: AppConfig,
     private readonly replayCache: IReplayCache,
     private readonly audit: AuditService,
+    private readonly hooks: TelemetryHooks = {},
   ) {}
 
   public async provisionDevice(
@@ -369,7 +379,27 @@ export class IotService {
 
     await this.repos.touchIotDeviceLastSeen(device.deviceId, now);
 
-    return toTelemetryDto(stored);
+    const dto = toTelemetryDto(stored);
+
+    // Détection sécurité + INN + diffusion SSE côté serveur (Lot 2)
+    const vessel = await this.repos.findVesselById(device.vesselId);
+    if (vessel) {
+      if (this.hooks.sseHub) {
+        this.hooks.sseHub.publish({
+          event: 'telemetry.update',
+          ownerId: vessel.ownerId,
+          data: dto,
+        });
+      }
+      if (this.hooks.safetyService) {
+        await this.hooks.safetyService.evaluateTelemetry(vessel, stored);
+      }
+      if (this.hooks.iuuService) {
+        await this.hooks.iuuService.evaluateTelemetry(vessel, stored);
+      }
+    }
+
+    return dto;
   }
 
   public async listVesselTelemetry(
