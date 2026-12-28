@@ -32,6 +32,19 @@ const ROUTE_METHOD_RULES: RouteMethodRule[] = [
   // Append-only #4: audit_logs (RM-09)
   { pattern: /^\/api\/audit-logs$/, allowed: ['GET'] },
   { pattern: /^\/api\/audit-logs\/[^/]+$/, allowed: ['GET'] },
+  // Lot 2 — SSE, Sécurité, SOS, Zones protégées & INN
+  { pattern: /^\/api\/events\/stream$/, allowed: ['GET'] },
+  { pattern: /^\/api\/safety\/anomalies$/, allowed: ['GET'] },
+  { pattern: /^\/api\/safety\/evaluate-silence$/, allowed: ['POST'] },
+  { pattern: /^\/api\/sos$/, allowed: ['GET', 'POST'] },
+  { pattern: /^\/api\/sos\/[^/]+$/, allowed: ['GET'] },
+  { pattern: /^\/api\/sos\/[^/]+\/status$/, allowed: ['PATCH'] },
+  { pattern: /^\/api\/iot\/sos$/, allowed: ['POST'] },
+  { pattern: /^\/api\/zones\/protected$/, allowed: ['GET', 'POST'] },
+  { pattern: /^\/api\/zones\/protected\/[^/]+$/, allowed: ['PATCH'] },
+  { pattern: /^\/api\/iuu\/alerts$/, allowed: ['GET'] },
+  { pattern: /^\/api\/iuu\/alerts\/[^/]+$/, allowed: ['GET'] },
+  { pattern: /^\/api\/iuu\/alerts\/[^/]+\/status$/, allowed: ['PATCH'] },
 ];
 
 export function registerMethodGuard405(app: FastifyInstance): void {

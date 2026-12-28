@@ -268,3 +268,330 @@ export function toAuditLogDto(entry: AuditLogEntity): AuditLogDto {
     created_at: entry.createdAt.toISOString(),
   };
 }
+
+// -----------------------------------------------------------------------------
+// Lot 2 — Zones protégées, Sécurité Maritime, SOS & Pêche INN
+// -----------------------------------------------------------------------------
+
+import type { GeoJsonMultiPolygon } from './geo.js';
+
+export type ProtectedZoneType = 'AMP' | 'BAND_6NM';
+
+export interface ProtectedZoneEntity {
+  id: string;
+  code: string;
+  name: string;
+  zoneType: ProtectedZoneType;
+  geometry: GeoJsonMultiPolygon;
+  prohibitedVesselTypes: VesselType[];
+  description: string;
+  isActive: boolean;
+  createdBy: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ProtectedZoneDto {
+  id: string;
+  code: string;
+  name: string;
+  zone_type: ProtectedZoneType;
+  geometry: GeoJsonMultiPolygon;
+  prohibited_vessel_types: VesselType[];
+  description: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export function toProtectedZoneDto(z: ProtectedZoneEntity): ProtectedZoneDto {
+  return {
+    id: z.id,
+    code: z.code,
+    name: z.name,
+    zone_type: z.zoneType,
+    geometry: z.geometry,
+    prohibited_vessel_types: z.prohibitedVesselTypes,
+    description: z.description,
+    is_active: z.isActive,
+    created_at: z.createdAt.toISOString(),
+    updated_at: z.updatedAt.toISOString(),
+  };
+}
+
+export const SAFETY_ANOMALY_TYPES = [
+  'DERIVE',
+  'ARRET_BRUTAL',
+  'HORS_AUTONOMIE',
+  'SILENCE_BALISE',
+  'HOULE_DANGEREUSE',
+] as const;
+export type SafetyAnomalyType = (typeof SAFETY_ANOMALY_TYPES)[number];
+export type SafetySeverity = 'WARNING' | 'CRITICAL';
+
+export interface SafetyAnomalyEntity {
+  id: string;
+  vesselId: string;
+  ownerId: string;
+  anomalyType: SafetyAnomalyType;
+  severity: SafetySeverity;
+  latitude: number | null;
+  longitude: number | null;
+  metrics: Record<string, unknown>;
+  explanation: string;
+  isActive: boolean;
+  detectedAt: Date;
+  resolvedAt: Date | null;
+}
+
+export interface SafetyAnomalyDto {
+  id: string;
+  vessel_id: string;
+  anomaly_type: SafetyAnomalyType;
+  severity: SafetySeverity;
+  latitude: number | null;
+  longitude: number | null;
+  metrics: Record<string, unknown>;
+  explanation: string;
+  is_active: boolean;
+  detected_at: string;
+  resolved_at: string | null;
+}
+
+export function toSafetyAnomalyDto(a: SafetyAnomalyEntity): SafetyAnomalyDto {
+  return {
+    id: a.id,
+    vessel_id: a.vesselId,
+    anomaly_type: a.anomalyType,
+    severity: a.severity,
+    latitude: a.latitude,
+    longitude: a.longitude,
+    metrics: a.metrics,
+    explanation: a.explanation,
+    is_active: a.isActive,
+    detected_at: a.detectedAt.toISOString(),
+    resolved_at: a.resolvedAt ? a.resolvedAt.toISOString() : null,
+  };
+}
+
+export const SOS_STATUSES = [
+  'OUVERTE',
+  'ACQUITTEE',
+  'SECOURS_EN_COURS',
+  'RESOLUE',
+  'FAUSSE_ALERTE',
+] as const;
+export type SosStatus = (typeof SOS_STATUSES)[number];
+export type SosTriggerSource = 'MANUAL_APP' | 'IOT_HARDWARE' | 'AUTO_ANOMALY';
+export type SosPositionSource = 'DEVICE' | 'LAST_KNOWN' | 'UNKNOWN';
+
+export const SOS_ALLOWED_TRANSITIONS: Record<SosStatus, readonly SosStatus[]> = {
+  OUVERTE: ['ACQUITTEE', 'FAUSSE_ALERTE'],
+  ACQUITTEE: ['SECOURS_EN_COURS', 'RESOLUE', 'FAUSSE_ALERTE'],
+  SECOURS_EN_COURS: ['RESOLUE', 'FAUSSE_ALERTE'],
+  RESOLUE: [],
+  FAUSSE_ALERTE: [],
+};
+
+export interface SosTrajectoryPoint {
+  latitude: number;
+  longitude: number;
+  speed_knots: number;
+  heading_deg: number;
+  recorded_at: string;
+}
+
+export interface SosVesselSnapshot {
+  id: string;
+  name: string;
+  registration_number: string;
+  vessel_type: VesselType;
+  home_port_code: string;
+  crew_capacity: number;
+}
+
+export interface SosAlertEntity {
+  id: string;
+  vesselId: string;
+  ownerId: string;
+  triggeredByUserId: string | null;
+  triggeredByDeviceId: string | null;
+  triggerSource: SosTriggerSource;
+  status: SosStatus;
+  latitude: number | null;
+  longitude: number | null;
+  positionSource: SosPositionSource;
+  lastKnownAt: Date | null;
+  recentTrajectory: SosTrajectoryPoint[];
+  vesselSnapshot: SosVesselSnapshot;
+  urgencyLevel: 'CRITICAL' | 'MAX_CRITICAL';
+  message: string;
+  resolutionNote: string | null;
+  acknowledgedBy: string | null;
+  acknowledgedAt: Date | null;
+  resolvedBy: string | null;
+  resolvedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface SosAlertDto {
+  id: string;
+  vessel_id: string;
+  triggered_by_user_id: string | null;
+  triggered_by_device_id: string | null;
+  trigger_source: SosTriggerSource;
+  status: SosStatus;
+  latitude: number | null;
+  longitude: number | null;
+  position_source: SosPositionSource;
+  last_known_at: string | null;
+  recent_trajectory: SosTrajectoryPoint[];
+  vessel_snapshot: SosVesselSnapshot;
+  urgency_level: 'CRITICAL' | 'MAX_CRITICAL';
+  message: string;
+  resolution_note: string | null;
+  acknowledged_by: string | null;
+  acknowledged_at: string | null;
+  resolved_by: string | null;
+  resolved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export function toSosAlertDto(s: SosAlertEntity): SosAlertDto {
+  return {
+    id: s.id,
+    vessel_id: s.vesselId,
+    triggered_by_user_id: s.triggeredByUserId,
+    triggered_by_device_id: s.triggeredByDeviceId,
+    trigger_source: s.triggerSource,
+    status: s.status,
+    latitude: s.latitude,
+    longitude: s.longitude,
+    position_source: s.positionSource,
+    last_known_at: s.lastKnownAt ? s.lastKnownAt.toISOString() : null,
+    recent_trajectory: s.recentTrajectory,
+    vessel_snapshot: s.vesselSnapshot,
+    urgency_level: s.urgencyLevel,
+    message: s.message,
+    resolution_note: s.resolutionNote,
+    acknowledged_by: s.acknowledgedBy,
+    acknowledged_at: s.acknowledgedAt ? s.acknowledgedAt.toISOString() : null,
+    resolved_by: s.resolvedBy,
+    resolved_at: s.resolvedAt ? s.resolvedAt.toISOString() : null,
+    created_at: s.createdAt.toISOString(),
+    updated_at: s.updatedAt.toISOString(),
+  };
+}
+
+export const IUU_ALERT_TYPES = [
+  'INTRUSION_AMP',
+  'CHALUTIER_ZONE_6NM',
+  'DARK_VESSEL',
+  'GPS_SPOOFING',
+  'LOITERING_TRANSBORDEMENT',
+] as const;
+export type IuuAlertType = (typeof IUU_ALERT_TYPES)[number];
+export type IuuSeverity = 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
+export const IUU_STATUSES = [
+  'DETECTEE',
+  'EN_ENQUETE',
+  'CONFIRMEE_INFRACTION',
+  'FAUSSE_ALERTE',
+] as const;
+export type IuuStatus = (typeof IUU_STATUSES)[number];
+
+export const IUU_ALLOWED_TRANSITIONS: Record<IuuStatus, readonly IuuStatus[]> = {
+  DETECTEE: ['EN_ENQUETE'],
+  EN_ENQUETE: ['CONFIRMEE_INFRACTION', 'FAUSSE_ALERTE'],
+  CONFIRMEE_INFRACTION: [],
+  FAUSSE_ALERTE: [],
+};
+
+export interface IuuAlertEntity {
+  id: string;
+  vesselId: string;
+  zoneId: string | null;
+  alertType: IuuAlertType;
+  severity: IuuSeverity;
+  suspicionScore: number;
+  status: IuuStatus;
+  latitude: number | null;
+  longitude: number | null;
+  evidence: Record<string, unknown>;
+  investigationNote: string | null;
+  investigatedBy: string | null;
+  detectedAt: Date;
+  closedAt: Date | null;
+  updatedAt: Date;
+}
+
+export interface IuuAlertDto {
+  id: string;
+  vessel_id: string;
+  zone_id: string | null;
+  alert_type: IuuAlertType;
+  severity: IuuSeverity;
+  suspicion_score: number;
+  status: IuuStatus;
+  latitude: number | null;
+  longitude: number | null;
+  evidence: Record<string, unknown>;
+  investigation_note: string | null;
+  investigated_by: string | null;
+  detected_at: string;
+  closed_at: string | null;
+  updated_at: string;
+}
+
+export function toIuuAlertDto(a: IuuAlertEntity): IuuAlertDto {
+  return {
+    id: a.id,
+    vessel_id: a.vesselId,
+    zone_id: a.zoneId,
+    alert_type: a.alertType,
+    severity: a.severity,
+    suspicion_score: a.suspicionScore,
+    status: a.status,
+    latitude: a.latitude,
+    longitude: a.longitude,
+    evidence: a.evidence,
+    investigation_note: a.investigationNote,
+    investigated_by: a.investigatedBy,
+    detected_at: a.detectedAt.toISOString(),
+    closed_at: a.closedAt ? a.closedAt.toISOString() : null,
+    updated_at: a.updatedAt.toISOString(),
+  };
+}
+
+export interface ThresholdConfig {
+  wave_caution_m: number;
+  wave_danger_m: number;
+  beacon_silence_safety_min: number;
+  dark_vessel_silence_min: number;
+  drift_max_knots: number;
+  drift_min_duration_min: number;
+  sudden_stop_drop_pct: number;
+  sudden_stop_min_min: number;
+  spoofing_max_knots: number;
+  loitering_max_knots: number;
+  loitering_min_duration_min: number;
+  loitering_max_distance_m: number;
+}
+
+export const DEFAULT_THRESHOLDS: ThresholdConfig = {
+  wave_caution_m: 2.0,
+  wave_danger_m: 2.5,
+  beacon_silence_safety_min: 30,
+  dark_vessel_silence_min: 45,
+  drift_max_knots: 1.5,
+  drift_min_duration_min: 20,
+  sudden_stop_drop_pct: 80,
+  sudden_stop_min_min: 15,
+  spoofing_max_knots: 45,
+  loitering_max_knots: 2.0,
+  loitering_min_duration_min: 30,
+  loitering_max_distance_m: 500,
+};
