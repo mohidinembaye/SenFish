@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LifeBuoy, Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, Moon, Sun, UserRound, X } from 'lucide-react';
 import type {
   ApiMode,
   AppView,
@@ -371,21 +371,23 @@ export default function App() {
   ).length;
   const isHome = view === 'home';
 
-  const navItems: { id: ExtendedView; label: string }[] = [
+  const navItems: { id: ExtendedView; label: string; badge?: number }[] = [
     { id: 'home', label: 'Accueil' },
     { id: 'map', label: 'Carte' },
     { id: 'fishing-market', label: 'Zones & Prix' },
     { id: 'traceability', label: 'Traçabilité' },
-    { id: 'sos-iuu', label: 'Sécurité' },
-    { id: 'auth-admin', label: 'Espace' },
+    { id: 'sos-iuu', label: 'Sécurité', badge: openSosBadge || undefined },
   ];
+
+  const isNavActive = (itemId: ExtendedView) =>
+    view === itemId || (itemId === 'traceability' && view === 'public-qr');
 
   return (
     <div
       className={`${theme === 'dark' ? 'dark-shell' : 'light-shell'} min-h-screen flex flex-col transition-colors`}
       style={{ backgroundColor: 'var(--sf-bg)', color: 'var(--sf-text)' }}
     >
-      {/* Navigation épurée (68px) — Double Thème Sombre / Clair */}
+      {/* Barre de navigation 3 zones : Marque · 5 Liens · Thème & Profil (zéro décalage) */}
       <header
         className="sticky top-0 z-40 border-b backdrop-blur-lg transition-colors"
         style={{
@@ -393,10 +395,11 @@ export default function App() {
           borderColor: 'var(--sf-border-subtle)',
         }}
       >
-        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-6">
+        <div className="mx-auto grid h-[68px] max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-5 sm:px-6">
+          {/* Zone gauche : Marque */}
           <button
             onClick={() => navigate('home')}
-            className="flex items-center gap-3 text-left cursor-pointer shrink-0"
+            className="flex items-center gap-3 text-left cursor-pointer shrink-0 whitespace-nowrap"
           >
             <SenFishLogo size={34} />
             <div className="leading-tight">
@@ -412,34 +415,46 @@ export default function App() {
             </div>
           </button>
 
-          <nav className="hidden md:flex items-center gap-1" aria-label="Navigation principale">
+          {/* Zone centrale : 5 destinations uniques, centrées et fixes */}
+          <nav
+            className="hidden lg:flex items-center justify-center gap-1"
+            aria-label="Navigation principale"
+          >
             {navItems.map((item) => {
-              const isActive = view === item.id;
+              const active = isNavActive(item.id);
               return (
                 <button
                   key={item.id}
                   onClick={() => navigate(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition cursor-pointer ${
-                    isActive
-                      ? 'bg-[#2F5E6B] text-white'
-                      : 'hover:bg-[#4D818A]/15'
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition cursor-pointer ${
+                    active ? 'bg-[#2F5E6B] text-white shadow-xs' : 'hover:bg-[#4D818A]/15'
                   }`}
-                  style={isActive ? undefined : { color: 'var(--sf-text-body)' }}
+                  style={active ? undefined : { color: 'var(--sf-text-body)' }}
+                  aria-current={active ? 'page' : undefined}
                 >
                   {item.label}
-                  {item.id === 'sos-iuu' && openSosBadge > 0 && (
-                    <span className="h-2 w-2 rounded-full bg-[#E05D4E]" />
+                  {item.badge !== undefined && (
+                    <span
+                      className={`inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-bold leading-none ${
+                        active
+                          ? 'bg-white/25 text-white'
+                          : 'bg-[#D45244] text-white'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
                   )}
                 </button>
               );
             })}
           </nav>
 
-          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          {/* Zone droite : Thème + Compte (entrée unique vers Mon espace) */}
+          <div className="hidden lg:flex items-center justify-end gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border transition cursor-pointer hover:opacity-90"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border transition cursor-pointer hover:opacity-90 shrink-0"
               style={{
                 borderColor: 'var(--sf-border)',
                 backgroundColor: 'var(--sf-surface)',
@@ -448,73 +463,113 @@ export default function App() {
               aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
               title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
             >
-              {theme === 'dark' ? <Sun className="h-4 w-4 text-[#F5BE91]" /> : <Moon className="h-4 w-4 text-[#20424C]" />}
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4 text-[#F5BE91]" />
+              ) : (
+                <Moon className="h-4 w-4 text-[#20424C]" />
+              )}
             </button>
-            {openSosBadge > 0 && view !== 'sos-iuu' && (
-              <button
-                onClick={() => navigate('sos-iuu')}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#FAEAE7] border border-[#E05D4E]/35 px-3 py-1.5 text-xs font-semibold text-[#B3392B] cursor-pointer"
-              >
-                <LifeBuoy className="h-3.5 w-3.5" />
-                {openSosBadge} alerte{openSosBadge > 1 ? 's' : ''}
-              </button>
-            )}
             <button
               onClick={() => navigate('auth-admin')}
-              className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium cursor-pointer"
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+                view === 'auth-admin' ? 'bg-[#2F5E6B] border-[#4b8e9f] text-white' : ''
+              }`}
+              style={
+                view === 'auth-admin'
+                  ? undefined
+                  : {
+                      borderColor: 'var(--sf-border)',
+                      backgroundColor: 'var(--sf-surface)',
+                      color: 'var(--sf-text)',
+                    }
+              }
+              title={sseConnected ? 'Suivi en direct actif' : 'Données côtières du Sénégal'}
+            >
+              <UserRound className="h-3.5 w-3.5 shrink-0" />
+              <span>{ROLE_LABELS[user.role]}</span>
+              <span
+                className={`h-2 w-2 rounded-full shrink-0 ${
+                  apiMode === 'live' ? 'bg-[#7A9B68]' : 'bg-[#CF844F]'
+                }`}
+              />
+            </button>
+          </div>
+
+          {/* Boutons compacts mobile & tablette (< 1024px) */}
+          <div className="flex lg:hidden items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border cursor-pointer"
               style={{
                 borderColor: 'var(--sf-border)',
                 backgroundColor: 'var(--sf-surface)',
                 color: 'var(--sf-text)',
               }}
-              title={sseConnected ? 'Suivi en direct actif' : 'Données côtières du Sénégal'}
+              aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
             >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4 text-[#F5BE91]" />
+              ) : (
+                <Moon className="h-4 w-4 text-[#20424C]" />
+              )}
+            </button>
+            <button
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border cursor-pointer"
+              style={{ borderColor: 'var(--sf-border)', color: 'var(--sf-text)' }}
+              aria-label="Ouvrir le menu"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+
+        {mobileMenuOpen && (
+          <div
+            className="lg:hidden border-t px-5 py-4 space-y-1.5"
+            style={{ backgroundColor: 'var(--sf-surface)', borderColor: 'var(--sf-border-subtle)' }}
+          >
+            {navItems.map((item) => {
+              const active = isNavActive(item.id);
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => navigate(item.id)}
+                  className={`flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm font-medium ${
+                    active ? 'bg-[#2F5E6B] text-white' : 'hover:bg-[#4D818A]/15'
+                  }`}
+                  style={active ? undefined : { color: 'var(--sf-text)' }}
+                >
+                  <span>{item.label}</span>
+                  {item.badge !== undefined && (
+                    <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#D45244] px-1.5 text-[11px] font-bold text-white">
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+            <button
+              onClick={() => navigate('auth-admin')}
+              className={`mt-2 flex w-full items-center justify-between rounded-xl border px-4 py-2.5 text-sm font-semibold ${
+                view === 'auth-admin' ? 'bg-[#2F5E6B] border-[#4b8e9f] text-white' : ''
+              }`}
+              style={
+                view === 'auth-admin'
+                  ? undefined
+                  : { borderColor: 'var(--sf-border)', color: 'var(--sf-text)' }
+              }
+            >
+              <span className="inline-flex items-center gap-2">
+                <UserRound className="h-4 w-4" />
+                {ROLE_LABELS[user.role]}
+              </span>
               <span
                 className={`h-2 w-2 rounded-full ${
                   apiMode === 'live' ? 'bg-[#7A9B68]' : 'bg-[#CF844F]'
                 }`}
               />
-              {ROLE_LABELS[user.role]}
-            </button>
-          </div>
-
-          <button
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            className="md:hidden rounded-full border p-2 cursor-pointer"
-            style={{ borderColor: 'var(--sf-border)', color: 'var(--sf-text)' }}
-            aria-label="Menu"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-
-        {mobileMenuOpen && (
-          <div
-            className="md:hidden border-t px-6 py-4 space-y-1.5"
-            style={{ backgroundColor: 'var(--sf-surface)', borderColor: 'var(--sf-border-subtle)' }}
-          >
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => navigate(item.id)}
-                className={`block w-full rounded-xl px-4 py-2.5 text-left text-sm font-medium ${
-                  view === item.id
-                    ? 'bg-[#2F5E6B] text-white'
-                    : 'hover:bg-[#4D818A]/15'
-                }`}
-                style={view === item.id ? undefined : { color: 'var(--sf-text)' }}
-              >
-                {item.label}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium"
-              style={{ borderColor: 'var(--sf-border)', color: 'var(--sf-text)' }}
-            >
-              {theme === 'dark' ? <Sun className="h-4 w-4 text-[#F5BE91]" /> : <Moon className="h-4 w-4 text-[#20424C]" />}
-              {theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
             </button>
           </div>
         )}
