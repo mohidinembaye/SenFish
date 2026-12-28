@@ -32,7 +32,7 @@ export const PublicQrView: React.FC<PublicQrViewProps> = ({ lot, onBackToCockpit
   const isColdChainOk = lot.cold_chain_status === 'CONFORME';
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 animate-fade-up pb-8">
+    <div className="mx-auto max-w-3xl space-y-6 animate-editorial-in pb-8">
       {/* Barre supérieure discrète */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
@@ -48,21 +48,21 @@ export const PublicQrView: React.FC<PublicQrViewProps> = ({ lot, onBackToCockpit
         </span>
       </div>
 
-      {/* Passeport produit éditorial */}
-      <article className="overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-sm">
-        {/* Photo plein bord gaal.webp + vague douce vers le blanc */}
-        <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-[#E6EEF1]">
+      {/* Passeport produit éditorial sombre */}
+      <article className="overflow-hidden rounded-3xl border border-[#264552] bg-[#0D1F27] shadow-2xl">
+        {/* Photo plein bord gaal.webp + vague Canvas sombre vers le corps de la carte */}
+        <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-[#0D1F27]">
           <img
             src="/images/gaal.webp"
             alt="Pirogue traditionnelle sénégalaise gaal peinte à la main"
             className="h-full w-full object-cover object-center"
           />
-          <div className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-sm px-3.5 py-1.5 text-[11px] font-semibold text-[#20424C] shadow-xs">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#5E7250]" />
+          <div className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#071419]/75 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-sm">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#B4D69E]" />
             Passeport Produit Halieutique · Sénégal
           </div>
           <div className="absolute inset-x-0 bottom-0">
-            <OceanWaveScene variant="passport" bottomColor="#FFFFFF" height={68} />
+            <OceanWaveScene variant="hero" bottomColor="#0D1F27" height={72} />
           </div>
         </div>
 
@@ -205,13 +205,13 @@ export const PublicQrView: React.FC<PublicQrViewProps> = ({ lot, onBackToCockpit
           </div>
         </div>
 
-        {/* Pied de passeport animé */}
-        <div className="border-t border-[#E8E3DA] bg-gradient-to-b from-[#FAF8F4] to-[#E6F4FA] pt-5 overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-6 sm:px-8 text-xs text-[#5A5855]">
+        {/* Pied de passeport animé sombre */}
+        <div className="border-t border-[#22404D] bg-gradient-to-b from-[#0D1F27] to-[#0A1A21] pt-5 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-6 sm:px-8 text-xs text-[#D6E4E9]">
             <span className="font-medium">Pêche artisanale durable du Sénégal</span>
-            <span className="font-semibold text-[#20424C]">senfish.sn/trace/{lot.lot_code}</span>
+            <span className="font-semibold text-white">senfish.sn/trace/{lot.lot_code}</span>
           </div>
-          <OceanWaveScene variant="passport" showPirogue bottomColor="#E6F4FA" height={88} />
+          <OceanWaveScene variant="footer" showPirogue bottomColor="#0A1A21" height={90} />
         </div>
       </article>
     </div>

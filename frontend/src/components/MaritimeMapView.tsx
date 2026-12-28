@@ -295,7 +295,7 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
   ];
 
   return (
-    <div className="space-y-8 animate-fade-up">
+    <div className="space-y-8 animate-editorial-in pb-8">
       {/* En-tête cinématographique avec photo aérienne GALLPERS.jpg en arrière-plan + vagues Canvas */}
       <PageHeroBanner
         imageSrc="/images/GALLPERS.jpg"

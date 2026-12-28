@@ -164,7 +164,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
     currentStepIdx <= 0 ? 0 : (currentStepIdx / (ORDERED_STEPS.length - 1)) * 100;
 
   return (
-    <div className="space-y-8 animate-fade-up">
+    <div className="space-y-8 animate-editorial-in pb-8">
       {/* En-tête cinématographique avec GALLPERS.jpg en arrière-plan + vagues Canvas */}
       <PageHeroBanner
         imageSrc="/images/GALLPERS.jpg"

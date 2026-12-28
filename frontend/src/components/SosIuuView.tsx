@@ -162,7 +162,7 @@ export const SosIuuView: React.FC<SosIuuViewProps> = ({
   ];
 
   return (
-    <div className="space-y-8 animate-fade-up">
+    <div className="space-y-8 animate-editorial-in pb-8">
       {/* En-tête cinématographique avec GALFL.jpeg en arrière-plan + vagues Canvas */}
       <PageHeroBanner
         imageSrc="/images/GALFL.jpeg"

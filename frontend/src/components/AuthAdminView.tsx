@@ -30,7 +30,8 @@ import {
   loginRequest,
   registerFishermanRequest,
 } from '../services/api';
-import { CompassRose, GaalRibbon } from './MaritimeArtwork';
+import { CompassRose } from './MaritimeArtwork';
+import { PageHeroBanner } from './PageHeroBanner';
 import { OceanWaveScene } from './OceanWaveScene';
 import { DEVICE_TYPE_LABELS, ROLE_LABELS, VESSEL_TYPE_LABELS } from '../utils/labels';
 
@@ -166,32 +167,39 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
   /* Écran Connexion / Inscription façon Airbnb Luxe */
   if (!isConnected) {
     return (
-      <div className="mx-auto max-w-5xl py-2 sm:py-6 animate-fade-up">
-        <section className="grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-sm">
-          {/* Colonne gauche : photo gaal.webp plein cadre lumineux + vague douce */}
-          <div className="relative lg:col-span-6 min-h-[340px] lg:min-h-[540px] flex flex-col justify-between overflow-hidden bg-[#E6EEF1]">
+      <div className="mx-auto max-w-6xl py-2 sm:py-6 animate-editorial-in">
+        <section className="grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-3xl border border-[#264552] bg-[#0D1F27] shadow-2xl">
+          {/* Colonne gauche : photo gaal.webp plein cadre lumineux + vague Canvas sombre */}
+          <div className="relative lg:col-span-6 min-h-[380px] lg:min-h-[580px] flex flex-col justify-between overflow-hidden bg-[#0D1F27]">
             <img
               src="/images/gaal.webp"
               alt="Pirogue sénégalaise traditionnelle gaal peinte sur la plage"
               className="absolute inset-0 h-full w-full object-cover object-center"
             />
-            <CompassRose className="absolute right-5 top-5 h-24 w-24 text-white/65 drop-shadow-xs pointer-events-none" />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(7,20,25,0.28) 0%, rgba(7,20,25,0.12) 50%, rgba(7,20,25,0.62) 100%)',
+              }}
+            />
+            <CompassRose className="absolute right-5 top-5 h-24 w-24 text-white/75 drop-shadow-xs pointer-events-none" />
 
-            <div className="relative m-6 rounded-2xl border border-white/80 bg-white/90 backdrop-blur-md p-5 shadow-sm max-w-sm space-y-2">
-              <span className="inline-flex rounded-full bg-[#F7ECE4] border border-[#DFC4B0] px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#A65E32]">
+            <div className="relative m-6 rounded-2xl border border-white/20 bg-[#071419]/72 backdrop-blur-md p-5 shadow-lg max-w-sm space-y-2">
+              <span className="inline-flex rounded-full bg-[#CF844F]/25 border border-[#CF844F]/40 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#F3B888]">
                 Patrimoine Maritime du Sénégal
               </span>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-[#20424C]">
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold leading-tight text-white">
                 Protéger la pêche artisanale, sécuriser la mer.
               </h1>
-              <p className="text-xs sm:text-sm text-[#5A5855] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#E4EEF1] leading-relaxed">
                 Suivi des pirogues <em>gaal</em>, alertes en mer, traçabilité par QR code et cours
                 des marchés côtiers.
               </p>
             </div>
 
             <div className="relative inset-x-0 bottom-0">
-              <OceanWaveScene variant="panel" showPirogue bottomColor="#FFFFFF" height={72} />
+              <OceanWaveScene variant="panel" showPirogue bottomColor="#0D1F27" height={78} />
             </div>
           </div>
 
@@ -385,56 +393,54 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
   ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 animate-fade-up pb-8">
-      {/* Carte de profil connectée + changement de rôle discret */}
-      <section className="overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-sm">
-        <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
-          <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF0E5] px-3 py-1 text-[11px] font-semibold text-[#5E7250]">
-              <Shield className="h-3.5 w-3.5" />
-              {ROLE_LABELS[user.role]}
-            </span>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#20424C]">
-              Bonjour, {user.full_name}
-            </h1>
-            <p className="text-sm text-[#5A5855]">{user.email}</p>
+    <div className="space-y-8 animate-editorial-in pb-8">
+      {/* Bannière héro cohérente avec toutes les autres pages */}
+      <PageHeroBanner
+        imageSrc="/images/gaal.webp"
+        imageAlt="Pirogue traditionnelle sénégalaise gaal"
+        objectPosition="center 46%"
+        badge={ROLE_LABELS[user.role]}
+        title={`Bonjour, ${user.full_name}`}
+        subtitle={`Gérez votre flotte, vos balises connectées et les paramètres de veille maritime · ${user.email}`}
+        showPirogue
+        aside={
+          <div className="flex flex-wrap gap-1.5 justify-start lg:justify-end">
+            {(
+              [
+                'ADMIN',
+                'AUTORITE_MARITIME',
+                'INSPECTEUR_HALIEUTIQUE',
+                'PECHEUR',
+              ] as UserRole[]
+            ).map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => onQuickSwitchRole(r)}
+                className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition cursor-pointer backdrop-blur-md ${
+                  user.role === r
+                    ? 'border-[#FAF8F4] bg-[#FAF8F4] text-[#071419]'
+                    : 'border-white/25 bg-[#071419]/60 text-white hover:bg-[#071419]/80'
+                }`}
+              >
+                {ROLE_LABELS[r]}
+              </button>
+            ))}
           </div>
+        }
+      />
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  'ADMIN',
-                  'AUTORITE_MARITIME',
-                  'INSPECTEUR_HALIEUTIQUE',
-                  'PECHEUR',
-                ] as UserRole[]
-              ).map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => onQuickSwitchRole(r)}
-                  className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
-                    user.role === r
-                      ? 'border-[#20424C] bg-[#20424C] text-white'
-                      : 'border-[#DDD7CD] bg-[#FAF8F4] text-[#5A5855] hover:bg-[#F2EFE9]'
-                  }`}
-                >
-                  {ROLE_LABELS[r]}
-                </button>
-              ))}
-            </div>
-            <button
-              onClick={onLogout}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E3BEB8] bg-[#FAEAE7]/60 px-4 py-1.5 text-xs font-semibold text-[#B3392B] transition hover:bg-[#FAEAE7] cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Déconnexion
-            </button>
-          </div>
-        </div>
-        <GaalRibbon height={3} />
-      </section>
+      {/* Barre d'actions discrète */}
+      <div className="flex justify-end -mt-4">
+        <button
+          type="button"
+          onClick={onLogout}
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#355A69] bg-[#0D1F27] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#142D38] cursor-pointer"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Déconnexion
+        </button>
+      </div>
 
       {authFeedback && (
         <div className="rounded-2xl border border-[#C8D6BC] bg-[#EAF0E5] px-5 py-3 text-xs font-medium text-[#47593B]">

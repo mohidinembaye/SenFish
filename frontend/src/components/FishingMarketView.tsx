@@ -68,7 +68,7 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
   const recommended = marketCompare.find((c) => c.is_recommended);
 
   return (
-    <div className="space-y-8 animate-fade-up pb-8">
+    <div className="space-y-8 animate-editorial-in pb-8">
       {/* En-tête cinématographique avec GALFL.jpeg en arrière-plan + vagues Canvas */}
       <PageHeroBanner
         imageSrc="/images/GALFL.jpeg"
