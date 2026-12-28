@@ -112,7 +112,8 @@ html[data-theme="light"] {
 .dark-shell .bg-white\/80,
 .dark-shell .bg-white\/90,
 .dark-shell .bg-white\/95 {
-  background-color: #0d1f27 !important;
+  background-color: rgba(13, 31, 39, 0.88) !important;
+  backdrop-filter: blur(8px);
   color: #eef5f7 !important;
 }
 .dark-shell [class*="bg-[#FAF8F4]"],

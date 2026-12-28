@@ -575,10 +575,10 @@ export default function App() {
         )}
       </header>
 
-      {/* Contenu principal avec vraie vidéo de vagues en arrière-plan sur les pages intérieures */}
-      <main className={isHome ? 'flex-1 w-full' : 'relative flex-1 w-full overflow-hidden'}>
+      {/* Contenu principal avec vraie vidéo de vagues nettement visible en arrière-plan */}
+      <main className={isHome ? 'flex-1 w-full' : 'relative flex-1 w-full'}>
         {!isHome && (
-          <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden" aria-hidden="true">
+          <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
             <video
               autoPlay
               loop
@@ -586,7 +586,7 @@ export default function App() {
               playsInline
               preload="auto"
               className="h-full w-full object-cover"
-              style={{ opacity: theme === 'dark' ? 0.16 : 0.10 }}
+              style={{ opacity: theme === 'dark' ? 0.62 : 0.45 }}
             >
               <source src="/videos/ocean-waves.webm" type="video/webm" />
             </video>
@@ -595,8 +595,8 @@ export default function App() {
               style={{
                 background:
                   theme === 'dark'
-                    ? 'linear-gradient(180deg, rgba(7,20,25,0.82) 0%, rgba(7,20,25,0.92) 100%)'
-                    : 'linear-gradient(180deg, rgba(250,248,244,0.86) 0%, rgba(250,248,244,0.94) 100%)',
+                    ? 'linear-gradient(180deg, rgba(7,20,25,0.38) 0%, rgba(7,20,25,0.58) 55%, rgba(7,20,25,0.72) 100%)'
+                    : 'linear-gradient(180deg, rgba(250,248,244,0.42) 0%, rgba(250,248,244,0.62) 100%)',
               }}
             />
           </div>

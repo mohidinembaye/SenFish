@@ -339,8 +339,35 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
         </div>
       </section>
 
-      {/* 5. VAGUE CANVAS DE SÉPARATION */}
-      <OceanWaveScene bottomColor="#0B1C23" heightClass="h-24 sm:h-28" variant="divider" />
+      {/* 5. BANDEAU VIDÉO OCÉAN EN DIRECT + VAGUE CANVAS */}
+      <section className="relative w-full overflow-hidden py-16 sm:py-20">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          aria-hidden="true"
+        >
+          <source src="/videos/ocean-waves.webm" type="video/webm" />
+        </video>
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(7,20,25,0.72) 0%, rgba(13,31,39,0.45) 50%, rgba(11,28,35,0.84) 100%)',
+          }}
+        />
+        <div className="relative z-10 mx-auto max-w-4xl px-6 text-center space-y-3 text-white">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#DCE8EC]">
+            Océan Atlantique · Côte sénégalaise
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl font-medium">
+            La mer est vivante. Protégeons-la ensemble.
+          </h2>
+        </div>
+      </section>
 
       {/* 6. LES 5 SERVICES CLAIRS */}
       <section className="landing-alt-bg bg-[#0B1C23] pb-20 pt-6">
