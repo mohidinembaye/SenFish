@@ -467,7 +467,7 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                 {tab.label}
                 {typeof tab.count === 'number' && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
                       active ? 'bg-[#E6EEF1] text-[#20424C]' : 'bg-[#E8E3DA] text-[#5A5855]'
                     }`}
                   >

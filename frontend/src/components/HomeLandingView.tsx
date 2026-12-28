@@ -39,7 +39,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
   };
 
   return (
-    <div className="space-y-0 bg-[#071419] text-[#FAF8F4]">
+    <div className="landing-section-bg space-y-0 bg-[#071419] text-[#FAF8F4]">
       {/* 1. GRAND HÉRO PLEIN ÉCRAN (90vh) — gaal.webp en grand format + vraie houle Canvas */}
       <section className="relative w-full min-h-[86vh] sm:min-h-[92vh] overflow-hidden flex flex-col justify-between bg-[#071419]">
         <img
@@ -110,7 +110,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
 
       {/* 2. BARRE DE VÉRIFICATION QR FLOTTANTE */}
       <section className="mx-auto max-w-4xl px-6 -mt-8 relative z-20">
-        <div className="rounded-2xl border border-[#264552] bg-[#0D1F27]/95 p-4 sm:p-5 shadow-2xl backdrop-blur-md">
+        <div className="landing-card rounded-2xl border border-[#264552] bg-[#0D1F27]/95 p-4 sm:p-5 shadow-2xl backdrop-blur-md">
           <form
             onSubmit={handleQrSubmit}
             className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
@@ -122,7 +122,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
               <div className="flex-1">
                 <label
                   htmlFor="lot-verify"
-                  className="block text-xs font-medium text-[#A9BAC0]"
+                  className="landing-muted block text-xs font-medium text-[#A9BAC0]"
                 >
                   Vérifier l&apos;origine d&apos;un poisson
                 </label>
@@ -132,7 +132,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
                   value={lotInput}
                   onChange={(e) => setLotInput(e.target.value)}
                   placeholder="Ex. SNF-20261226-A4F9"
-                  className="w-full bg-transparent font-mono text-sm font-bold text-white placeholder-[#7C929A] focus:outline-none"
+                  className="landing-heading w-full bg-transparent font-mono text-sm font-bold text-white placeholder-[#7C929A] focus:outline-none"
                 />
               </div>
             </div>
@@ -181,17 +181,17 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9EC08B]">
             Héritage maritime du Sénégal
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-medium leading-tight text-white">
+          <h2 className="landing-heading font-display text-3xl sm:text-4xl font-medium leading-tight text-white">
             Un savoir-faire ancestral, accompagné au quotidien
           </h2>
-          <p className="text-base leading-relaxed text-[#A9BAC0]">
+          <p className="landing-muted text-base leading-relaxed text-[#A9BAC0]">
             De Saint-Louis à Kafountine, SenFish aide nos pêcheurs à revenir en
             sécurité, cibler les meilleures zones et valoriser leurs prises.
           </p>
         </div>
 
         {/* Grande histoire 1 : GALLPERS.jpg (1280×858 HD) */}
-        <article className="story-card grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-3xl border border-[#24404C] bg-[#0D1F27]">
+        <article className="story-card landing-card grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-3xl border border-[#24404C] bg-[#0D1F27]">
           <div className="lg:col-span-7 overflow-hidden">
             <img
               src="/images/GALLPERS.jpg"
@@ -225,7 +225,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
 
         {/* Grande histoire 2 : GALFL.jpeg + Vignette nette GAA.jpg */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <article className="story-card lg:col-span-7 overflow-hidden rounded-3xl border border-[#24404C] bg-[#0D1F27] flex flex-col">
+          <article className="story-card landing-card lg:col-span-7 overflow-hidden rounded-3xl border border-[#24404C] bg-[#0D1F27] flex flex-col">
             <div className="overflow-hidden aspect-[3/2] bg-[#142D38]">
               <img
                 src="/images/GALFL.jpeg"
@@ -258,7 +258,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
             </div>
           </article>
 
-          <article className="story-card lg:col-span-5 overflow-hidden rounded-3xl border border-[#24404C] bg-[#0F242D] flex flex-col justify-between p-8 space-y-6">
+          <article className="story-card landing-card lg:col-span-5 overflow-hidden rounded-3xl border border-[#24404C] bg-[#0F242D] flex flex-col justify-between p-8 space-y-6">
             <div className="space-y-3">
               <span className="inline-flex items-center rounded-full bg-[#4D818A]/25 px-3 py-1 text-xs font-semibold text-[#88BCC8]">
                 Du quai à l&apos;étal
@@ -300,13 +300,13 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
       <OceanWaveScene bottomColor="#0B1C23" heightClass="h-24 sm:h-28" variant="divider" />
 
       {/* 6. LES 5 SERVICES CLAIRS */}
-      <section className="bg-[#0B1C23] pb-20 pt-6">
+      <section className="landing-alt-bg bg-[#0B1C23] pb-20 pt-6">
         <div className="mx-auto max-w-7xl px-6 space-y-10">
           <div className="text-center max-w-xl mx-auto space-y-2.5">
-            <h2 className="font-display text-3xl sm:text-4xl font-medium text-white">
+            <h2 className="landing-heading font-display text-3xl sm:text-4xl font-medium text-white">
               Cinq outils pensés pour la mer
             </h2>
-            <p className="text-sm sm:text-base text-[#A9BAC0]">
+            <p className="landing-muted text-sm sm:text-base text-[#A9BAC0]">
               Chaque espace va à l&apos;essentiel, sans surcharge ni jargon.
             </p>
           </div>
@@ -361,7 +361,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
                 <button
                   key={item.title}
                   onClick={() => onNavigate(item.tab)}
-                  className="story-card rounded-2xl border border-[#24404C] bg-[#0D1F27] p-6 text-left flex flex-col justify-between gap-4 cursor-pointer"
+                  className="story-card landing-card rounded-2xl border border-[#24404C] bg-[#0D1F27] p-6 text-left flex flex-col justify-between gap-4 cursor-pointer"
                 >
                   <div className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${item.color}`}>
                     <Icon className="h-5 w-5" />

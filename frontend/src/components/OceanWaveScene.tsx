@@ -51,20 +51,66 @@ export const OceanWaveScene: React.FC<OceanWaveSceneProps> = ({
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const layers: WaveLayer[] =
-      variant === 'footer'
-        ? [
-            { amp: 14, freq: 0.0055, speed: -0.55, phase: 0.4, yRatio: 0.34, fill: 'rgba(126, 154, 179, 0.22)' },
-            { amp: 18, freq: 0.0072, speed: 0.85, phase: 1.8, yRatio: 0.46, fill: 'rgba(77, 129, 138, 0.42)', foamColor: 'rgba(220, 236, 240, 0.22)', foamWidth: 1.2 },
-            { amp: 20, freq: 0.0095, speed: 1.25, phase: 3.1, yRatio: 0.58, fill: 'rgba(20, 45, 56, 0.82)', foamColor: 'rgba(250, 248, 244, 0.35)', foamWidth: 1.8 },
-            { amp: 12, freq: 0.012, speed: 1.65, phase: 5.0, yRatio: 0.72, fill: bottomColor },
-          ]
-        : [
-            { amp: 16, freq: 0.0048, speed: -0.6, phase: 0.2, yRatio: 0.28, fill: 'rgba(77, 129, 138, 0.28)', foamColor: 'rgba(210, 230, 238, 0.20)', foamWidth: 1.2 },
-            { amp: 22, freq: 0.0068, speed: 0.95, phase: 1.4, yRatio: 0.42, fill: 'rgba(47, 94, 107, 0.52)', foamColor: 'rgba(250, 248, 244, 0.38)', foamWidth: 1.8 },
-            { amp: 24, freq: 0.0086, speed: 1.4, phase: 2.9, yRatio: 0.56, fill: 'rgba(13, 35, 44, 0.82)', foamColor: 'rgba(250, 248, 244, 0.60)', foamWidth: 2.2 },
-            { amp: 14, freq: 0.0112, speed: 1.85, phase: 4.5, yRatio: 0.74, fill: bottomColor, foamColor: 'rgba(170, 186, 205, 0.18)', foamWidth: 1.2 },
-          ];
+    const resolveThemeColors = (): { layers: WaveLayer[]; isLight: boolean } => {
+      const isLight =
+        typeof document !== 'undefined' &&
+        document.documentElement.dataset.theme === 'light';
+
+      const cssVar = (name: string, fallback: string) => {
+        if (typeof document === 'undefined') return fallback;
+        const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return v || fallback;
+      };
+
+      const targetBottom =
+        variant === 'footer'
+          ? cssVar('--sf-wave-footer', bottomColor)
+          : variant === 'divider'
+            ? cssVar('--sf-wave-divider', bottomColor)
+            : variant === 'panel' || variant === 'passport'
+              ? cssVar('--sf-surface', bottomColor)
+              : cssVar('--sf-wave-bottom', bottomColor);
+
+      if (isLight) {
+        return {
+          isLight: true,
+          layers: [
+            { amp: 15, freq: 0.0048, speed: -0.6, phase: 0.2, yRatio: 0.28, fill: 'rgba(170, 186, 205, 0.38)', foamColor: 'rgba(255, 255, 255, 0.55)', foamWidth: 1.2 },
+            { amp: 20, freq: 0.0068, speed: 0.95, phase: 1.4, yRatio: 0.42, fill: 'rgba(77, 129, 138, 0.45)', foamColor: 'rgba(255, 255, 255, 0.72)', foamWidth: 1.8 },
+            { amp: 22, freq: 0.0086, speed: 1.4, phase: 2.9, yRatio: 0.56, fill: 'rgba(47, 94, 107, 0.55)', foamColor: 'rgba(255, 255, 255, 0.85)', foamWidth: 2.2 },
+            { amp: 13, freq: 0.0112, speed: 1.85, phase: 4.5, yRatio: 0.74, fill: targetBottom, foamColor: 'rgba(255, 255, 255, 0.7)', foamWidth: 1.2 },
+          ],
+        };
+      }
+
+      return {
+        isLight: false,
+        layers:
+          variant === 'footer'
+            ? [
+                { amp: 14, freq: 0.0055, speed: -0.55, phase: 0.4, yRatio: 0.34, fill: 'rgba(126, 154, 179, 0.22)' },
+                { amp: 18, freq: 0.0072, speed: 0.85, phase: 1.8, yRatio: 0.46, fill: 'rgba(77, 129, 138, 0.42)', foamColor: 'rgba(220, 236, 240, 0.22)', foamWidth: 1.2 },
+                { amp: 20, freq: 0.0095, speed: 1.25, phase: 3.1, yRatio: 0.58, fill: 'rgba(20, 45, 56, 0.82)', foamColor: 'rgba(250, 248, 244, 0.35)', foamWidth: 1.8 },
+                { amp: 12, freq: 0.012, speed: 1.65, phase: 5.0, yRatio: 0.72, fill: targetBottom },
+              ]
+            : [
+                { amp: 16, freq: 0.0048, speed: -0.6, phase: 0.2, yRatio: 0.28, fill: 'rgba(77, 129, 138, 0.28)', foamColor: 'rgba(210, 230, 238, 0.20)', foamWidth: 1.2 },
+                { amp: 22, freq: 0.0068, speed: 0.95, phase: 1.4, yRatio: 0.42, fill: 'rgba(47, 94, 107, 0.52)', foamColor: 'rgba(250, 248, 244, 0.38)', foamWidth: 1.8 },
+                { amp: 24, freq: 0.0086, speed: 1.4, phase: 2.9, yRatio: 0.56, fill: 'rgba(13, 35, 44, 0.82)', foamColor: 'rgba(250, 248, 244, 0.60)', foamWidth: 2.2 },
+                { amp: 14, freq: 0.0112, speed: 1.85, phase: 4.5, yRatio: 0.74, fill: targetBottom, foamColor: 'rgba(170, 186, 205, 0.18)', foamWidth: 1.2 },
+              ],
+      };
+    };
+
+    let { layers } = resolveThemeColors();
+
+    const themeObserver = new MutationObserver(() => {
+      layers = resolveThemeColors().layers;
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
 
     const waveHeightAt = (layer: WaveLayer, x: number, t: number, h: number) => {
       const base = h * layer.yRatio;
@@ -161,6 +207,7 @@ export const OceanWaveScene: React.FC<OceanWaveSceneProps> = ({
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      themeObserver.disconnect();
     };
   }, [bottomColor, showPirogue, variant]);
 

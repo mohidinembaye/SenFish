@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LifeBuoy, Menu, X } from 'lucide-react';
+import { LifeBuoy, Menu, Moon, Sun, X } from 'lucide-react';
 import type {
   ApiMode,
   AppView,
@@ -56,6 +56,13 @@ export default function App() {
   const initialRoute = parseInitialRoute();
   const initialSnapshot = getDemoSnapshot();
 
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = window.localStorage.getItem('senfish_theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+    }
+    return 'dark';
+  });
   const [view, setView] = useState<ExtendedView>(initialRoute.view);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [publicLotCode, setPublicLotCode] = useState<string>(
@@ -79,6 +86,11 @@ export default function App() {
   const [thresholds, setThresholds] = useState<ConfigThreshold[]>(initialSnapshot.thresholds);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(initialSnapshot.auditLogs);
   const [liveEvents, setLiveEvents] = useState(initialSnapshot.liveEvents);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem('senfish_theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     void checkApiHealth().then(setApiMode);
@@ -369,14 +381,17 @@ export default function App() {
   ];
 
   return (
-    <div className="dark-shell min-h-screen flex flex-col bg-[#071419] text-[#FAF8F4]">
-      {/* Navigation épurée (68px) — Mode Sombre Atlantique Profond */}
+    <div
+      className={`${theme === 'dark' ? 'dark-shell' : 'light-shell'} min-h-screen flex flex-col transition-colors`}
+      style={{ backgroundColor: 'var(--sf-bg)', color: 'var(--sf-text)' }}
+    >
+      {/* Navigation épurée (68px) — Double Thème Sombre / Clair */}
       <header
-        className={`sticky top-0 z-40 border-b border-[#1E3742] transition-colors ${
-          isHome
-            ? 'bg-[#071419]/82 backdrop-blur-lg'
-            : 'bg-[#0A1A21]/95 backdrop-blur-lg'
-        }`}
+        className="sticky top-0 z-40 border-b backdrop-blur-lg transition-colors"
+        style={{
+          backgroundColor: 'var(--sf-header-bg)',
+          borderColor: 'var(--sf-border-subtle)',
+        }}
       >
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-6">
           <button
@@ -385,10 +400,13 @@ export default function App() {
           >
             <SenFishLogo size={34} />
             <div className="leading-tight">
-              <div className="font-display text-xl font-semibold tracking-tight text-white">
+              <div
+                className="font-display text-xl font-semibold tracking-tight"
+                style={{ color: 'var(--sf-text)' }}
+              >
                 SenFish
               </div>
-              <div className="text-[11px] font-medium text-[#A9BAC0]">
+              <div className="text-[11px] font-medium" style={{ color: 'var(--sf-text-muted)' }}>
                 Mer &amp; Pêche · Sénégal
               </div>
             </div>
@@ -403,9 +421,10 @@ export default function App() {
                   onClick={() => navigate(item.id)}
                   className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition cursor-pointer ${
                     isActive
-                      ? 'bg-[#4D818A] text-white'
-                      : 'text-[#B8C7CC] hover:bg-[#142D38] hover:text-white'
+                      ? 'bg-[#2F5E6B] text-white'
+                      : 'hover:bg-[#4D818A]/15'
                   }`}
+                  style={isActive ? undefined : { color: 'var(--sf-text-body)' }}
                 >
                   {item.label}
                   {item.id === 'sos-iuu' && openSosBadge > 0 && (
@@ -417,10 +436,24 @@ export default function App() {
           </nav>
 
           <div className="hidden md:flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border transition cursor-pointer hover:opacity-90"
+              style={{
+                borderColor: 'var(--sf-border)',
+                backgroundColor: 'var(--sf-surface)',
+                color: 'var(--sf-text)',
+              }}
+              aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
+              title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4 text-[#F5BE91]" /> : <Moon className="h-4 w-4 text-[#20424C]" />}
+            </button>
             {openSosBadge > 0 && view !== 'sos-iuu' && (
               <button
                 onClick={() => navigate('sos-iuu')}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#B3392B]/25 border border-[#B3392B]/40 px-3 py-1.5 text-xs font-semibold text-[#F0897C] hover:bg-[#B3392B]/35 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#FAEAE7] border border-[#E05D4E]/35 px-3 py-1.5 text-xs font-semibold text-[#B3392B] cursor-pointer"
               >
                 <LifeBuoy className="h-3.5 w-3.5" />
                 {openSosBadge} alerte{openSosBadge > 1 ? 's' : ''}
@@ -428,12 +461,17 @@ export default function App() {
             )}
             <button
               onClick={() => navigate('auth-admin')}
-              className="inline-flex items-center gap-2 rounded-full border border-[#264552] bg-[#0D1F27] px-3.5 py-1.5 text-xs font-medium text-[#E2ECEF] hover:bg-[#142D38] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium cursor-pointer"
+              style={{
+                borderColor: 'var(--sf-border)',
+                backgroundColor: 'var(--sf-surface)',
+                color: 'var(--sf-text)',
+              }}
               title={sseConnected ? 'Suivi en direct actif' : 'Données côtières du Sénégal'}
             >
               <span
                 className={`h-2 w-2 rounded-full ${
-                  apiMode === 'live' ? 'bg-[#9EC08B]' : 'bg-[#CF844F]'
+                  apiMode === 'live' ? 'bg-[#7A9B68]' : 'bg-[#CF844F]'
                 }`}
               />
               {ROLE_LABELS[user.role]}
@@ -442,7 +480,8 @@ export default function App() {
 
           <button
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="md:hidden rounded-full border border-[#264552] p-2 text-white cursor-pointer"
+            className="md:hidden rounded-full border p-2 cursor-pointer"
+            style={{ borderColor: 'var(--sf-border)', color: 'var(--sf-text)' }}
             aria-label="Menu"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -450,20 +489,33 @@ export default function App() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-[#1E3742] bg-[#0A1A21] px-6 py-4 space-y-1">
+          <div
+            className="md:hidden border-t px-6 py-4 space-y-1.5"
+            style={{ backgroundColor: 'var(--sf-surface)', borderColor: 'var(--sf-border-subtle)' }}
+          >
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => navigate(item.id)}
                 className={`block w-full rounded-xl px-4 py-2.5 text-left text-sm font-medium ${
                   view === item.id
-                    ? 'bg-[#4D818A] text-white'
-                    : 'text-[#DCE5E8] hover:bg-[#142D38]'
+                    ? 'bg-[#2F5E6B] text-white'
+                    : 'hover:bg-[#4D818A]/15'
                 }`}
+                style={view === item.id ? undefined : { color: 'var(--sf-text)' }}
               >
                 {item.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium"
+              style={{ borderColor: 'var(--sf-border)', color: 'var(--sf-text)' }}
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4 text-[#F5BE91]" /> : <Moon className="h-4 w-4 text-[#20424C]" />}
+              {theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
+            </button>
           </div>
         )}
       </header>
@@ -480,7 +532,9 @@ export default function App() {
             ? undefined
             : {
                 background:
-                  'radial-gradient(ellipse 80% 45% at 85% 0%, rgba(77, 129, 138, 0.16) 0%, transparent 65%), radial-gradient(ellipse 70% 40% at 10% 35%, rgba(94, 114, 80, 0.10) 0%, transparent 60%), #071419',
+                  theme === 'dark'
+                    ? 'radial-gradient(ellipse 80% 45% at 85% 0%, rgba(77, 129, 138, 0.16) 0%, transparent 65%), radial-gradient(ellipse 70% 40% at 10% 35%, rgba(94, 114, 80, 0.10) 0%, transparent 60%), #071419'
+                    : 'radial-gradient(ellipse 80% 45% at 85% 0%, rgba(77, 129, 138, 0.08) 0%, transparent 65%), #FAF8F4',
               }
         }
       >
@@ -569,7 +623,10 @@ export default function App() {
       {/* Vraie vague océanique Canvas vers le pied de page abyssal */}
       <OceanWaveScene bottomColor="#050F13" heightClass="h-24 sm:h-32" variant="footer" />
 
-      <footer className="bg-[#050F13] text-[#FAF8F4]/90 border-t border-[#142D38]/60">
+      <footer
+        style={{ backgroundColor: 'var(--sf-footer-bg)', color: 'var(--sf-footer-text)' }}
+        className="border-t border-white/10"
+      >
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <div className="font-display text-lg font-medium text-white">SenFish</div>

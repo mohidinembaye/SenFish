@@ -2,47 +2,95 @@
 @import "leaflet/dist/leaflet.css";
 
 @theme {
-  /* Mode Sombre Atlantique Profond — harmonisé avec les vraies photos sénégalaises */
-  --color-abyss: #071419;
-  --color-deep: #0d1f27;
-  --color-elevated: #142d38;
-  --color-border-sea: #264552;
-
-  --color-ivory: #faf8f4;
-  --color-linen: #f2efe9;
-  --color-sand: #e8e3da;
-  --color-pebble: #ddd7cd;
-  --color-ink: #faf8f4;
-  --color-ink-soft: #b8c7cc;
-
-  --color-lagune: #2f5e6b;
-  --color-lagune-deep: #20424c;
-  --color-ocean: #4d818a;
-  --color-sky: #7e9ab3;
-  --color-mist: #aabacd;
-
-  --color-sage: #7a9469;
-  --color-ochre: #cf844f;
-  --color-coral: #e05d4e;
-
   --font-display: "Fraunces", Georgia, Cambria, serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ==========================================================================
+   TOKENS SÉMANTIQUES — Double Thème (Sombre Atlantique & Clair Côtier)
+   Palette extraite de gaal.webp, GALLPERS.jpg, GALFL.jpeg et GAA.jpg
+   ========================================================================== */
+:root,
+html[data-theme="dark"] {
+  --sf-bg: #071419;
+  --sf-bg-alt: #0b1c23;
+  --sf-surface: #0d1f27;
+  --sf-surface-elevated: #142d38;
+  --sf-input-bg: #08181f;
+  --sf-border: #2a4a58;
+  --sf-border-subtle: #1e3742;
+
+  --sf-text: #ffffff;
+  --sf-text-body: #eef5f7;
+  --sf-text-muted: #cfe0e6;
+
+  --sf-teal: #3d7a8a;
+  --sf-teal-hover: #4b8e9f;
+  --sf-teal-text: #9dd1dd;
+  --sf-sage: #7a9b68;
+  --sf-sage-text: #b9dca4;
+  --sf-ochre: #cf844f;
+  --sf-ochre-text: #f5be91;
+  --sf-coral: #d45244;
+  --sf-coral-text: #ffa296;
+
+  --sf-header-bg: rgba(7, 20, 25, 0.88);
+  --sf-footer-bg: #050f13;
+  --sf-footer-text: #d6e4e9;
+  --sf-wave-bottom: #071419;
+  --sf-wave-footer: #050f13;
+  --sf-wave-divider: #0b1c23;
+
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --sf-bg: #faf8f4;
+  --sf-bg-alt: #f2efe9;
+  --sf-surface: #ffffff;
+  --sf-surface-elevated: #f5f2ec;
+  --sf-input-bg: #ffffff;
+  --sf-border: #d5cec2;
+  --sf-border-subtle: #e6e0d6;
+
+  --sf-text: #1c2427;
+  --sf-text-body: #2d363a;
+  --sf-text-muted: #4f585c;
+
+  --sf-teal: #2f5e6b;
+  --sf-teal-hover: #20424c;
+  --sf-teal-text: #20424c;
+  --sf-sage: #4c6140;
+  --sf-sage-text: #3d5232;
+  --sf-ochre: #964f25;
+  --sf-ochre-text: #7d3e1a;
+  --sf-coral: #b3392b;
+  --sf-coral-text: #8f261b;
+
+  --sf-header-bg: rgba(250, 248, 244, 0.92);
+  --sf-footer-bg: #20424c;
+  --sf-footer-text: #e4eef1;
+  --sf-wave-bottom: #faf8f4;
+  --sf-wave-footer: #20424c;
+  --sf-wave-divider: #f2efe9;
+
+  color-scheme: light;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: #071419;
-    color: #faf8f4;
-    color-scheme: dark;
+    background-color: var(--sf-bg);
+    color: var(--sf-text);
   }
 
   body {
     overflow-x: hidden;
-    background-color: #071419;
-    color: #faf8f4;
+    background-color: var(--sf-bg);
+    color: var(--sf-text);
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   .font-display {
@@ -56,10 +104,12 @@
   }
 }
 
-/* Harmonisation globale mode sombre — contraste élevé & écritures très claires */
+/* ==========================================================================
+   MODE SOMBRE (.dark-shell) — Contraste garanti AA/AAA (> 7:1) sur tous mots
+   ========================================================================== */
 .dark-shell .bg-white {
   background-color: #0d1f27 !important;
-  color: #f4f8f9 !important;
+  color: #eef5f7 !important;
 }
 .dark-shell [class*="bg-[#FAF8F4]"],
 .dark-shell [class*="bg-[#F5F7FB]"],
@@ -71,41 +121,57 @@
 .dark-shell [class*="bg-[#E5EAF2]"] {
   background-color: #163340 !important;
 }
+/* Boutons et pilules actives : teinte lagon lumineuse et texte blanc net */
+.dark-shell [class*="bg-[#20424C]"],
+.dark-shell [class*="bg-[#2F5E6B]"] {
+  background-color: #356c7a !important;
+  border-color: #4b8e9f !important;
+  color: #ffffff !important;
+}
+.dark-shell [class*="bg-[#20424C]"]:hover,
+.dark-shell [class*="bg-[#2F5E6B]"]:hover {
+  background-color: #438090 !important;
+}
+/* Bordures fines */
 .dark-shell [class*="border-[#DDD7CD]"],
 .dark-shell [class*="border-[#CFD6E3]"],
 .dark-shell [class*="border-[#E5EAF2]"],
 .dark-shell [class*="border-[#E8E3DA]"] {
-  border-color: #2c4e5c !important;
+  border-color: #2a4a58 !important;
 }
 .dark-shell .divide-\[\#E5EAF2\] > :not(:first-child),
 .dark-shell .divide-\[\#DDD7CD\] > :not(:first-child) {
   border-color: #22404d !important;
 }
 
-/* Titres, chiffres et textes principaux : blanc lumineux */
+/* Textes — règle stricte : jamais de mot sombre sur fond sombre */
 .dark-shell [class*="text-[#26282A]"],
 .dark-shell [class*="text-[#171C22]"],
 .dark-shell [class*="text-[#20424C]"],
 .dark-shell [class*="text-[#084C75]"] {
   color: #ffffff !important;
 }
-
-/* Textes secondaires et légendes : ivoire clair haute lisibilité (contraste > 7:1) */
 .dark-shell [class*="text-[#5A5855]"],
 .dark-shell [class*="text-[#465161]"],
 .dark-shell [class*="text-[#8F887F]"],
 .dark-shell [class*="text-[#6E7B8F]"] {
-  color: #d6e4e9 !important;
+  color: #cfe0e6 !important;
 }
-
-/* Accents lumineux lisibles sur fond sombre */
 .dark-shell [class*="text-[#2F5E6B]"],
 .dark-shell [class*="text-[#4D818A]"] {
   color: #9dd1dd !important;
 }
 .dark-shell [class*="text-[#5E7250]"],
 .dark-shell [class*="text-[#47593B]"] {
-  color: #b4d69e !important;
+  color: #b9dca4 !important;
+}
+.dark-shell [class*="text-[#A65E32]"],
+.dark-shell [class*="text-[#7A4322]"] {
+  color: #f5be91 !important;
+}
+.dark-shell [class*="text-[#B3392B]"],
+.dark-shell [class*="text-[#84281D]"] {
+  color: #ffa296 !important;
 }
 .dark-shell [class*="bg-[#EAF0E5]"],
 .dark-shell [class*="bg-[#5E7250]/10"] {
@@ -118,19 +184,11 @@
 .dark-shell [class*="bg-[#F7ECE4]"] {
   background-color: rgba(207, 132, 79, 0.24) !important;
 }
-.dark-shell [class*="text-[#A65E32]"],
-.dark-shell [class*="text-[#7A4322]"] {
-  color: #f3b888 !important;
-}
 .dark-shell [class*="bg-[#FAEAE7]"] {
   background-color: rgba(224, 93, 78, 0.24) !important;
 }
-.dark-shell [class*="text-[#B3392B]"],
-.dark-shell [class*="text-[#84281D]"] {
-  color: #ff9c90 !important;
-}
 
-/* Champs de saisie, sélecteurs et options clairs */
+/* Champs de saisie en mode sombre */
 .dark-shell input,
 .dark-shell select,
 .dark-shell textarea {
@@ -147,16 +205,16 @@
   color: #ffffff;
 }
 
-/* Boutons pilules blancs de l'accueil : garder texte foncé lisible */
-.dark-shell .hero-light-btn {
+/* Boutons clairs contrastés (ex. héro) */
+.hero-light-btn {
   background-color: #faf8f4 !important;
-  color: #071419 !important;
+  color: #0d1f27 !important;
 }
-.dark-shell .hero-light-btn:hover {
+.hero-light-btn:hover {
   background-color: #ffffff !important;
 }
 
-/* Graphiques Recharts : axes, ticks, légendes et infobulles nets */
+/* Recharts en mode sombre */
 .dark-shell .recharts-cartesian-axis-tick-value,
 .dark-shell .recharts-legend-item-text,
 .dark-shell .recharts-text {
@@ -174,13 +232,74 @@
 }
 .dark-shell .recharts-tooltip-label,
 .dark-shell .recharts-tooltip-item {
-  color: #f4f8f9 !important;
+  color: #eef5f7 !important;
 }
 
+/* ==========================================================================
+   MODE CLAIR (.light-shell) — Contraste garanti AA/AAA (> 4.5:1) sur tous mots
+   ========================================================================== */
+.light-shell {
+  background-color: #faf8f4;
+  color: #1c2427;
+}
+/* Toute carte sombre hardcodée sur l'accueil passe en clair harmonieux */
+.light-shell .landing-section-bg {
+  background-color: #faf8f4 !important;
+  color: #1c2427 !important;
+}
+.light-shell .landing-alt-bg {
+  background-color: #f2efe9 !important;
+  color: #1c2427 !important;
+}
+.light-shell .landing-card {
+  background-color: #ffffff !important;
+  border-color: #d5cec2 !important;
+  color: #1c2427 !important;
+}
+.light-shell .landing-card h2,
+.light-shell .landing-card h3,
+.light-shell .landing-heading {
+  color: #1c2427 !important;
+}
+.light-shell .landing-card p,
+.light-shell .landing-muted {
+  color: #4f585c !important;
+}
+.light-shell .landing-link {
+  color: #20424c !important;
+}
+.light-shell .landing-link:hover {
+  color: #2f5e6b !important;
+}
+/* Renforce les labels discrets sur fond clair */
+.light-shell [class*="text-[#5A5855]"],
+.light-shell [class*="text-[#6E7B8F]"],
+.light-shell [class*="text-[#8F887F]"] {
+  color: #464e52 !important;
+}
+.light-shell .recharts-cartesian-axis-tick-value,
+.light-shell .recharts-legend-item-text,
+.light-shell .recharts-text {
+  fill: #2d363a !important;
+  color: #2d363a !important;
+}
+.light-shell .recharts-cartesian-grid line {
+  stroke: #dfd9ce !important;
+}
+.light-shell .recharts-default-tooltip {
+  background-color: #ffffff !important;
+  border: 1px solid #d5cec2 !important;
+  color: #1c2427 !important;
+  border-radius: 12px !important;
+}
+
+/* ==========================================================================
+   ANIMATIONS & LEAFLET
+   ========================================================================== */
 @keyframes editorialReveal {
   from {
     opacity: 0;
-    transform: translate3d(0, 16px, 0);
+    transform: translate3d(0, 14px, 0);
   }
   to {
     opacity: 1;
@@ -199,8 +318,9 @@
   }
 }
 
-.animate-editorial-in {
-  animation: editorialReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+.animate-editorial-in,
+.animate-fade-up {
+  animation: editorialReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-sos-ping {
@@ -208,28 +328,33 @@
 }
 
 .story-card {
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s ease;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
 }
-.story-card:hover {
+.dark-shell .story-card:hover {
   transform: translate3d(0, -4px, 0);
-  border-color: rgba(136, 188, 200, 0.55) !important;
-  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.75);
+  border-color: rgba(157, 209, 221, 0.5) !important;
+  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.72);
+}
+.light-shell .story-card:hover {
+  transform: translate3d(0, -4px, 0);
+  border-color: #4d818a !important;
+  box-shadow: 0 20px 44px -22px rgba(32, 66, 76, 0.22);
 }
 
-/* Carte Leaflet sombre & élégante */
 .leaflet-container {
   font-family: var(--font-sans) !important;
-  background: #0d1f27;
+  background: var(--sf-surface);
   z-index: 1;
 }
-.leaflet-tile-pane {
+.dark-shell .leaflet-tile-pane {
   filter: brightness(0.84) contrast(1.06) saturate(0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-editorial-in,
+  .animate-fade-up,
   .animate-sos-ping {
     animation: none !important;
   }
