@@ -13,6 +13,7 @@ import {
   type IuuStatus,
   type LandingSiteEntity,
   type LotStatus,
+  type MarketPriceEntity,
   type MediaAssetEntity,
   type MediaBucket,
   type MediaMimeType,
@@ -28,6 +29,7 @@ import {
   type SpeciesEntity,
   type TelemetryPositionEntity,
   type ThresholdConfig,
+  type ThresholdMetaEntity,
   type TraceabilityEventEntity,
   type UserEntity,
   type UserRole,
@@ -43,6 +45,7 @@ import type {
   CreateFishLotInput,
   CreateIotDeviceInput,
   CreateIuuAlertInput,
+  CreateMarketPriceInput,
   CreateMediaAssetInput,
   CreateProtectedZoneInput,
   CreateSafetyAnomalyInput,
@@ -296,6 +299,90 @@ export class PostgresRepositoryRegistry implements IRepositoryRegistry {
   public async findUserById(id: string): Promise<UserEntity | null> {
     const res = await this.pool.query('SELECT * FROM users WHERE id = $1', [id]);
     return res.rows[0] ? mapUser(res.rows[0] as Record<string, unknown>) : null;
+  }
+
+  public async listUsers(): Promise<UserEntity[]> {
+    const res = await this.pool.query('SELECT * FROM users ORDER BY created_at ASC');
+    return (res.rows as Record<string, unknown>[]).map(mapUser);
+  }
+
+  public async countActiveAdmins(): Promise<number> {
+    const res = await this.pool.query(
+      "SELECT COUNT(*)::int AS cnt FROM users WHERE role = 'ADMIN' AND is_active = TRUE",
+    );
+    return Number((res.rows[0] as Record<string, unknown>)?.cnt ?? 0);
+  }
+
+  public async updateUserRole(id: string, role: UserRole): Promise<UserEntity | null> {
+    const res = await this.pool.query(
+      'UPDATE users SET role = $2, updated_at = NOW() WHERE id = $1 RETURNING *',
+      [id, role],
+    );
+    return res.rows[0] ? mapUser(res.rows[0] as Record<string, unknown>) : null;
+  }
+
+  public async updateUserStatus(id: string, isActive: boolean): Promise<UserEntity | null> {
+    const res = await this.pool.query(
+      'UPDATE users SET is_active = $2, updated_at = NOW() WHERE id = $1 RETURNING *',
+      [id, isActive],
+    );
+    return res.rows[0] ? mapUser(res.rows[0] as Record<string, unknown>) : null;
+  }
+
+  public async listThresholdDefinitions(): Promise<ThresholdMetaEntity[]> {
+    const res = await this.pool.query('SELECT * FROM config_thresholds ORDER BY key ASC');
+    return (res.rows as Record<string, unknown>[]).map((r) => ({
+      key: String(r.key),
+      valueNumeric: Number(r.value_numeric),
+      unit: String(r.unit),
+      minAllowed: Number(r.min_allowed),
+      maxAllowed: Number(r.max_allowed),
+      description: String(r.description),
+      updatedBy: r.updated_by ? String(r.updated_by) : null,
+      updatedAt: new Date(String(r.updated_at)),
+    }));
+  }
+
+  public async getThresholdDefinition(key: string): Promise<ThresholdMetaEntity | null> {
+    const res = await this.pool.query('SELECT * FROM config_thresholds WHERE key = $1', [key]);
+    const r = res.rows[0] as Record<string, unknown> | undefined;
+    if (!r) return null;
+    return {
+      key: String(r.key),
+      valueNumeric: Number(r.value_numeric),
+      unit: String(r.unit),
+      minAllowed: Number(r.min_allowed),
+      maxAllowed: Number(r.max_allowed),
+      description: String(r.description),
+      updatedBy: r.updated_by ? String(r.updated_by) : null,
+      updatedAt: new Date(String(r.updated_at)),
+    };
+  }
+
+  public async updateThreshold(
+    key: string,
+    valueNumeric: number,
+    updatedBy: string,
+  ): Promise<ThresholdMetaEntity | null> {
+    const res = await this.pool.query(
+      `UPDATE config_thresholds
+       SET value_numeric = $2, updated_by = $3, updated_at = NOW()
+       WHERE key = $1
+       RETURNING *`,
+      [key, valueNumeric, updatedBy],
+    );
+    const r = res.rows[0] as Record<string, unknown> | undefined;
+    if (!r) return null;
+    return {
+      key: String(r.key),
+      valueNumeric: Number(r.value_numeric),
+      unit: String(r.unit),
+      minAllowed: Number(r.min_allowed),
+      maxAllowed: Number(r.max_allowed),
+      description: String(r.description),
+      updatedBy: r.updated_by ? String(r.updated_by) : null,
+      updatedAt: new Date(String(r.updated_at)),
+    };
   }
 
   public async findLandingSiteByCode(code: string): Promise<LandingSiteEntity | null> {
@@ -1488,6 +1575,76 @@ export class PostgresRepositoryRegistry implements IRepositoryRegistry {
       recordedAt: new Date(r.recorded_at as string),
       receivedAt: new Date(r.received_at as string),
       createdAt: new Date(r.created_at as string),
+    }));
+  }
+
+  public async createMarketPrice(input: CreateMarketPriceInput): Promise<MarketPriceEntity> {
+    const res = await this.pool.query(
+      `INSERT INTO market_prices
+         (species_code, landing_site_code, price_fcfa_kg, volume_kg, demand_signal, observed_date, recorded_by)
+       VALUES ($1, $2, $3, $4, $5, $6::date, $7)
+       RETURNING *`,
+      [
+        input.speciesCode.toUpperCase(),
+        input.landingSiteCode.toUpperCase(),
+        input.priceFcfaKg,
+        input.volumeKg,
+        input.demandSignal,
+        input.observedDate,
+        input.recordedBy,
+      ],
+    );
+    const r = res.rows[0] as Record<string, unknown>;
+    return {
+      id: String(r.id),
+      speciesCode: String(r.species_code),
+      landingSiteCode: String(r.landing_site_code),
+      priceFcfaKg: Number(r.price_fcfa_kg),
+      volumeKg: r.volume_kg === null || r.volume_kg === undefined ? null : Number(r.volume_kg),
+      demandSignal:
+        r.demand_signal === null || r.demand_signal === undefined ? null : Number(r.demand_signal),
+      observedDate:
+        r.observed_date instanceof Date
+          ? r.observed_date.toISOString().slice(0, 10)
+          : String(r.observed_date).slice(0, 10),
+      recordedBy: String(r.recorded_by),
+      createdAt: new Date(String(r.created_at)),
+    };
+  }
+
+  public async listMarketPrices(filter: {
+    speciesCode?: string;
+    landingSiteCode?: string;
+  }): Promise<MarketPriceEntity[]> {
+    const conditions: string[] = [];
+    const params: unknown[] = [];
+    if (filter.speciesCode) {
+      params.push(filter.speciesCode.toUpperCase());
+      conditions.push(`species_code = $${params.length}`);
+    }
+    if (filter.landingSiteCode) {
+      params.push(filter.landingSiteCode.toUpperCase());
+      conditions.push(`landing_site_code = $${params.length}`);
+    }
+    const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const res = await this.pool.query(
+      `SELECT * FROM market_prices ${where} ORDER BY observed_date ASC, created_at ASC`,
+      params,
+    );
+    return (res.rows as Record<string, unknown>[]).map((r) => ({
+      id: String(r.id),
+      speciesCode: String(r.species_code),
+      landingSiteCode: String(r.landing_site_code),
+      priceFcfaKg: Number(r.price_fcfa_kg),
+      volumeKg: r.volume_kg === null || r.volume_kg === undefined ? null : Number(r.volume_kg),
+      demandSignal:
+        r.demand_signal === null || r.demand_signal === undefined ? null : Number(r.demand_signal),
+      observedDate:
+        r.observed_date instanceof Date
+          ? r.observed_date.toISOString().slice(0, 10)
+          : String(r.observed_date).slice(0, 10),
+      recordedBy: String(r.recorded_by),
+      createdAt: new Date(String(r.created_at)),
     }));
   }
 

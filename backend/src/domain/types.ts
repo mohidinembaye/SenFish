@@ -892,3 +892,152 @@ export interface PublicTraceabilityDto {
     occurred_at: string;
   }>;
 }
+
+// -----------------------------------------------------------------------------
+// Lot 4 — Référentiels DTO, Seuils dynamiques & Marché halieutique
+// -----------------------------------------------------------------------------
+
+export interface SpeciesDto {
+  code: string;
+  common_name_fr: string;
+  local_name_wolof: string;
+  scientific_name: string;
+  sst_min_c: number;
+  sst_opt_c: number;
+  sst_max_c: number;
+  chl_opt_mg_m3: number;
+  max_current_ms: number;
+  depth_zone: 'COTIER' | 'PLATEAU' | 'PELAGIQUE_LARGE';
+  base_price_fcfa: number;
+}
+
+export function toSpeciesDto(s: SpeciesEntity): SpeciesDto {
+  return {
+    code: s.code,
+    common_name_fr: s.commonNameFr,
+    local_name_wolof: s.localNameWolof,
+    scientific_name: s.scientificName,
+    sst_min_c: s.sstMinC,
+    sst_opt_c: s.sstOptC,
+    sst_max_c: s.sstMaxC,
+    chl_opt_mg_m3: s.chlOptMgM3,
+    max_current_ms: s.maxCurrentMs,
+    depth_zone: s.depthZone,
+    base_price_fcfa: s.basePriceFcfa,
+  };
+}
+
+export interface LandingSiteDto {
+  code: string;
+  name: string;
+  region: string;
+  latitude: number;
+  longitude: number;
+  is_active: boolean;
+}
+
+export function toLandingSiteDto(site: LandingSiteEntity): LandingSiteDto {
+  return {
+    code: site.code,
+    name: site.name,
+    region: site.region,
+    latitude: site.latitude,
+    longitude: site.longitude,
+    is_active: site.isActive,
+  };
+}
+
+export interface ThresholdMetaEntity {
+  key: string;
+  valueNumeric: number;
+  unit: string;
+  minAllowed: number;
+  maxAllowed: number;
+  description: string;
+  updatedBy: string | null;
+  updatedAt: Date;
+}
+
+export interface ThresholdMetaDto {
+  key: string;
+  value_numeric: number;
+  value: number;
+  unit: string;
+  min_allowed: number;
+  max_allowed: number;
+  description: string;
+  updated_by: string | null;
+  updated_at: string;
+}
+
+export function toThresholdMetaDto(t: ThresholdMetaEntity): ThresholdMetaDto {
+  return {
+    key: t.key,
+    value_numeric: t.valueNumeric,
+    value: t.valueNumeric,
+    unit: t.unit,
+    min_allowed: t.minAllowed,
+    max_allowed: t.maxAllowed,
+    description: t.description,
+    updated_by: t.updatedBy,
+    updated_at: t.updatedAt.toISOString(),
+  };
+}
+
+export const DEFAULT_THRESHOLD_DEFINITIONS: ReadonlyArray<
+  Omit<ThresholdMetaEntity, 'updatedBy' | 'updatedAt'>
+> = [
+  { key: 'cold_chain_fresh_max_c', valueNumeric: 4.0, unit: 'C', minAllowed: 0.0, maxAllowed: 10.0, description: 'Température maximale conforme pour un lot FRAIS' },
+  { key: 'cold_chain_frozen_max_c', valueNumeric: -18.0, unit: 'C', minAllowed: -30.0, maxAllowed: -10.0, description: 'Température maximale conforme pour un lot SURGELE' },
+  { key: 'wave_caution_m', valueNumeric: 2.0, unit: 'm', minAllowed: 0.8, maxAllowed: 4.0, description: 'Seuil de vigilance houle marine' },
+  { key: 'wave_danger_m', valueNumeric: 2.5, unit: 'm', minAllowed: 1.0, maxAllowed: 6.0, description: 'Seuil critique houle dangereuse (alerte sécurité mer)' },
+  { key: 'beacon_silence_safety_min', valueNumeric: 30, unit: 'min', minAllowed: 5, maxAllowed: 240, description: 'Durée de silence balise en mer déclenchant SILENCE_BALISE' },
+  { key: 'dark_vessel_silence_min', valueNumeric: 45, unit: 'min', minAllowed: 10, maxAllowed: 360, description: 'Durée de silence balise suspecte déclenchant DARK_VESSEL INN' },
+  { key: 'drift_max_knots', valueNumeric: 1.5, unit: 'kt', minAllowed: 0.2, maxAllowed: 5.0, description: 'Vitesse maximale caractérisant une dérive en mer' },
+  { key: 'drift_min_duration_min', valueNumeric: 20, unit: 'min', minAllowed: 5, maxAllowed: 180, description: 'Durée minimale de dérive avant alerte DERIVE' },
+  { key: 'sudden_stop_drop_pct', valueNumeric: 80, unit: '%', minAllowed: 50, maxAllowed: 99, description: 'Chute de vitesse minimale (%) pour ARRET_BRUTAL' },
+  { key: 'sudden_stop_min_min', valueNumeric: 15, unit: 'min', minAllowed: 5, maxAllowed: 120, description: 'Maintien minimal sous 1 kt au large pour ARRET_BRUTAL' },
+  { key: 'spoofing_max_knots', valueNumeric: 45, unit: 'kt', minAllowed: 20, maxAllowed: 100, description: 'Vitesse géodésique physiquement impossible (GPS_SPOOFING)' },
+  { key: 'loitering_max_knots', valueNumeric: 2.0, unit: 'kt', minAllowed: 0.2, maxAllowed: 5.0, description: 'Vitesse maximale de stationnement suspect' },
+  { key: 'loitering_min_duration_min', valueNumeric: 30, unit: 'min', minAllowed: 5, maxAllowed: 240, description: 'Durée minimale de stationnement rapproché hors port' },
+  { key: 'loitering_max_distance_m', valueNumeric: 500, unit: 'm', minAllowed: 50, maxAllowed: 3000, description: 'Distance inter-navires maximale pour transbordement suspect' },
+  { key: 'artisanal_band_nm', valueNumeric: 6.0, unit: 'NM', minAllowed: 3.0, maxAllowed: 12.0, description: 'Largeur réglementaire de la bande côtière artisanale' },
+];
+
+export interface MarketPriceEntity {
+  id: string;
+  speciesCode: string;
+  landingSiteCode: string;
+  priceFcfaKg: number;
+  volumeKg: number | null;
+  demandSignal: number | null;
+  observedDate: string; // YYYY-MM-DD
+  recordedBy: string;
+  createdAt: Date;
+}
+
+export interface MarketPriceDto {
+  id: string;
+  species_code: string;
+  landing_site_code: string;
+  price_fcfa_kg: number;
+  volume_kg: number | null;
+  demand_signal: number | null;
+  observed_date: string;
+  recorded_by: string;
+  created_at: string;
+}
+
+export function toMarketPriceDto(p: MarketPriceEntity): MarketPriceDto {
+  return {
+    id: p.id,
+    species_code: p.speciesCode,
+    landing_site_code: p.landingSiteCode,
+    price_fcfa_kg: p.priceFcfaKg,
+    volume_kg: p.volumeKg,
+    demand_signal: p.demandSignal,
+    observed_date: p.observedDate,
+    recorded_by: p.recordedBy,
+    created_at: p.createdAt.toISOString(),
+  };
+}
