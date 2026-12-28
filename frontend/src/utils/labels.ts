@@ -1,5 +1,4 @@
 import type {
-  IotDevice,
   IuuAlertType,
   IuuStatus,
   LotStatus,
@@ -72,8 +71,9 @@ export const IUU_TYPE_LABELS: Record<IuuAlertType, string> = {
   LOITERING_TRANSBORDEMENT: 'Stationnement suspect',
 };
 
-export const DEVICE_TYPE_LABELS: Record<IotDevice['device_type'], string> = {
+export const DEVICE_TYPE_LABELS: Record<string, string> = {
   GPS_AIS: 'Suivi GPS',
+  GPS_AIS_BEACON: 'Balise GPS / AIS',
   COLD_CHAIN_PROBE: 'Sonde de fraîcheur',
   SOS_BEACON: 'Balise de détresse',
 };
@@ -87,6 +87,9 @@ export const ANOMALY_TYPE_LABELS: Record<SafetyAnomaly['anomaly_type'], string> 
 };
 
 export const SEA_SAFETY_LABELS: Record<string, string> = {
+  SAFE: 'Favorable',
+  CAUTION: 'Vigilance',
+  DANGER: 'Déconseillée',
   FAVORABLE: 'Favorable',
   VIGILANCE: 'Vigilance',
   DANGEREUX: 'Déconseillée',

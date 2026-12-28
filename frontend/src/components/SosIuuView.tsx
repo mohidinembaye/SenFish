@@ -163,11 +163,11 @@ export const SosIuuView: React.FC<SosIuuViewProps> = ({
 
   return (
     <div className="space-y-8 animate-editorial-in pb-8">
-      {/* En-tête cinématographique avec GALFL.jpeg en arrière-plan + vagues Canvas */}
+      {/* En-tête cinématographique avec saint-louis-flotte.jpg (flotte & drapeau sénégalais) */}
       <PageHeroBanner
-        imageSrc="/images/GALFL.jpeg"
-        imageAlt="Pêcheurs sénégalais en mer tirant le filet sur l'Atlantique"
-        objectPosition="center 32%"
+        imageSrc="/images/saint-louis-flotte.jpg"
+        imageAlt="Flotte de pirogues sénégalaises pavoisées à Saint-Louis"
+        objectPosition="center 55%"
         badge="Veille maritime 24h/24"
         title="Secours en mer & protection des eaux"
         subtitle="Coordonnez les appels à l'aide en direct, suivez les situations inhabituelles au large et veillez au respect des zones réservées aux pêcheurs artisans."

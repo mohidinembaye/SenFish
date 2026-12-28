@@ -4,6 +4,52 @@ import type { ProtectedZoneEntity, SpeciesEntity, ThresholdConfig } from '../dom
 
 export type SeaSafetyStatus = 'SAFE' | 'CAUTION' | 'DANGER';
 
+export interface SpeciesConservationAdvisory {
+  status: 'CRITIQUE' | 'SURVEILLANCE' | 'STABLE';
+  min_size_cm: number;
+  biological_rest_months: number[];
+  warning_fr: string | null;
+}
+
+export const SENEGAL_CONSERVATION_ADVISORIES: Readonly<Record<string, SpeciesConservationAdvisory>> = {
+  THIOF: {
+    status: 'CRITIQUE',
+    min_size_cm: 30,
+    biological_rest_months: [7, 8, 9],
+    warning_fr: 'Espèce emblématique fortement surexploitée : respecter impérativement la taille minimale (30 cm) et le repos biologique.',
+  },
+  POULPE: {
+    status: 'SURVEILLANCE',
+    min_size_cm: 22,
+    biological_rest_months: [9, 10],
+    warning_fr: 'Repos biologique saisonnier recommandé (sept.–oct.) pour préserver le recrutement.',
+  },
+  CREVETTE: {
+    status: 'SURVEILLANCE',
+    min_size_cm: 12,
+    biological_rest_months: [8, 9],
+    warning_fr: 'Éviter les zones de nurserie estuariennes et respecter les mailles réglementaires.',
+  },
+  SARDINELLE: {
+    status: 'SURVEILLANCE',
+    min_size_cm: 18,
+    biological_rest_months: [],
+    warning_fr: 'Privilégier la pêche artisanale sélective et éviter les juvéniles (< 18 cm).',
+  },
+  DORADE: {
+    status: 'STABLE',
+    min_size_cm: 20,
+    biological_rest_months: [],
+    warning_fr: null,
+  },
+  THON: {
+    status: 'SURVEILLANCE',
+    min_size_cm: 55,
+    biological_rest_months: [],
+    warning_fr: 'Respecter les recommandations régionales ICCAT sur les captures de juvéniles.',
+  },
+};
+
 export interface FishingZoneCell {
   zone_code: string;
   name: string;

@@ -223,28 +223,40 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
 
   const coastalGallery = [
     {
+      src: '/images/saint-louis-flotte.jpg',
+      alt: 'Flotte de pirogues pavoisées à Saint-Louis du Sénégal',
+      title: 'Saint-Louis · Flotte pavoisée',
+      subtitle: 'Pirogues traditionnelles au repos dans le fleuve',
+    },
+    {
+      src: '/images/kayar-port.jpg',
+      alt: 'Port de pêche artisanale de Kayar sur la Grande-Côte',
+      title: 'Kayar · Plage des pêcheurs',
+      subtitle: 'Premier centre de pêche artisanale du Sénégal',
+    },
+    {
+      src: '/images/mbour-sechage.jpg',
+      alt: 'Femmes transformatrices préparant le poisson artisanal à Mbour',
+      title: 'Mbour · Transformation locale',
+      subtitle: 'Savoir-faire des femmes transformatrices (GIE)',
+    },
+    {
       src: '/images/gaal.webp',
-      alt: 'Pirogues traditionnelles sénégalaises gaal colorées sur la plage de Kayar',
-      title: 'Kayar · Pirogues Gaal',
+      alt: 'Pirogue traditionnelle sénégalaise gaal peinte à la main',
+      title: 'Pirogue Gaal',
       subtitle: 'Savoir-faire maritime peint à la main',
     },
     {
       src: '/images/GALLPERS.jpg',
       alt: 'Vue aérienne du littoral sénégalais et des embarcations en mer',
       title: 'Grande-Côte · Vue aérienne',
-      subtitle: 'Littoral préservé & eaux côtières',
+      subtitle: 'Débarquement collectif dans les vagues',
     },
     {
       src: '/images/GALFL.jpeg',
       alt: 'Pêcheurs sénégalais en mer tirant le filet sur l’Atlantique',
       title: 'Atlantique · Pêche au filet',
       subtitle: 'Veille sécurité pour chaque sortie',
-    },
-    {
-      src: '/images/GAA.jpg',
-      alt: 'Poissons frais débarqués sur un quai de pêche sénégalais',
-      title: 'Débarcadère · Produits frais',
-      subtitle: 'Fraîcheur suivie jusqu’au marché',
     },
   ];
 
@@ -595,7 +607,7 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {coastalGallery.map((card) => (
             <figure
               key={card.src}

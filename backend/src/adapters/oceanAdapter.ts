@@ -109,6 +109,27 @@ interface CacheEntry {
   expiresAtMs: number;
 }
 
+/**
+ * Normalise la vitesse du courant marin vers des m/s en respectant l'unité déclarée
+ * par Open-Meteo Marine (`current_units.ocean_current_velocity`) ou le champ fallback.
+ */
+export function normalizeCurrentSpeedToMs(
+  rawSpeed: number,
+  unit?: string | null,
+): number {
+  const safe = Math.max(0, rawSpeed);
+  const u = (unit ?? '').trim().toLowerCase();
+  let ms = safe;
+  if (u === 'km/h' || u === 'kmh' || u === 'kph') {
+    ms = safe / 3.6;
+  } else if (u === 'kn' || u === 'kt' || u === 'knots') {
+    ms = safe * 0.514444;
+  } else if (u === 'mph') {
+    ms = safe * 0.44704;
+  }
+  return Number(Math.max(0, Math.min(5, ms)).toFixed(3));
+}
+
 function firstFinite(val: unknown): number | null {
   if (Array.isArray(val)) {
     for (const item of val) {
@@ -222,11 +243,16 @@ export class ResilientOceanAdapter implements IOceanConditionProvider {
         chl = null;
       }
 
-      // Open-Meteo marine peut fournir ocean_current_velocity en km/h selon le modèle ;
-      // si la valeur semble cohérente en m/s (<= 5) on la conserve telle quelle.
+      const currentUnits = (data.current_units ?? data.hourly_units ?? {}) as Record<string, unknown>;
+      const velocityUnit =
+        typeof currentUnits.ocean_current_velocity === 'string'
+          ? currentUnits.ocean_current_velocity
+          : null;
+
+      // Conversion explicite km/h → m/s (ou nœuds → m/s) selon l'unité fournie par l'API.
       const normalizedSpeed =
         currentSpeedRaw !== null
-          ? Number(Math.max(0, Math.min(5, currentSpeedRaw)).toFixed(3))
+          ? normalizeCurrentSpeedToMs(currentSpeedRaw, velocityUnit)
           : fallback.current_speed_ms;
 
       const liveConditions: OceanConditions = {

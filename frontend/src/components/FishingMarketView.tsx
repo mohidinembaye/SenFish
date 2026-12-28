@@ -69,11 +69,11 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
 
   return (
     <div className="space-y-8 animate-editorial-in pb-8">
-      {/* En-tête cinématographique avec GALFL.jpeg en arrière-plan + vagues Canvas */}
+      {/* En-tête cinématographique avec kayar-port.jpg (plage & pirogues de Kayar) */}
       <PageHeroBanner
-        imageSrc="/images/GALFL.jpeg"
-        imageAlt="Pêcheurs sénégalais en pleine action sur l'Atlantique"
-        objectPosition="center 34%"
+        imageSrc="/images/kayar-port.jpg"
+        imageAlt="Port de pêche artisanale de Kayar au Sénégal"
+        objectPosition="center 50%"
         badge="Espace Pêcheur & Marchés Côtiers"
         title="Meilleures Zones de Pêche & Prix du Jour"
         subtitle="Observez les eaux les plus favorables le long des côtes sénégalaises et comparez les cours en direct sur les 7 principaux débarcadères."

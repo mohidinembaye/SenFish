@@ -165,11 +165,11 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
 
   return (
     <div className="space-y-8 animate-editorial-in pb-8">
-      {/* En-tête cinématographique avec GALLPERS.jpg en arrière-plan + vagues Canvas */}
+      {/* En-tête cinématographique avec mbour-sechage.jpg (femmes transformatrices de Mbour) */}
       <PageHeroBanner
-        imageSrc="/images/GALLPERS.jpg"
-        imageAlt="Vue aérienne de pirogue sénégalaise chargée de poissons frais"
-        objectPosition="center 50%"
+        imageSrc="/images/mbour-sechage.jpg"
+        imageAlt="Femmes transformatrices préparant le poisson artisanal à Mbour"
+        objectPosition="center 40%"
         badge="De la pirogue à l'étal"
         title="Traçabilité & fraîcheur"
         subtitle="Chaque étape de la pêche jusqu'au marché est conservée dans un parcours clair et vérifiable, pour valoriser le travail des pêcheurs et rassurer les familles."
