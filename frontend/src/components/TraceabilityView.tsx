@@ -136,17 +136,39 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
 
   return (
     <div className="space-y-5 animate-fade-up">
-      {/* En-tête & sélecteur de lot */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#084C75]">
-            Traçabilité &amp; Chaîne du Froid
-          </h1>
-          <p className="text-sm text-[#465161]">
-            Registres immuables <code>append-only</code> (rejet HTTP 405 sur PUT/PATCH/DELETE) &amp; contrôle thermique temps réel.
-          </p>
+      {/* Bandeau éditorial débarquement GAA.jpg */}
+      <section className="overflow-hidden rounded-lg border border-[#CFD6E3] bg-white shadow-xs">
+        <div className="relative h-32 sm:h-36 overflow-hidden">
+          <img
+            src="/images/GAA.jpg"
+            alt="Poissons frais débarqués sur un quai de pêche sénégalais"
+            className="h-full w-full object-cover object-[center_55%]"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(8,76,117,0.88) 0%, rgba(13,122,67,0.58) 60%, rgba(23,28,34,0.32) 100%)',
+            }}
+          />
+          <div className="absolute inset-0 flex flex-wrap items-center justify-between gap-3 p-5 text-white">
+            <div>
+              <span className="inline-flex items-center gap-1 rounded bg-[#0D7A43] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                De la pirogue à l&apos;étal
+              </span>
+              <h1 className="mt-1 font-display text-2xl font-bold leading-tight">
+                Traçabilité &amp; Chaîne du Froid
+              </h1>
+              <p className="text-xs sm:text-sm text-white/90">
+                Registres immuables <code>append-only</code> (rejet HTTP 405 sur PUT/PATCH/DELETE) &amp; contrôle thermique temps réel.
+              </p>
+            </div>
+          </div>
         </div>
+      </section>
 
+      {/* Sélecteur de lot */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {lots.map((lot) => (
             <button

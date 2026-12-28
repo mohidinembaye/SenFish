@@ -91,22 +91,41 @@ export const SosIuuView: React.FC<SosIuuViewProps> = ({
 
   return (
     <div className="space-y-5 animate-fade-up">
-      {/* En-tête */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#084C75]">
-            Centre de Sécurité SOS &amp; Pêche INN
-          </h1>
-          <p className="text-sm text-[#465161]">
-            Coordination des secours en mer et instruction des infractions halieutiques (machines à états serveur strictes).
-          </p>
-        </div>
-        {!canAct && (
-          <div className="rounded border border-[#F2D27A] bg-[#FEF5D6] px-3 py-1.5 text-xs font-medium text-[#6E4B00]">
-            Lecture seule ({role}) — Les transitions exigent <code>AUTORITE_MARITIME</code> ou <code>ADMIN</code>.
+      {/* En-tête éditorial avec GALFL.jpeg */}
+      <section className="relative overflow-hidden rounded-lg border border-[#CFD6E3] bg-white shadow-xs">
+        <div className="relative h-32 sm:h-36 overflow-hidden">
+          <img
+            src="/images/GALFL.jpeg"
+            alt="Pêcheurs sénégalais en mer tirant le filet sur l'Atlantique"
+            className="h-full w-full object-cover object-[center_35%]"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(23,28,34,0.84) 0%, rgba(8,76,117,0.62) 55%, rgba(196,43,43,0.28) 100%)',
+            }}
+          />
+          <div className="absolute inset-0 flex flex-wrap items-center justify-between gap-3 p-5 text-white">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded bg-[#C42B2B] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                Veille maritime 24h/24
+              </span>
+              <h1 className="mt-1.5 font-display text-2xl font-bold leading-tight">
+                Centre de Sécurité SOS &amp; Pêche INN
+              </h1>
+              <p className="text-xs sm:text-sm text-white/90">
+                Coordination des secours en mer et instruction des infractions halieutiques (machines à états serveur strictes).
+              </p>
+            </div>
+            {!canAct && (
+              <div className="rounded border border-[#F2D27A] bg-[#FEF5D6]/95 px-3 py-1.5 text-xs font-medium text-[#6E4B00]">
+                Lecture seule ({role}) — Les transitions exigent <code>AUTORITE_MARITIME</code> ou <code>ADMIN</code>.
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      </section>
 
       {validationError && (
         <div className="flex items-center justify-between rounded-md border border-[#C42B2B] bg-[#FCE8E8] px-4 py-2.5 text-sm text-[#7A1616]">

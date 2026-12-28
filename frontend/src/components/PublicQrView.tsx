@@ -132,6 +132,23 @@ export const PublicQrView: React.FC<PublicQrViewProps> = ({ lot, onBackToCockpit
             </div>
           </div>
 
+          {/* Vignette authentique du débarquement */}
+          <div className="flex items-center gap-3.5 rounded-md border border-[#CFD6E3] bg-[#F5F7FB] p-3">
+            <img
+              src="/images/GAA.jpg"
+              alt="Débarquement de poissons frais au Sénégal"
+              className="h-16 w-24 shrink-0 rounded object-cover border border-[#CFD6E3]"
+            />
+            <div className="text-xs text-[#465161] leading-relaxed">
+              <div className="font-display font-bold text-[#084C75]">
+                Pêche artisanale responsable
+              </div>
+              Lot suivi depuis le lieu de capture jusqu&apos;au débarcadère{' '}
+              <span className="font-semibold text-[#171C22]">{lot.landing_site_code}</span> sans
+              aucune exposition de données personnelles.
+            </div>
+          </div>
+
           {/* Frise publique anonymisée */}
           <div>
             <h2 className="font-display text-sm font-bold uppercase tracking-wide text-[#084C75] mb-3">

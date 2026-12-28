@@ -70,9 +70,9 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
       <section className="overflow-hidden rounded-lg border border-[#CFD6E3] bg-white shadow-xs">
         <div className="relative h-44 sm:h-48 overflow-hidden">
           <img
-            src="/images/gaal.webp"
-            alt="Pirogues sénégalaises et culture des débarcadères"
-            className="h-full w-full object-cover object-[center_45%]"
+            src="/images/GALFL.jpeg"
+            alt="Pêcheurs sénégalais en pleine action sur l'Atlantique"
+            className="h-full w-full object-cover object-[center_40%]"
           />
           <div
             className="absolute inset-0"

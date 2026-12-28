@@ -470,6 +470,28 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
             </div>
           ) : null}
 
+          {/* Carte éditoriale aérienne — Culture maritime sénégalaise */}
+          <div className="relative h-24 overflow-hidden rounded-md border border-[#CFD6E3] bg-white shadow-xs group">
+            <img
+              src="/images/GALLPERS.jpg"
+              alt="Débarquement aérien d'une pirogue sénégalaise chargée de poissons"
+              className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+            />
+            <div
+              className="absolute inset-0 flex flex-col justify-end p-2.5 text-white"
+              style={{
+                background: 'linear-gradient(180deg, rgba(8,76,117,0.12) 0%, rgba(23,28,34,0.78) 100%)',
+              }}
+            >
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#FEF5D6]">
+                Vue côtière · Sénégal
+              </span>
+              <span className="font-display text-xs font-bold">
+                Pêche artisanale &amp; surveillance des eaux
+              </span>
+            </div>
+          </div>
+
           {/* Liste rapide de la flotte */}
           <div className="flex-1 rounded-md border border-[#CFD6E3] bg-white overflow-hidden shadow-xs">
             <div className="flex items-center justify-between border-b border-[#CFD6E3] bg-[#EEF2F7] px-3 py-2 text-xs font-semibold text-[#084C75]">
