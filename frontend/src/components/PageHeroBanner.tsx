@@ -1,5 +1,4 @@
 import React from 'react';
-import { OceanWaveScene } from './OceanWaveScene';
 import { CompassRose } from './MaritimeArtwork';
 
 interface PageHeroBannerProps {
@@ -16,13 +15,12 @@ interface PageHeroBannerProps {
   subtitle: string;
   /** Statistiques ou actions facultatives placées à droite */
   aside?: React.ReactNode;
-  /** Affiche une pirogue sénégalaise sur la vague */
+  /** Option historique conservée pour compatibilité des appels */
   showPirogue?: boolean;
 }
 
 /**
- * Bannière héro éditoriale sombre avec vraie photo de fond pleine largeur,
- * dégradé atlantique doux et animation de vagues HTML5 Canvas.
+ * Bannière héro éditoriale immersive avec vraie photo plein cadre (sans vagues SVG).
  */
 export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
   imageSrc,
@@ -32,7 +30,6 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
   title,
   subtitle,
   aside,
-  showPirogue = false,
 }) => {
   return (
     <section className="relative overflow-hidden rounded-3xl border border-[#264552] bg-[#0D1F27] shadow-2xl">
@@ -47,41 +44,13 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(95deg, rgba(7, 20, 25, 0.86) 0%, rgba(13, 31, 39, 0.56) 52%, rgba(7, 20, 25, 0.24) 100%)',
+            'linear-gradient(95deg, rgba(7, 20, 25, 0.84) 0%, rgba(13, 31, 39, 0.50) 52%, rgba(7, 20, 25, 0.22) 100%)',
         }}
       />
-      {/* Décoration maritime : rose des vents lente + bulles d'embruns */}
-      <CompassRose className="animate-compass-slow pointer-events-none absolute -right-10 -top-10 h-44 w-44 text-white/20" />
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        {[
-          { left: '14%', dur: '8s', delay: '0s', size: 6 },
-          { left: '38%', dur: '11s', delay: '2s', size: 4 },
-          { left: '66%', dur: '9.5s', delay: '1s', size: 7 },
-          { left: '84%', dur: '12s', delay: '3.5s', size: 5 },
-        ].map((b) => (
-          <span
-            key={b.left}
-            className="animate-bubble absolute bottom-6 rounded-full bg-white/40 blur-[1px]"
-            style={
-              {
-                left: b.left,
-                width: b.size,
-                height: b.size,
-                '--bubble-dur': b.dur,
-                '--bubble-delay': b.delay,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-      </div>
-      {/* Lueur côtière subtile */}
-      <div
-        className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-25 blur-3xl"
-        style={{ background: 'radial-gradient(circle, #4D818A 0%, transparent 70%)' }}
-        aria-hidden="true"
-      />
+      {/* Décoration maritime subtile : rose des vents lente */}
+      <CompassRose className="animate-compass-slow pointer-events-none absolute -right-10 -top-10 h-44 w-44 text-white/18" />
 
-      <div className="relative z-10 flex flex-col gap-6 px-7 pt-10 pb-6 sm:px-10 sm:pt-12 lg:flex-row lg:items-end lg:justify-between">
+      <div className="relative z-10 flex flex-col gap-6 px-7 py-12 sm:px-10 sm:py-14 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl space-y-3 animate-editorial-in">
           {badge && (
             <span className="inline-flex items-center rounded-full border border-white/25 bg-[#071419]/60 px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#FAF8F4] backdrop-blur-md">
@@ -97,16 +66,6 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
         </div>
 
         {aside && <div className="relative z-10 shrink-0">{aside}</div>}
-      </div>
-
-      {/* Vagues atlantiques animées en bas du bandeau */}
-      <div className="relative z-10 -mt-2">
-        <OceanWaveScene
-          bottomColor="#071419"
-          height={64}
-          showPirogue={showPirogue}
-          variant="hero"
-        />
       </div>
     </section>
   );

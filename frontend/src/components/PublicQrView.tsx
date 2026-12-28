@@ -51,8 +51,8 @@ export const PublicQrView: React.FC<PublicQrViewProps> = ({ lot, onBackToCockpit
 
       {/* Passeport produit éditorial (adaptatif Clair / Sombre) */}
       <article className="overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-xl">
-        {/* Photo plein bord gaal.webp + vague Canvas adaptative */}
-        <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-[#E6EEF1]">
+        {/* Photo plein bord pirogue-coloree.jpg (sans vagues SVG) */}
+        <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-[#0D1F27]">
           <img
             src="/images/pirogue-coloree.jpg"
             alt="Pirogue traditionnelle sénégalaise colorée et pêcheur sur la plage"
@@ -62,9 +62,13 @@ export const PublicQrView: React.FC<PublicQrViewProps> = ({ lot, onBackToCockpit
             <ShieldCheck className="h-3.5 w-3.5 text-[#B4D69E]" />
             Passeport Produit Halieutique · Sénégal
           </div>
-          <div className="absolute inset-x-0 bottom-0">
-            <OceanWaveScene variant="passport" bottomColor="#FFFFFF" height={72} />
-          </div>
+          <div
+            className="absolute inset-x-0 bottom-0 h-20"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(13,31,39,0) 0%, rgba(13,31,39,0.55) 100%)',
+            }}
+          />
         </div>
 
         {/* En-tête éditorial : Titre & QR code alignés */}

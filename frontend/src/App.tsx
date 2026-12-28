@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, Moon, Sun, UserRound, X } from 'lucide-react';
+import { Menu, UserRound, X } from 'lucide-react';
 import type {
   ApiMode,
   AppView,
@@ -56,13 +56,6 @@ export default function App() {
   const initialRoute = parseInitialRoute();
   const initialSnapshot = getDemoSnapshot();
 
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = window.localStorage.getItem('senfish_theme');
-      if (saved === 'light' || saved === 'dark') return saved;
-    }
-    return 'dark';
-  });
   const [view, setView] = useState<ExtendedView>(initialRoute.view);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [publicLotCode, setPublicLotCode] = useState<string>(
@@ -88,11 +81,6 @@ export default function App() {
   const [liveEvents, setLiveEvents] = useState(initialSnapshot.liveEvents);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem('senfish_theme', theme);
-  }, [theme]);
-
-  useEffect(() => {
     void checkApiHealth().then(setApiMode);
   }, []);
 
@@ -107,7 +95,15 @@ export default function App() {
   const navigate = (next: ExtendedView) => {
     setView(next);
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (next === 'map') {
+      window.requestAnimationFrame(() => {
+        document
+          .getElementById('maritime-map')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const mapLandingTab = (
@@ -384,10 +380,10 @@ export default function App() {
 
   return (
     <div
-      className={`${theme === 'dark' ? 'dark-shell' : 'light-shell'} min-h-screen flex flex-col transition-colors`}
+      className="dark-shell min-h-screen flex flex-col transition-colors"
       style={{ backgroundColor: 'var(--sf-bg)', color: 'var(--sf-text)' }}
     >
-      {/* Barre de navigation 3 zones : Marque · 5 Liens · Thème & Profil (zéro décalage) */}
+      {/* Barre de navigation 3 zones : Marque · 5 Liens · Profil */}
       <header
         className="sticky top-0 z-40 border-b backdrop-blur-lg transition-colors"
         style={{
@@ -449,26 +445,8 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone droite : Thème + Compte (entrée unique vers Mon espace) */}
+          {/* Zone droite : Compte (entrée unique vers Mon espace) */}
           <div className="hidden lg:flex items-center justify-end gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border transition cursor-pointer hover:opacity-90 shrink-0"
-              style={{
-                borderColor: 'var(--sf-border)',
-                backgroundColor: 'var(--sf-surface)',
-                color: 'var(--sf-text)',
-              }}
-              aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
-              title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
-            >
-              {theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-[#F5BE91]" />
-              ) : (
-                <Moon className="h-4 w-4 text-[#20424C]" />
-              )}
-            </button>
             <button
               onClick={() => navigate('auth-admin')}
               className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
@@ -497,23 +475,6 @@ export default function App() {
 
           {/* Boutons compacts mobile & tablette (< 1024px) */}
           <div className="flex lg:hidden items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border cursor-pointer"
-              style={{
-                borderColor: 'var(--sf-border)',
-                backgroundColor: 'var(--sf-surface)',
-                color: 'var(--sf-text)',
-              }}
-              aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
-            >
-              {theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-[#F5BE91]" />
-              ) : (
-                <Moon className="h-4 w-4 text-[#20424C]" />
-              )}
-            </button>
             <button
               onClick={() => setMobileMenuOpen((v) => !v)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-full border cursor-pointer"
@@ -586,7 +547,7 @@ export default function App() {
               playsInline
               preload="auto"
               className="h-full w-full object-cover"
-              style={{ opacity: theme === 'dark' ? 0.62 : 0.45 }}
+              style={{ opacity: 0.62 }}
             >
               <source src="/videos/ocean-waves.webm" type="video/webm" />
             </video>
@@ -594,9 +555,7 @@ export default function App() {
               className="absolute inset-0"
               style={{
                 background:
-                  theme === 'dark'
-                    ? 'linear-gradient(180deg, rgba(7,20,25,0.38) 0%, rgba(7,20,25,0.58) 55%, rgba(7,20,25,0.72) 100%)'
-                    : 'linear-gradient(180deg, rgba(250,248,244,0.42) 0%, rgba(250,248,244,0.62) 100%)',
+                  'linear-gradient(180deg, rgba(7,20,25,0.38) 0%, rgba(7,20,25,0.58) 55%, rgba(7,20,25,0.72) 100%)',
               }}
             />
           </div>

@@ -9,7 +9,6 @@ import {
   ShieldCheck,
   TrendingUp,
 } from 'lucide-react';
-import { OceanWaveScene } from './OceanWaveScene';
 
 type NavTab = 'home' | 'map' | 'safety' | 'trace' | 'qr' | 'market' | 'auth';
 
@@ -40,30 +39,37 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
 
   return (
     <div className="landing-section-bg space-y-0 bg-[#071419] text-[#FAF8F4]">
-      {/* 1. GRAND HÉRO PLEIN ÉCRAN (90vh) — gaal.webp en grand format + vraie houle Canvas */}
-      <section className="relative w-full min-h-[86vh] sm:min-h-[92vh] overflow-hidden flex flex-col justify-between bg-[#071419]">
-        <img
-          src="/images/gaal.webp"
-          alt="Pirogue traditionnelle sénégalaise gaal peinte à la main sur le littoral"
-          className="animate-ken-burns absolute inset-0 h-full w-full object-cover object-[center_44%]"
-        />
-        {/* Dégradé cinématographique subtil : la pirogue gaal reste pleinement visible et éclatante */}
+      {/* 1. HÉRO IMMERSIF PLEIN ÉCRAN — Vraie vidéo d'océan en mouvement (sans vagues SVG) */}
+      <section className="relative w-full min-h-[88vh] sm:min-h-[94vh] overflow-hidden flex flex-col justify-end bg-[#071419]">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          poster="/images/gaal.webp"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+          aria-hidden="true"
+        >
+          <source src="/videos/ocean-waves.webm" type="video/webm" />
+        </video>
+        {/* Dégradé cinématographique naturel laissant la vraie mer respirer pleinement */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(100deg, rgba(7, 20, 25, 0.78) 0%, rgba(13, 31, 39, 0.36) 46%, rgba(7, 20, 25, 0.08) 100%)',
+              'linear-gradient(105deg, rgba(7, 20, 25, 0.72) 0%, rgba(13, 31, 39, 0.30) 52%, rgba(7, 20, 25, 0.14) 100%)',
           }}
         />
         <div
-          className="absolute inset-x-0 bottom-0 h-60"
+          className="absolute inset-x-0 bottom-0 h-44"
           style={{
             background:
-              'linear-gradient(180deg, rgba(7, 20, 25, 0) 0%, rgba(7, 20, 25, 0.55) 100%)',
+              'linear-gradient(180deg, rgba(7, 20, 25, 0) 0%, rgba(7, 20, 25, 0.96) 100%)',
           }}
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-24 pb-10 sm:pt-36">
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-28 pb-24 sm:pt-36 sm:pb-28">
           <div className="max-w-2xl space-y-6 animate-editorial-in">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#071419]/55 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#FAF8F4] backdrop-blur-md">
               <MapPin className="h-3.5 w-3.5 text-[#CF844F]" />
@@ -95,16 +101,6 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
               </button>
             </div>
           </div>
-        </div>
-
-        {/* Vraie animation de vagues atlantiques en HTML5 Canvas + pirogue sénégalaise */}
-        <div className="relative z-10 w-full mt-auto">
-          <OceanWaveScene
-            bottomColor="#071419"
-            heightClass="h-36 sm:h-48"
-            showPirogue
-            variant="hero"
-          />
         </div>
       </section>
 

@@ -8,11 +8,10 @@
 }
 
 /* ==========================================================================
-   TOKENS SÉMANTIQUES — Double Thème (Sombre Atlantique & Clair Côtier)
+   TOKENS SÉMANTIQUES — Thème sombre Atlantique
    Palette extraite de gaal.webp, GALLPERS.jpg, GALFL.jpeg et GAA.jpg
    ========================================================================== */
-:root,
-html[data-theme="dark"] {
+:root {
   --sf-bg: #071419;
   --sf-bg-alt: #0b1c23;
   --sf-surface: #0d1f27;
@@ -43,39 +42,6 @@ html[data-theme="dark"] {
   --sf-wave-divider: #0b1c23;
 
   color-scheme: dark;
-}
-
-html[data-theme="light"] {
-  --sf-bg: #faf8f4;
-  --sf-bg-alt: #f2efe9;
-  --sf-surface: #ffffff;
-  --sf-surface-elevated: #f5f2ec;
-  --sf-input-bg: #ffffff;
-  --sf-border: #d5cec2;
-  --sf-border-subtle: #e6e0d6;
-
-  --sf-text: #1c2427;
-  --sf-text-body: #2d363a;
-  --sf-text-muted: #4f585c;
-
-  --sf-teal: #2f5e6b;
-  --sf-teal-hover: #20424c;
-  --sf-teal-text: #20424c;
-  --sf-sage: #4c6140;
-  --sf-sage-text: #3d5232;
-  --sf-ochre: #964f25;
-  --sf-ochre-text: #7d3e1a;
-  --sf-coral: #b3392b;
-  --sf-coral-text: #8f261b;
-
-  --sf-header-bg: rgba(250, 248, 244, 0.92);
-  --sf-footer-bg: #20424c;
-  --sf-footer-text: #e4eef1;
-  --sf-wave-bottom: #faf8f4;
-  --sf-wave-footer: #20424c;
-  --sf-wave-divider: #f2efe9;
-
-  color-scheme: light;
 }
 
 @layer base {
@@ -178,11 +144,13 @@ html[data-theme="light"] {
   color: #c2e3ad !important;
 }
 .dark-shell [class*="text-[#A65E32]"],
-.dark-shell [class*="text-[#7A4322]"] {
+.dark-shell [class*="text-[#7A4322]"],
+.dark-shell [class*="text-[#CF844F]"] {
   color: #f7c59c !important;
 }
 .dark-shell [class*="text-[#B3392B]"],
-.dark-shell [class*="text-[#84281D]"] {
+.dark-shell [class*="text-[#84281D]"],
+.dark-shell [class*="text-[#D45244]"] {
   color: #ffb0a6 !important;
 }
 .dark-shell code {
@@ -273,64 +241,6 @@ html[data-theme="light"] {
 }
 
 /* ==========================================================================
-   MODE CLAIR (.light-shell) — Contraste garanti AA/AAA (> 4.5:1) sur tous mots
-   ========================================================================== */
-.light-shell {
-  background-color: #faf8f4;
-  color: #1c2427;
-}
-/* Toute carte sombre hardcodée sur l'accueil passe en clair harmonieux */
-.light-shell .landing-section-bg {
-  background-color: #faf8f4 !important;
-  color: #1c2427 !important;
-}
-.light-shell .landing-alt-bg {
-  background-color: #f2efe9 !important;
-  color: #1c2427 !important;
-}
-.light-shell .landing-card {
-  background-color: #ffffff !important;
-  border-color: #d5cec2 !important;
-  color: #1c2427 !important;
-}
-.light-shell .landing-card h2,
-.light-shell .landing-card h3,
-.light-shell .landing-heading {
-  color: #1c2427 !important;
-}
-.light-shell .landing-card p,
-.light-shell .landing-muted {
-  color: #4f585c !important;
-}
-.light-shell .landing-link {
-  color: #20424c !important;
-}
-.light-shell .landing-link:hover {
-  color: #2f5e6b !important;
-}
-/* Renforce les labels discrets sur fond clair */
-.light-shell [class*="text-[#5A5855]"],
-.light-shell [class*="text-[#6E7B8F]"],
-.light-shell [class*="text-[#8F887F]"] {
-  color: #464e52 !important;
-}
-.light-shell .recharts-cartesian-axis-tick-value,
-.light-shell .recharts-legend-item-text,
-.light-shell .recharts-text {
-  fill: #2d363a !important;
-  color: #2d363a !important;
-}
-.light-shell .recharts-cartesian-grid line {
-  stroke: #dfd9ce !important;
-}
-.light-shell .recharts-default-tooltip {
-  background-color: #ffffff !important;
-  border: 1px solid #d5cec2 !important;
-  color: #1c2427 !important;
-  border-radius: 12px !important;
-}
-
-/* ==========================================================================
    ANIMATIONS & LEAFLET
    ========================================================================== */
 @keyframes editorialReveal {
@@ -374,12 +284,6 @@ html[data-theme="light"] {
   border-color: rgba(157, 209, 221, 0.5) !important;
   box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.72);
 }
-.light-shell .story-card:hover {
-  transform: translate3d(0, -4px, 0);
-  border-color: #4d818a !important;
-  box-shadow: 0 20px 44px -22px rgba(32, 66, 76, 0.22);
-}
-
 .leaflet-container {
   font-family: var(--font-sans) !important;
   background: var(--sf-surface);

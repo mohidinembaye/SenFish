@@ -32,7 +32,6 @@ import {
 } from '../services/api';
 import { CompassRose } from './MaritimeArtwork';
 import { PageHeroBanner } from './PageHeroBanner';
-import { OceanWaveScene } from './OceanWaveScene';
 import { DEVICE_TYPE_LABELS, ROLE_LABELS, VESSEL_TYPE_LABELS } from '../utils/labels';
 
 interface AuthAdminViewProps {
@@ -170,20 +169,20 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
       <div className="mx-auto max-w-6xl py-2 sm:py-6 animate-editorial-in">
         <section className="grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-xl">
           {/* Colonne gauche : photo gaal.webp plein cadre lumineux + vague Canvas */}
-          <div className="relative lg:col-span-6 min-h-[380px] lg:min-h-[580px] flex flex-col justify-between overflow-hidden bg-[#0D1F27]">
+          <div className="relative lg:col-span-6 min-h-[380px] lg:min-h-[580px] flex flex-col justify-end overflow-hidden bg-[#0D1F27]">
             <img
               src="/images/gaal.webp"
               alt="Pirogue sénégalaise traditionnelle gaal peinte sur la plage"
-              className="absolute inset-0 h-full w-full object-cover object-center"
+              className="animate-ken-burns absolute inset-0 h-full w-full object-cover object-center"
             />
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(7,20,25,0.28) 0%, rgba(7,20,25,0.12) 50%, rgba(7,20,25,0.62) 100%)',
+                  'linear-gradient(180deg, rgba(7,20,25,0.22) 0%, rgba(7,20,25,0.12) 45%, rgba(7,20,25,0.72) 100%)',
               }}
             />
-            <CompassRose className="absolute right-5 top-5 h-24 w-24 text-white/75 drop-shadow-xs pointer-events-none" />
+            <CompassRose className="animate-compass-slow absolute right-5 top-5 h-24 w-24 text-white/60 drop-shadow-xs pointer-events-none" />
 
             <div className="relative m-6 rounded-2xl border border-white/20 bg-[#071419]/72 backdrop-blur-md p-5 shadow-lg max-w-sm space-y-2">
               <span className="inline-flex rounded-full bg-[#CF844F]/25 border border-[#CF844F]/40 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#F3B888]">
@@ -196,10 +195,6 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                 Suivi des pirogues <em>gaal</em>, alertes en mer, traçabilité par QR code et cours
                 des marchés côtiers.
               </p>
-            </div>
-
-            <div className="relative inset-x-0 bottom-0">
-              <OceanWaveScene variant="panel" showPirogue bottomColor="#0D1F27" height={78} />
             </div>
           </div>
 

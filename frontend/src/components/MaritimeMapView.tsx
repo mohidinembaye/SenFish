@@ -434,7 +434,11 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
         {/* Grille 8/12 Carte Leaflet + 4/12 Panneau latéral unique épuré */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-8 flex flex-col overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-xs">
-            <div ref={mapContainerRef} className="h-[460px] sm:h-[520px] lg:h-[580px] w-full z-0" />
+            <div
+              id="maritime-map"
+              ref={mapContainerRef}
+              className="h-[460px] sm:h-[520px] lg:h-[580px] w-full z-0"
+            />
 
             {/* Légende subtile en bas de carte */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8E3DA] bg-[#FAF8F4] px-5 py-3 text-xs text-[#5A5855]">
