@@ -56,79 +56,125 @@
   }
 }
 
-/* Harmonisation globale mode sombre des cartes intérieures héritant du thème clair */
+/* Harmonisation globale mode sombre — contraste élevé & écritures très claires */
 .dark-shell .bg-white {
   background-color: #0d1f27 !important;
-  color: #faf8f4 !important;
+  color: #f4f8f9 !important;
 }
-.dark-shell .bg-\[\#FAF8F4\],
-.dark-shell .bg-\[\#F5F7FB\],
-.dark-shell .bg-\[\#F2EFE9\],
-.dark-shell .bg-\[\#EEF2F7\] {
+.dark-shell [class*="bg-[#FAF8F4]"],
+.dark-shell [class*="bg-[#F5F7FB]"],
+.dark-shell [class*="bg-[#F2EFE9]"],
+.dark-shell [class*="bg-[#EEF2F7]"] {
   background-color: #102630 !important;
 }
-.dark-shell .bg-\[\#E8E3DA\],
-.dark-shell .bg-\[\#E5EAF2\] {
-  background-color: #142d38 !important;
+.dark-shell [class*="bg-[#E8E3DA]"],
+.dark-shell [class*="bg-[#E5EAF2]"] {
+  background-color: #163340 !important;
 }
-.dark-shell .border-\[\#DDD7CD\],
-.dark-shell .border-\[\#CFD6E3\],
-.dark-shell .border-\[\#E5EAF2\] {
-  border-color: #24404c !important;
+.dark-shell [class*="border-[#DDD7CD]"],
+.dark-shell [class*="border-[#CFD6E3]"],
+.dark-shell [class*="border-[#E5EAF2]"],
+.dark-shell [class*="border-[#E8E3DA]"] {
+  border-color: #2c4e5c !important;
 }
 .dark-shell .divide-\[\#E5EAF2\] > :not(:first-child),
 .dark-shell .divide-\[\#DDD7CD\] > :not(:first-child) {
-  border-color: #1e3742 !important;
+  border-color: #22404d !important;
 }
-.dark-shell .text-\[\#26282A\],
-.dark-shell .text-\[\#171C22\],
-.dark-shell .text-\[\#20424C\],
-.dark-shell .text-\[\#084C75\] {
-  color: #faf8f4 !important;
+
+/* Titres, chiffres et textes principaux : blanc lumineux */
+.dark-shell [class*="text-[#26282A]"],
+.dark-shell [class*="text-[#171C22]"],
+.dark-shell [class*="text-[#20424C]"],
+.dark-shell [class*="text-[#084C75]"] {
+  color: #ffffff !important;
 }
-.dark-shell .text-\[\#5A5855\],
-.dark-shell .text-\[\#465161\],
-.dark-shell .text-\[\#8F887F\],
-.dark-shell .text-\[\#6E7B8F\] {
-  color: #a9bac0 !important;
+
+/* Textes secondaires et légendes : ivoire clair haute lisibilité (contraste > 7:1) */
+.dark-shell [class*="text-[#5A5855]"],
+.dark-shell [class*="text-[#465161]"],
+.dark-shell [class*="text-[#8F887F]"],
+.dark-shell [class*="text-[#6E7B8F]"] {
+  color: #d6e4e9 !important;
 }
-.dark-shell .text-\[\#2F5E6B\] {
-  color: #88bcc8 !important;
+
+/* Accents lumineux lisibles sur fond sombre */
+.dark-shell [class*="text-[#2F5E6B]"],
+.dark-shell [class*="text-[#4D818A]"] {
+  color: #9dd1dd !important;
 }
-.dark-shell .text-\[\#5E7250\],
-.dark-shell .text-\[\#47593B\] {
-  color: #9ec08b !important;
+.dark-shell [class*="text-[#5E7250]"],
+.dark-shell [class*="text-[#47593B]"] {
+  color: #b4d69e !important;
 }
-.dark-shell .bg-\[\#EAF0E5\] {
-  background-color: rgba(94, 114, 80, 0.24) !important;
+.dark-shell [class*="bg-[#EAF0E5]"],
+.dark-shell [class*="bg-[#5E7250]/10"] {
+  background-color: rgba(122, 160, 102, 0.24) !important;
 }
-.dark-shell .bg-\[\#E6EEF1\] {
-  background-color: rgba(77, 129, 138, 0.24) !important;
+.dark-shell [class*="bg-[#E6EEF1]"],
+.dark-shell [class*="bg-[#2F5E6B]/10"] {
+  background-color: rgba(105, 166, 179, 0.22) !important;
 }
-.dark-shell .bg-\[\#F7ECE4\] {
-  background-color: rgba(166, 94, 50, 0.24) !important;
+.dark-shell [class*="bg-[#F7ECE4]"] {
+  background-color: rgba(207, 132, 79, 0.24) !important;
 }
-.dark-shell .text-\[\#A65E32\],
-.dark-shell .text-\[\#7A4322\] {
-  color: #e4a374 !important;
+.dark-shell [class*="text-[#A65E32]"],
+.dark-shell [class*="text-[#7A4322]"] {
+  color: #f3b888 !important;
 }
-.dark-shell .bg-\[\#FAEAE7\] {
-  background-color: rgba(179, 57, 43, 0.24) !important;
+.dark-shell [class*="bg-[#FAEAE7]"] {
+  background-color: rgba(224, 93, 78, 0.24) !important;
 }
-.dark-shell .text-\[\#B3392B\],
-.dark-shell .text-\[\#84281D\] {
-  color: #f0897c !important;
+.dark-shell [class*="text-[#B3392B]"],
+.dark-shell [class*="text-[#84281D]"] {
+  color: #ff9c90 !important;
 }
+
+/* Champs de saisie, sélecteurs et options clairs */
 .dark-shell input,
 .dark-shell select,
 .dark-shell textarea {
   background-color: #08181f !important;
-  border-color: #264552 !important;
-  color: #faf8f4 !important;
+  border-color: #355a69 !important;
+  color: #ffffff !important;
 }
 .dark-shell input::placeholder,
 .dark-shell textarea::placeholder {
-  color: #7c929a !important;
+  color: #a9c0c8 !important;
+}
+.dark-shell option {
+  background-color: #0d1f27;
+  color: #ffffff;
+}
+
+/* Boutons pilules blancs de l'accueil : garder texte foncé lisible */
+.dark-shell .hero-light-btn {
+  background-color: #faf8f4 !important;
+  color: #071419 !important;
+}
+.dark-shell .hero-light-btn:hover {
+  background-color: #ffffff !important;
+}
+
+/* Graphiques Recharts : axes, ticks, légendes et infobulles nets */
+.dark-shell .recharts-cartesian-axis-tick-value,
+.dark-shell .recharts-legend-item-text,
+.dark-shell .recharts-text {
+  fill: #d6e4e9 !important;
+  color: #d6e4e9 !important;
+}
+.dark-shell .recharts-cartesian-grid line {
+  stroke: #22404d !important;
+}
+.dark-shell .recharts-default-tooltip {
+  background-color: #0b1c23 !important;
+  border: 1px solid #355a69 !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+}
+.dark-shell .recharts-tooltip-label,
+.dark-shell .recharts-tooltip-item {
+  color: #f4f8f9 !important;
 }
 
 @keyframes editorialReveal {

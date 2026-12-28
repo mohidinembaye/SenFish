@@ -82,7 +82,7 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <button
                 onClick={() => onNavigate('map')}
-                className="inline-flex items-center gap-2 rounded-full bg-[#FAF8F4] px-7 py-3.5 text-sm font-semibold text-[#071419] shadow-lg transition hover:bg-white cursor-pointer"
+                className="hero-light-btn inline-flex items-center gap-2 rounded-full bg-[#FAF8F4] px-7 py-3.5 text-sm font-semibold text-[#071419] shadow-lg transition hover:bg-white cursor-pointer"
               >
                 Explorer la carte en mer
                 <ArrowRight className="h-4 w-4" />
