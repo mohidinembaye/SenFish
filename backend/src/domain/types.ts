@@ -567,6 +567,8 @@ export function toIuuAlertDto(a: IuuAlertEntity): IuuAlertDto {
 }
 
 export interface ThresholdConfig {
+  cold_chain_fresh_max_c: number;
+  cold_chain_frozen_max_c: number;
   wave_caution_m: number;
   wave_danger_m: number;
   beacon_silence_safety_min: number;
@@ -582,6 +584,8 @@ export interface ThresholdConfig {
 }
 
 export const DEFAULT_THRESHOLDS: ThresholdConfig = {
+  cold_chain_fresh_max_c: 4.0,
+  cold_chain_frozen_max_c: -18.0,
   wave_caution_m: 2.0,
   wave_danger_m: 2.5,
   beacon_silence_safety_min: 30,
@@ -595,3 +599,296 @@ export const DEFAULT_THRESHOLDS: ThresholdConfig = {
   loitering_min_duration_min: 30,
   loitering_max_distance_m: 500,
 };
+
+// -----------------------------------------------------------------------------
+// Lot 3 — Médias MinIO, Traçabilité halieutique, Chaîne du froid & QR Public
+// -----------------------------------------------------------------------------
+
+export const MEDIA_BUCKETS = ['captures', 'certificats', 'satellites'] as const;
+export type MediaBucket = (typeof MEDIA_BUCKETS)[number];
+
+export const MEDIA_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+] as const;
+export type MediaMimeType = (typeof MEDIA_MIME_TYPES)[number];
+
+export interface MediaAssetEntity {
+  id: string;
+  bucket: MediaBucket;
+  objectKey: string;
+  mimeType: MediaMimeType;
+  sizeBytes: number;
+  sha256Hex: string;
+  uploadedBy: string;
+  createdAt: Date;
+}
+
+export interface MediaAssetDto {
+  id: string;
+  bucket: MediaBucket;
+  object_key: string;
+  mime_type: MediaMimeType;
+  size_bytes: number;
+  sha256_hex: string;
+  uploaded_by: string;
+  created_at: string;
+}
+
+export function toMediaAssetDto(m: MediaAssetEntity): MediaAssetDto {
+  return {
+    id: m.id,
+    bucket: m.bucket,
+    object_key: m.objectKey,
+    mime_type: m.mimeType,
+    size_bytes: m.sizeBytes,
+    sha256_hex: m.sha256Hex,
+    uploaded_by: m.uploadedBy,
+    created_at: m.createdAt.toISOString(),
+  };
+}
+
+export interface SpeciesEntity {
+  code: string;
+  commonNameFr: string;
+  localNameWolof: string;
+  scientificName: string;
+  sstMinC: number;
+  sstOptC: number;
+  sstMaxC: number;
+  chlOptMgM3: number;
+  maxCurrentMs: number;
+  depthZone: 'COTIER' | 'PLATEAU' | 'PELAGIQUE_LARGE';
+  basePriceFcfa: number;
+}
+
+export const PRESERVATION_MODES = ['FRAIS', 'SURGELE'] as const;
+export type PreservationMode = (typeof PRESERVATION_MODES)[number];
+
+export const LOT_STATUSES = [
+  'CAPTURE',
+  'DEBARQUE',
+  'EN_TRANSPORT',
+  'EN_CHAMBRE_FROIDE',
+  'EN_VENTE',
+  'NON_CONFORME',
+] as const;
+export type LotStatus = (typeof LOT_STATUSES)[number];
+
+export type ColdChainStatus = 'CONFORME' | 'BREACHED';
+
+export const LOT_ALLOWED_TRANSITIONS: Record<LotStatus, readonly LotStatus[]> = {
+  CAPTURE: ['DEBARQUE', 'NON_CONFORME'],
+  DEBARQUE: ['EN_TRANSPORT', 'NON_CONFORME'],
+  EN_TRANSPORT: ['EN_CHAMBRE_FROIDE', 'NON_CONFORME'],
+  EN_CHAMBRE_FROIDE: ['EN_VENTE', 'NON_CONFORME'],
+  EN_VENTE: ['NON_CONFORME'],
+  NON_CONFORME: [],
+};
+
+export interface FishLotEntity {
+  id: string;
+  lotCode: string;
+  vesselId: string;
+  ownerId: string;
+  speciesCode: string;
+  weightKg: number;
+  preservationMode: PreservationMode;
+  captureLat: number;
+  captureLon: number;
+  captureZoneLabel: string;
+  capturedAt: Date;
+  currentStatus: LotStatus;
+  coldChainStatus: ColdChainStatus;
+  photoMediaId: string | null;
+  certificateMediaId: string | null;
+  landingSiteCode: string | null;
+  version: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface FishLotDto {
+  id: string;
+  lot_code: string;
+  vessel_id: string;
+  owner_id: string;
+  species_code: string;
+  weight_kg: number;
+  preservation_mode: PreservationMode;
+  capture_lat: number;
+  capture_lon: number;
+  capture_zone_label: string;
+  captured_at: string;
+  current_status: LotStatus;
+  cold_chain_status: ColdChainStatus;
+  photo_media_id: string | null;
+  certificate_media_id: string | null;
+  landing_site_code: string | null;
+  version: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export function toFishLotDto(l: FishLotEntity): FishLotDto {
+  return {
+    id: l.id,
+    lot_code: l.lotCode,
+    vessel_id: l.vesselId,
+    owner_id: l.ownerId,
+    species_code: l.speciesCode,
+    weight_kg: l.weightKg,
+    preservation_mode: l.preservationMode,
+    capture_lat: l.captureLat,
+    capture_lon: l.captureLon,
+    capture_zone_label: l.captureZoneLabel,
+    captured_at: l.capturedAt.toISOString(),
+    current_status: l.currentStatus,
+    cold_chain_status: l.coldChainStatus,
+    photo_media_id: l.photoMediaId,
+    certificate_media_id: l.certificateMediaId,
+    landing_site_code: l.landingSiteCode,
+    version: l.version,
+    created_at: l.createdAt.toISOString(),
+    updated_at: l.updatedAt.toISOString(),
+  };
+}
+
+export interface TraceabilityEventEntity {
+  id: string;
+  lotId: string;
+  lotCode: string;
+  fromStatus: LotStatus | null;
+  toStatus: LotStatus;
+  actorId: string;
+  actorRole: UserRole;
+  locationLabel: string;
+  latitude: number | null;
+  longitude: number | null;
+  notes: string;
+  occurredAt: Date;
+  createdAt: Date;
+}
+
+export interface TraceabilityEventDto {
+  id: string;
+  lot_id: string;
+  lot_code: string;
+  from_status: LotStatus | null;
+  to_status: LotStatus;
+  actor_id: string;
+  actor_role: UserRole;
+  location_label: string;
+  latitude: number | null;
+  longitude: number | null;
+  notes: string;
+  occurred_at: string;
+  created_at: string;
+}
+
+export function toTraceabilityEventDto(e: TraceabilityEventEntity): TraceabilityEventDto {
+  return {
+    id: e.id,
+    lot_id: e.lotId,
+    lot_code: e.lotCode,
+    from_status: e.fromStatus,
+    to_status: e.toStatus,
+    actor_id: e.actorId,
+    actor_role: e.actorRole,
+    location_label: e.locationLabel,
+    latitude: e.latitude,
+    longitude: e.longitude,
+    notes: e.notes,
+    occurred_at: e.occurredAt.toISOString(),
+    created_at: e.createdAt.toISOString(),
+  };
+}
+
+export type ColdChainSourceType = 'IOT_HTTP' | 'IOT_MQTT' | 'MANUAL_INSPECTOR';
+
+export interface ColdChainReadingEntity {
+  id: string;
+  lotId: string;
+  lotCode: string;
+  deviceId: string | null;
+  recordedByUserId: string | null;
+  sourceType: ColdChainSourceType;
+  temperatureC: number;
+  thresholdC: number;
+  isBreach: boolean;
+  isBuffered: boolean;
+  locationLabel: string;
+  recordedAt: Date;
+  receivedAt: Date;
+  createdAt: Date;
+}
+
+export interface ColdChainReadingDto {
+  id: string;
+  lot_id: string;
+  lot_code: string;
+  device_id: string | null;
+  recorded_by_user_id: string | null;
+  source_type: ColdChainSourceType;
+  temperature_c: number;
+  threshold_c: number;
+  is_breach: boolean;
+  is_buffered: boolean;
+  location_label: string;
+  recorded_at: string;
+  received_at: string;
+  created_at: string;
+}
+
+export function toColdChainReadingDto(r: ColdChainReadingEntity): ColdChainReadingDto {
+  return {
+    id: r.id,
+    lot_id: r.lotId,
+    lot_code: r.lotCode,
+    device_id: r.deviceId,
+    recorded_by_user_id: r.recordedByUserId,
+    source_type: r.sourceType,
+    temperature_c: r.temperatureC,
+    threshold_c: r.thresholdC,
+    is_breach: r.isBreach,
+    is_buffered: r.isBuffered,
+    location_label: r.locationLabel,
+    recorded_at: r.recordedAt.toISOString(),
+    received_at: r.receivedAt.toISOString(),
+    created_at: r.createdAt.toISOString(),
+  };
+}
+
+export interface PublicTraceabilityDto {
+  lot_code: string;
+  species: {
+    code: string;
+    common_name_fr: string;
+    local_name_wolof: string;
+    scientific_name: string;
+  };
+  preservation_mode: PreservationMode;
+  weight_kg: number;
+  capture_zone_label: string;
+  capture_coords: { latitude: number; longitude: number };
+  captured_at: string;
+  current_status: LotStatus;
+  has_photo: boolean;
+  photo_url: string | null;
+  has_sanitary_certificate: boolean;
+  cold_chain_summary: {
+    status: ColdChainStatus;
+    min_temp_c: number | null;
+    max_temp_c: number | null;
+    readings_count: number;
+    breach_count: number;
+  };
+  timeline: Array<{
+    status: LotStatus;
+    location_label: string;
+    notes: string;
+    occurred_at: string;
+  }>;
+}

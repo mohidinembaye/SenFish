@@ -19,6 +19,13 @@ import {
   DeterministicOceanAdapter,
   type IOceanConditionProvider,
 } from './adapters/oceanAdapter.js';
+import {
+  createMediaStorageFromEnv,
+  MemoryMediaStorage,
+  type IMediaStorage,
+} from './adapters/mediaStorage.js';
+import { MediaService } from './services/mediaService.js';
+import { LotService } from './services/lotService.js';
 import { registerMethodGuard405 } from './plugins/methodGuard405.js';
 import { createAuthPreHandler, createSseAuthPreHandler } from './plugins/authGuard.js';
 import { registerErrorHandler } from './plugins/errorHandler.js';
@@ -32,11 +39,14 @@ import { registerSafetyRoutes } from './routes/safetyRoutes.js';
 import { registerSosRoutes } from './routes/sosRoutes.js';
 import { registerZoneRoutes } from './routes/zoneRoutes.js';
 import { registerIuuRoutes } from './routes/iuuRoutes.js';
+import { registerMediaRoutes } from './routes/mediaRoutes.js';
+import { registerLotRoutes } from './routes/lotRoutes.js';
 
 export interface BuildAppOptions {
   config: AppConfig;
   repos?: IRepositoryRegistry;
   oceanProvider?: IOceanConditionProvider;
+  mediaStorage?: IMediaStorage;
   logger?: boolean;
 }
 
@@ -58,7 +68,7 @@ export async function buildApp(options: BuildAppOptions): Promise<SenFishApp> {
 
   const app = Fastify({
     logger: options.logger ?? false,
-    bodyLimit: 6 * 1024 * 1024, // marge pour future route upload 5 Mo
+    bodyLimit: 10 * 1024 * 1024, // marge pour permettre la validation RBAC avant 413 (> 5 Mo)
   });
 
   // Redaction sécurisée et en-têtes défensifs OWASP
@@ -93,6 +103,13 @@ export async function buildApp(options: BuildAppOptions): Promise<SenFishApp> {
     }
   });
 
+  // Parseur brut pour multipart/form-data (upload médias MinIO sans dépendance externe)
+  app.addContentTypeParser('multipart/form-data', { parseAs: 'buffer' }, (req, body, done) => {
+    const buf = Buffer.isBuffer(body) ? body : Buffer.from(body ?? '');
+    req.rawBody = buf;
+    done(null, buf);
+  });
+
   // 1. Garde 405 Method Not Allowed AVANT toute authentification (RM-03 / RM-09)
   registerMethodGuard405(app);
 
@@ -119,17 +136,25 @@ export async function buildApp(options: BuildAppOptions): Promise<SenFishApp> {
   const requireAuth = createAuthPreHandler(jwt, repos);
   const requireSseAuth = createSseAuthPreHandler(jwt, repos);
 
-  // 4. Enregistrement des routes Lot 1 & Lot 2
+  const mediaStorage: IMediaStorage =
+    options.mediaStorage ??
+    (config.dbMode === 'postgres' ? createMediaStorageFromEnv() : new MemoryMediaStorage());
+  const mediaService = new MediaService(repos, mediaStorage, auditService);
+  const lotService = new LotService(repos, auditService, sseHub);
+
+  // 4. Enregistrement des routes Lot 1, Lot 2 & Lot 3
   registerHealthRoutes(app, repos, config);
   registerAuthRoutes(app, authService, requireAuth);
   registerVesselRoutes(app, vesselService, iotService, requireAuth);
-  registerIotRoutes(app, iotService, requireAuth, sosService);
+  registerIotRoutes(app, iotService, requireAuth, sosService, lotService);
   registerAuditRoutes(app, auditService, requireAuth);
   registerSseRoutes(app, sseHub, requireSseAuth);
   registerSafetyRoutes(app, safetyService, requireAuth);
   registerSosRoutes(app, sosService, requireAuth);
   registerZoneRoutes(app, zoneService, requireAuth);
   registerIuuRoutes(app, iuuService, requireAuth);
+  registerMediaRoutes(app, mediaService, requireAuth);
+  registerLotRoutes(app, lotService, requireAuth);
 
   app.addHook('onClose', async () => {
     sseHub.closeAll();

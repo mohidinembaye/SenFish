@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { IotService } from '../services/iotService.js';
 import type { SosService } from '../services/sosService.js';
+import type { LotService } from '../services/lotService.js';
 
 function singleHeader(value: string | string[] | undefined): string | undefined {
   if (typeof value === 'string') return value;
@@ -13,6 +14,7 @@ export function registerIotRoutes(
   iotService: IotService,
   requireAuth: (request: FastifyRequest, reply: FastifyReply) => Promise<void>,
   sosService?: SosService,
+  lotService?: LotService,
 ): void {
   app.post('/api/iot/devices', { preHandler: [requireAuth] }, async (request, reply) => {
     const provisioned = await iotService.provisionDevice(
@@ -81,6 +83,31 @@ export function registerIotRoutes(
 
       const sos = await sosService.createIotSos(device, request.body, request.ip || null);
       return reply.status(201).send(sos);
+    });
+  }
+
+  if (lotService) {
+    // Sonde chaîne du froid IoT authentifiée par HMAC-SHA256 canonique (OPERATEUR_IOT)
+    app.post('/api/iot/cold-chain', async (request, reply) => {
+      const rawBody = request.rawBody ?? Buffer.from(JSON.stringify(request.body ?? {}), 'utf8');
+      const pathOnly = (request.url.split('?')[0] ?? '/api/iot/cold-chain').replace(/\/+$/, '');
+
+      const { device } = await iotService.verifyHmacRequest({
+        deviceId: singleHeader(request.headers['x-device-id']),
+        timestampHeader: singleHeader(request.headers['x-device-timestamp']),
+        signatureHeader: singleHeader(request.headers['x-device-signature']),
+        method: 'POST',
+        path: pathOnly,
+        rawBody,
+      });
+
+      const reading = await lotService.recordColdChainIot(
+        device,
+        request.body,
+        'HTTP',
+        request.ip || null,
+      );
+      return reply.status(201).send(reading);
     });
   }
 }

@@ -2,19 +2,26 @@ import crypto from 'node:crypto';
 import {
   DEFAULT_THRESHOLDS,
   type AuditLogEntity,
+  type ColdChainReadingEntity,
+  type ColdChainStatus,
   type DeviceStatus,
+  type FishLotEntity,
   type IotDeviceEntity,
   type IuuAlertEntity,
   type IuuAlertType,
   type IuuStatus,
   type LandingSiteEntity,
+  type LotStatus,
+  type MediaAssetEntity,
   type ProtectedZoneEntity,
   type SafetyAnomalyEntity,
   type SafetyAnomalyType,
   type SosAlertEntity,
   type SosStatus,
+  type SpeciesEntity,
   type TelemetryPositionEntity,
   type ThresholdConfig,
+  type TraceabilityEventEntity,
   type UserEntity,
   type VesselEntity,
   type VesselType,
@@ -23,8 +30,11 @@ import { Errors } from '../../domain/errors.js';
 import type {
   AuditLogFilter,
   CreateAuditLogInput,
+  CreateColdChainReadingInput,
+  CreateFishLotInput,
   CreateIotDeviceInput,
   CreateIuuAlertInput,
+  CreateMediaAssetInput,
   CreateProtectedZoneInput,
   CreateSafetyAnomalyInput,
   CreateSosAlertInput,
@@ -32,11 +42,21 @@ import type {
   CreateUserInput,
   CreateVesselInput,
   IRepositoryRegistry,
+  TransitionFishLotInput,
   UpdateIuuAlertInput,
   UpdateProtectedZoneInput,
   UpdateSosAlertInput,
   UpdateVesselInput,
 } from '../interfaces.js';
+
+const DEFAULT_SPECIES_SEED: SpeciesEntity[] = [
+  { code: 'SARDINELLE', commonNameFr: 'Sardinelle ronde', localNameWolof: 'Yaboy', scientificName: 'Sardinella aurita', sstMinC: 17.0, sstOptC: 21.0, sstMaxC: 26.0, chlOptMgM3: 2.5, maxCurrentMs: 0.8, depthZone: 'COTIER', basePriceFcfa: 800 },
+  { code: 'THIOF', commonNameFr: 'Mérou blanc', localNameWolof: 'Thiof', scientificName: 'Epinephelus aeneus', sstMinC: 18.0, sstOptC: 22.5, sstMaxC: 27.5, chlOptMgM3: 1.4, maxCurrentMs: 0.6, depthZone: 'PLATEAU', basePriceFcfa: 5500 },
+  { code: 'DORADE', commonNameFr: 'Dorade rose', localNameWolof: 'Pageot/Dorade', scientificName: 'Pagellus bellottii', sstMinC: 18.5, sstOptC: 23.0, sstMaxC: 28.0, chlOptMgM3: 1.6, maxCurrentMs: 0.65, depthZone: 'PLATEAU', basePriceFcfa: 3200 },
+  { code: 'THON_ALBACORE', commonNameFr: 'Thon albacore', localNameWolof: 'Thon', scientificName: 'Thunnus albacares', sstMinC: 21.0, sstOptC: 25.5, sstMaxC: 29.5, chlOptMgM3: 0.9, maxCurrentMs: 1.2, depthZone: 'PELAGIQUE_LARGE', basePriceFcfa: 4200 },
+  { code: 'POULPE', commonNameFr: 'Poulpe commun', localNameWolof: 'Yeur', scientificName: 'Octopus vulgaris', sstMinC: 17.5, sstOptC: 21.5, sstMaxC: 26.5, chlOptMgM3: 1.8, maxCurrentMs: 0.5, depthZone: 'COTIER', basePriceFcfa: 3800 },
+  { code: 'CREVETTE', commonNameFr: 'Crevette côtière', localNameWolof: 'Sipa-sipa', scientificName: 'Penaeus notialis', sstMinC: 20.0, sstOptC: 24.5, sstMaxC: 29.0, chlOptMgM3: 2.1, maxCurrentMs: 0.45, depthZone: 'COTIER', basePriceFcfa: 6500 },
+];
 
 const DEFAULT_PROTECTED_ZONES_SEED: Array<Omit<ProtectedZoneEntity, 'id' | 'createdAt' | 'updatedAt'>> = [
   {
@@ -151,10 +171,18 @@ export class MemoryRepositoryRegistry implements IRepositoryRegistry {
   private readonly iuuAlerts = new Map<string, IuuAlertEntity>();
   private readonly auditLogs: AuditLogEntity[] = [];
   private readonly thresholds: ThresholdConfig = { ...DEFAULT_THRESHOLDS };
+  private readonly species = new Map<string, SpeciesEntity>();
+  private readonly mediaAssets = new Map<string, MediaAssetEntity>();
+  private readonly fishLots = new Map<string, FishLotEntity>();
+  private readonly traceabilityEvents: TraceabilityEventEntity[] = [];
+  private readonly coldChainReadings: ColdChainReadingEntity[] = [];
 
   constructor() {
     for (const site of DEFAULT_LANDING_SITES) {
       this.landingSites.set(site.code, { ...site });
+    }
+    for (const sp of DEFAULT_SPECIES_SEED) {
+      this.species.set(sp.code, { ...sp });
     }
     const now = new Date();
     for (const z of DEFAULT_PROTECTED_ZONES_SEED) {
@@ -743,6 +771,204 @@ export class MemoryRepositoryRegistry implements IRepositoryRegistry {
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
       .slice(filter.offset, filter.offset + filter.limit)
       .map((a) => ({ ...a }));
+  }
+
+  // Lot 3 — Species Reference, Media Assets, Lots, Traceability & Cold Chain
+  public async findSpeciesByCode(code: string): Promise<SpeciesEntity | null> {
+    const sp = this.species.get(code.trim().toUpperCase());
+    return sp ? { ...sp } : null;
+  }
+
+  public async listSpecies(): Promise<SpeciesEntity[]> {
+    return Array.from(this.species.values()).map((s) => ({ ...s }));
+  }
+
+  public async createMediaAsset(input: CreateMediaAssetInput): Promise<MediaAssetEntity> {
+    const entity: MediaAssetEntity = {
+      id: crypto.randomUUID(),
+      bucket: input.bucket,
+      objectKey: input.objectKey,
+      mimeType: input.mimeType,
+      sizeBytes: input.sizeBytes,
+      sha256Hex: input.sha256Hex,
+      uploadedBy: input.uploadedBy,
+      createdAt: new Date(),
+    };
+    this.mediaAssets.set(entity.id, entity);
+    return { ...entity };
+  }
+
+  public async findMediaAssetById(id: string): Promise<MediaAssetEntity | null> {
+    const m = this.mediaAssets.get(id);
+    return m ? { ...m } : null;
+  }
+
+  public async createFishLot(
+    input: CreateFishLotInput,
+  ): Promise<{ lot: FishLotEntity; event: TraceabilityEventEntity }> {
+    if (this.fishLots.has(input.lotCode)) {
+      throw Errors.conflict('LOT_CODE_EXISTS', 'Un lot existe déjà avec ce code.');
+    }
+    const now = new Date();
+    const lot: FishLotEntity = {
+      id: crypto.randomUUID(),
+      lotCode: input.lotCode,
+      vesselId: input.vesselId,
+      ownerId: input.ownerId,
+      speciesCode: input.speciesCode,
+      weightKg: input.weightKg,
+      preservationMode: input.preservationMode,
+      captureLat: input.captureLat,
+      captureLon: input.captureLon,
+      captureZoneLabel: input.captureZoneLabel,
+      capturedAt: input.capturedAt,
+      currentStatus: 'CAPTURE',
+      coldChainStatus: 'CONFORME',
+      photoMediaId: input.photoMediaId,
+      certificateMediaId: null,
+      landingSiteCode: null,
+      version: 1,
+      createdAt: now,
+      updatedAt: now,
+    };
+    const event: TraceabilityEventEntity = {
+      id: crypto.randomUUID(),
+      lotId: lot.id,
+      lotCode: lot.lotCode,
+      fromStatus: null,
+      toStatus: 'CAPTURE',
+      actorId: input.actorId,
+      actorRole: input.actorRole,
+      locationLabel: input.captureZoneLabel,
+      latitude: input.captureLat,
+      longitude: input.captureLon,
+      notes: 'Déclaration initiale de capture',
+      occurredAt: input.capturedAt,
+      createdAt: now,
+    };
+    this.fishLots.set(lot.lotCode, lot);
+    this.traceabilityEvents.push(Object.freeze({ ...event }));
+    return { lot: { ...lot }, event: { ...event } };
+  }
+
+  public async findFishLotByCode(lotCode: string): Promise<FishLotEntity | null> {
+    const l = this.fishLots.get(lotCode);
+    return l ? { ...l } : null;
+  }
+
+  public async listFishLots(filter: {
+    ownerId?: string;
+    status?: LotStatus;
+    coldChainStatus?: ColdChainStatus;
+    speciesCode?: string;
+    vesselId?: string;
+  }): Promise<FishLotEntity[]> {
+    return Array.from(this.fishLots.values())
+      .filter((l) => {
+        if (filter.ownerId && l.ownerId !== filter.ownerId) return false;
+        if (filter.status && l.currentStatus !== filter.status) return false;
+        if (filter.coldChainStatus && l.coldChainStatus !== filter.coldChainStatus) return false;
+        if (filter.speciesCode && l.speciesCode !== filter.speciesCode) return false;
+        if (filter.vesselId && l.vesselId !== filter.vesselId) return false;
+        return true;
+      })
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .map((l) => ({ ...l }));
+  }
+
+  public async transitionFishLot(
+    input: TransitionFishLotInput,
+  ): Promise<{ lot: FishLotEntity; event: TraceabilityEventEntity } | null> {
+    const existing = this.fishLots.get(input.lotCode);
+    if (!existing) return null;
+    // Verrou optimiste synchrone (miroir de SELECT ... FOR UPDATE)
+    if (
+      existing.currentStatus !== input.expectedStatus ||
+      existing.version !== input.expectedVersion
+    ) {
+      throw Errors.conflict(
+        'LOT_TRANSITION_CONFLICT',
+        'Transition concurrente détectée sur ce lot. Rechargez son état actuel.',
+      );
+    }
+    const now = new Date();
+    const updated: FishLotEntity = {
+      ...existing,
+      currentStatus: input.toStatus,
+      landingSiteCode:
+        input.landingSiteCode !== undefined ? input.landingSiteCode : existing.landingSiteCode,
+      certificateMediaId:
+        input.certificateMediaId !== undefined
+          ? input.certificateMediaId
+          : existing.certificateMediaId,
+      version: existing.version + 1,
+      updatedAt: now,
+    };
+    const event: TraceabilityEventEntity = {
+      id: crypto.randomUUID(),
+      lotId: updated.id,
+      lotCode: updated.lotCode,
+      fromStatus: existing.currentStatus,
+      toStatus: input.toStatus,
+      actorId: input.actorId,
+      actorRole: input.actorRole,
+      locationLabel: input.locationLabel,
+      latitude: input.latitude,
+      longitude: input.longitude,
+      notes: input.notes,
+      occurredAt: now,
+      createdAt: now,
+    };
+    this.fishLots.set(updated.lotCode, updated);
+    this.traceabilityEvents.push(Object.freeze({ ...event }));
+    return { lot: { ...updated }, event: { ...event } };
+  }
+
+  public async listTraceabilityEventsByLotCode(lotCode: string): Promise<TraceabilityEventEntity[]> {
+    return this.traceabilityEvents
+      .filter((e) => e.lotCode === lotCode)
+      .sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime())
+      .map((e) => ({ ...e }));
+  }
+
+  public async insertColdChainReading(
+    input: CreateColdChainReadingInput,
+  ): Promise<ColdChainReadingEntity> {
+    const entity: ColdChainReadingEntity = {
+      id: crypto.randomUUID(),
+      lotId: input.lotId,
+      lotCode: input.lotCode,
+      deviceId: input.deviceId,
+      recordedByUserId: input.recordedByUserId,
+      sourceType: input.sourceType,
+      temperatureC: input.temperatureC,
+      thresholdC: input.thresholdC,
+      isBreach: input.isBreach,
+      isBuffered: input.isBuffered,
+      locationLabel: input.locationLabel,
+      recordedAt: input.recordedAt,
+      receivedAt: input.receivedAt,
+      createdAt: new Date(),
+    };
+    this.coldChainReadings.push(Object.freeze({ ...entity }));
+    if (input.isBreach) {
+      const lot = this.fishLots.get(input.lotCode);
+      if (lot && lot.coldChainStatus !== 'BREACHED') {
+        this.fishLots.set(input.lotCode, {
+          ...lot,
+          coldChainStatus: 'BREACHED',
+          updatedAt: new Date(),
+        });
+      }
+    }
+    return { ...entity };
+  }
+
+  public async listColdChainReadingsByLotCode(lotCode: string): Promise<ColdChainReadingEntity[]> {
+    return this.coldChainReadings
+      .filter((r) => r.lotCode === lotCode)
+      .sort((a, b) => a.recordedAt.getTime() - b.recordedAt.getTime())
+      .map((r) => ({ ...r }));
   }
 
   public async healthCheck(): Promise<{ database: 'ok' | 'error'; postgis: 'ok' | 'error' }> {

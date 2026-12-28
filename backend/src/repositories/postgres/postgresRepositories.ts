@@ -2,12 +2,21 @@ import pg from 'pg';
 import {
   DEFAULT_THRESHOLDS,
   type AuditLogEntity,
+  type ColdChainReadingEntity,
+  type ColdChainSourceType,
+  type ColdChainStatus,
   type DeviceStatus,
+  type FishLotEntity,
   type IotDeviceEntity,
   type IuuAlertEntity,
   type IuuAlertType,
   type IuuStatus,
   type LandingSiteEntity,
+  type LotStatus,
+  type MediaAssetEntity,
+  type MediaBucket,
+  type MediaMimeType,
+  type PreservationMode,
   type ProtectedZoneEntity,
   type SafetyAnomalyEntity,
   type SafetyAnomalyType,
@@ -16,9 +25,12 @@ import {
   type SosStatus,
   type SosTrajectoryPoint,
   type SosVesselSnapshot,
+  type SpeciesEntity,
   type TelemetryPositionEntity,
   type ThresholdConfig,
+  type TraceabilityEventEntity,
   type UserEntity,
+  type UserRole,
   type VesselEntity,
   type VesselType,
 } from '../../domain/types.js';
@@ -27,8 +39,11 @@ import { Errors } from '../../domain/errors.js';
 import type {
   AuditLogFilter,
   CreateAuditLogInput,
+  CreateColdChainReadingInput,
+  CreateFishLotInput,
   CreateIotDeviceInput,
   CreateIuuAlertInput,
+  CreateMediaAssetInput,
   CreateProtectedZoneInput,
   CreateSafetyAnomalyInput,
   CreateSosAlertInput,
@@ -36,6 +51,7 @@ import type {
   CreateUserInput,
   CreateVesselInput,
   IRepositoryRegistry,
+  TransitionFishLotInput,
   UpdateIuuAlertInput,
   UpdateProtectedZoneInput,
   UpdateSosAlertInput,
@@ -989,6 +1005,490 @@ export class PostgresRepositoryRegistry implements IRepositoryRegistry {
       params,
     );
     return res.rows.map((r: Record<string, unknown>) => mapAuditLog(r));
+  }
+
+  // Lot 3 — Species Reference, Media Assets, Lots, Traceability & Cold Chain
+  public async findSpeciesByCode(code: string): Promise<SpeciesEntity | null> {
+    const res = await this.pool.query('SELECT * FROM species_reference WHERE code = $1', [
+      code.trim().toUpperCase(),
+    ]);
+    if (!res.rows[0]) return null;
+    const r = res.rows[0] as Record<string, unknown>;
+    return {
+      code: String(r.code),
+      commonNameFr: String(r.common_name_fr),
+      localNameWolof: String(r.local_name_wolof),
+      scientificName: String(r.scientific_name),
+      sstMinC: Number(r.sst_min_c),
+      sstOptC: Number(r.sst_opt_c),
+      sstMaxC: Number(r.sst_max_c),
+      chlOptMgM3: Number(r.chl_opt_mg_m3),
+      maxCurrentMs: Number(r.max_current_ms),
+      depthZone: r.depth_zone as SpeciesEntity['depthZone'],
+      basePriceFcfa: Number(r.base_price_fcfa),
+    };
+  }
+
+  public async listSpecies(): Promise<SpeciesEntity[]> {
+    const res = await this.pool.query('SELECT * FROM species_reference ORDER BY code ASC');
+    return (res.rows as Record<string, unknown>[]).map((r) => ({
+      code: String(r.code),
+      commonNameFr: String(r.common_name_fr),
+      localNameWolof: String(r.local_name_wolof),
+      scientificName: String(r.scientific_name),
+      sstMinC: Number(r.sst_min_c),
+      sstOptC: Number(r.sst_opt_c),
+      sstMaxC: Number(r.sst_max_c),
+      chlOptMgM3: Number(r.chl_opt_mg_m3),
+      maxCurrentMs: Number(r.max_current_ms),
+      depthZone: r.depth_zone as SpeciesEntity['depthZone'],
+      basePriceFcfa: Number(r.base_price_fcfa),
+    }));
+  }
+
+  public async createMediaAsset(input: CreateMediaAssetInput): Promise<MediaAssetEntity> {
+    const res = await this.pool.query(
+      `INSERT INTO media_assets (bucket, object_key, mime_type, size_bytes, sha256_hex, uploaded_by)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING *`,
+      [
+        input.bucket,
+        input.objectKey,
+        input.mimeType,
+        input.sizeBytes,
+        input.sha256Hex,
+        input.uploadedBy,
+      ],
+    );
+    const r = res.rows[0] as Record<string, unknown>;
+    return {
+      id: String(r.id),
+      bucket: r.bucket as MediaBucket,
+      objectKey: String(r.object_key),
+      mimeType: r.mime_type as MediaMimeType,
+      sizeBytes: Number(r.size_bytes),
+      sha256Hex: String(r.sha256_hex),
+      uploadedBy: String(r.uploaded_by),
+      createdAt: new Date(r.created_at as string),
+    };
+  }
+
+  public async findMediaAssetById(id: string): Promise<MediaAssetEntity | null> {
+    const res = await this.pool.query('SELECT * FROM media_assets WHERE id = $1', [id]);
+    if (!res.rows[0]) return null;
+    const r = res.rows[0] as Record<string, unknown>;
+    return {
+      id: String(r.id),
+      bucket: r.bucket as MediaBucket,
+      objectKey: String(r.object_key),
+      mimeType: r.mime_type as MediaMimeType,
+      sizeBytes: Number(r.size_bytes),
+      sha256Hex: String(r.sha256_hex),
+      uploadedBy: String(r.uploaded_by),
+      createdAt: new Date(r.created_at as string),
+    };
+  }
+
+  public async createFishLot(
+    input: CreateFishLotInput,
+  ): Promise<{ lot: FishLotEntity; event: TraceabilityEventEntity }> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const lotRes = await client.query(
+        `INSERT INTO fish_lots
+           (lot_code, vessel_id, owner_id, species_code, weight_kg, preservation_mode,
+            capture_position, capture_lat, capture_lon, capture_zone_label, captured_at,
+            current_status, cold_chain_status, photo_media_id)
+         VALUES
+           ($1, $2, $3, $4, $5, $6,
+            ST_SetSRID(ST_MakePoint($8, $7), 4326)::geography, $7, $8, $9, $10,
+            'CAPTURE', 'CONFORME', $11)
+         RETURNING *`,
+        [
+          input.lotCode,
+          input.vesselId,
+          input.ownerId,
+          input.speciesCode,
+          input.weightKg,
+          input.preservationMode,
+          input.captureLat,
+          input.captureLon,
+          input.captureZoneLabel,
+          input.capturedAt.toISOString(),
+          input.photoMediaId,
+        ],
+      );
+      const lotRow = lotRes.rows[0] as Record<string, unknown>;
+      const lot: FishLotEntity = {
+        id: String(lotRow.id),
+        lotCode: String(lotRow.lot_code),
+        vesselId: String(lotRow.vessel_id),
+        ownerId: String(lotRow.owner_id),
+        speciesCode: String(lotRow.species_code),
+        weightKg: Number(lotRow.weight_kg),
+        preservationMode: lotRow.preservation_mode as PreservationMode,
+        captureLat: Number(lotRow.capture_lat),
+        captureLon: Number(lotRow.capture_lon),
+        captureZoneLabel: String(lotRow.capture_zone_label),
+        capturedAt: new Date(lotRow.captured_at as string),
+        currentStatus: lotRow.current_status as LotStatus,
+        coldChainStatus: lotRow.cold_chain_status as ColdChainStatus,
+        photoMediaId: lotRow.photo_media_id ? String(lotRow.photo_media_id) : null,
+        certificateMediaId: lotRow.certificate_media_id
+          ? String(lotRow.certificate_media_id)
+          : null,
+        landingSiteCode: lotRow.landing_site_code ? String(lotRow.landing_site_code) : null,
+        version: Number(lotRow.version),
+        createdAt: new Date(lotRow.created_at as string),
+        updatedAt: new Date(lotRow.updated_at as string),
+      };
+      const evRes = await client.query(
+        `INSERT INTO traceability_events
+           (lot_id, lot_code, from_status, to_status, actor_id, actor_role, location_label, position, notes, occurred_at)
+         VALUES
+           ($1, $2, NULL, 'CAPTURE', $3, $4, $5, ST_SetSRID(ST_MakePoint($7, $6), 4326)::geography, $8, $9)
+         RETURNING *, ST_Y(position::geometry) AS lat, ST_X(position::geometry) AS lon`,
+        [
+          lot.id,
+          lot.lotCode,
+          input.actorId,
+          input.actorRole,
+          input.captureZoneLabel,
+          input.captureLat,
+          input.captureLon,
+          'Déclaration initiale de capture',
+          input.capturedAt.toISOString(),
+        ],
+      );
+      const evRow = evRes.rows[0] as Record<string, unknown>;
+      await client.query('COMMIT');
+      return {
+        lot,
+        event: {
+          id: String(evRow.id),
+          lotId: String(evRow.lot_id),
+          lotCode: String(evRow.lot_code),
+          fromStatus: null,
+          toStatus: evRow.to_status as LotStatus,
+          actorId: String(evRow.actor_id),
+          actorRole: evRow.actor_role as UserRole,
+          locationLabel: String(evRow.location_label),
+          latitude: evRow.lat !== null && evRow.lat !== undefined ? Number(evRow.lat) : null,
+          longitude: evRow.lon !== null && evRow.lon !== undefined ? Number(evRow.lon) : null,
+          notes: String(evRow.notes),
+          occurredAt: new Date(evRow.occurred_at as string),
+          createdAt: new Date(evRow.created_at as string),
+        },
+      };
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  public async findFishLotByCode(lotCode: string): Promise<FishLotEntity | null> {
+    const res = await this.pool.query('SELECT * FROM fish_lots WHERE lot_code = $1', [lotCode]);
+    if (!res.rows[0]) return null;
+    const r = res.rows[0] as Record<string, unknown>;
+    return {
+      id: String(r.id),
+      lotCode: String(r.lot_code),
+      vesselId: String(r.vessel_id),
+      ownerId: String(r.owner_id),
+      speciesCode: String(r.species_code),
+      weightKg: Number(r.weight_kg),
+      preservationMode: r.preservation_mode as PreservationMode,
+      captureLat: Number(r.capture_lat),
+      captureLon: Number(r.capture_lon),
+      captureZoneLabel: String(r.capture_zone_label),
+      capturedAt: new Date(r.captured_at as string),
+      currentStatus: r.current_status as LotStatus,
+      coldChainStatus: r.cold_chain_status as ColdChainStatus,
+      photoMediaId: r.photo_media_id ? String(r.photo_media_id) : null,
+      certificateMediaId: r.certificate_media_id ? String(r.certificate_media_id) : null,
+      landingSiteCode: r.landing_site_code ? String(r.landing_site_code) : null,
+      version: Number(r.version),
+      createdAt: new Date(r.created_at as string),
+      updatedAt: new Date(r.updated_at as string),
+    };
+  }
+
+  public async listFishLots(filter: {
+    ownerId?: string;
+    status?: LotStatus;
+    coldChainStatus?: ColdChainStatus;
+    speciesCode?: string;
+    vesselId?: string;
+  }): Promise<FishLotEntity[]> {
+    const conditions: string[] = [];
+    const params: unknown[] = [];
+    if (filter.ownerId) {
+      params.push(filter.ownerId);
+      conditions.push(`owner_id = $${params.length}`);
+    }
+    if (filter.status) {
+      params.push(filter.status);
+      conditions.push(`current_status = $${params.length}`);
+    }
+    if (filter.coldChainStatus) {
+      params.push(filter.coldChainStatus);
+      conditions.push(`cold_chain_status = $${params.length}`);
+    }
+    if (filter.speciesCode) {
+      params.push(filter.speciesCode);
+      conditions.push(`species_code = $${params.length}`);
+    }
+    if (filter.vesselId) {
+      params.push(filter.vesselId);
+      conditions.push(`vessel_id = $${params.length}`);
+    }
+    const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const res = await this.pool.query(
+      `SELECT * FROM fish_lots ${where} ORDER BY created_at DESC`,
+      params,
+    );
+    return (res.rows as Record<string, unknown>[]).map((r) => ({
+      id: String(r.id),
+      lotCode: String(r.lot_code),
+      vesselId: String(r.vessel_id),
+      ownerId: String(r.owner_id),
+      speciesCode: String(r.species_code),
+      weightKg: Number(r.weight_kg),
+      preservationMode: r.preservation_mode as PreservationMode,
+      captureLat: Number(r.capture_lat),
+      captureLon: Number(r.capture_lon),
+      captureZoneLabel: String(r.capture_zone_label),
+      capturedAt: new Date(r.captured_at as string),
+      currentStatus: r.current_status as LotStatus,
+      coldChainStatus: r.cold_chain_status as ColdChainStatus,
+      photoMediaId: r.photo_media_id ? String(r.photo_media_id) : null,
+      certificateMediaId: r.certificate_media_id ? String(r.certificate_media_id) : null,
+      landingSiteCode: r.landing_site_code ? String(r.landing_site_code) : null,
+      version: Number(r.version),
+      createdAt: new Date(r.created_at as string),
+      updatedAt: new Date(r.updated_at as string),
+    }));
+  }
+
+  public async transitionFishLot(
+    input: TransitionFishLotInput,
+  ): Promise<{ lot: FishLotEntity; event: TraceabilityEventEntity } | null> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const lockRes = await client.query(
+        'SELECT * FROM fish_lots WHERE lot_code = $1 FOR UPDATE',
+        [input.lotCode],
+      );
+      if (!lockRes.rows[0]) {
+        await client.query('ROLLBACK');
+        return null;
+      }
+      const existing = lockRes.rows[0] as Record<string, unknown>;
+      if (
+        String(existing.current_status) !== input.expectedStatus ||
+        Number(existing.version) !== input.expectedVersion
+      ) {
+        await client.query('ROLLBACK');
+        throw Errors.conflict(
+          'LOT_TRANSITION_CONFLICT',
+          'Transition concurrente détectée sur ce lot. Rechargez son état actuel.',
+        );
+      }
+      const updRes = await client.query(
+        `UPDATE fish_lots
+         SET current_status = $2,
+             landing_site_code = COALESCE($3, landing_site_code),
+             certificate_media_id = COALESCE($4, certificate_media_id),
+             version = version + 1,
+             updated_at = NOW()
+         WHERE id = $1
+         RETURNING *`,
+        [
+          existing.id,
+          input.toStatus,
+          input.landingSiteCode ?? null,
+          input.certificateMediaId ?? null,
+        ],
+      );
+      const r = updRes.rows[0] as Record<string, unknown>;
+      const posSql =
+        input.latitude !== null && input.longitude !== null
+          ? 'ST_SetSRID(ST_MakePoint($9, $8), 4326)::geography'
+          : 'NULL';
+      const evRes = await client.query(
+        `INSERT INTO traceability_events
+           (lot_id, lot_code, from_status, to_status, actor_id, actor_role, location_label, position, notes, occurred_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, ${posSql}, $10, NOW())
+         RETURNING *, ST_Y(position::geometry) AS lat, ST_X(position::geometry) AS lon`,
+        [
+          r.id,
+          r.lot_code,
+          existing.current_status,
+          input.toStatus,
+          input.actorId,
+          input.actorRole,
+          input.locationLabel,
+          input.latitude,
+          input.longitude,
+          input.notes,
+        ],
+      );
+      const evRow = evRes.rows[0] as Record<string, unknown>;
+      await client.query('COMMIT');
+      return {
+        lot: {
+          id: String(r.id),
+          lotCode: String(r.lot_code),
+          vesselId: String(r.vessel_id),
+          ownerId: String(r.owner_id),
+          speciesCode: String(r.species_code),
+          weightKg: Number(r.weight_kg),
+          preservationMode: r.preservation_mode as PreservationMode,
+          captureLat: Number(r.capture_lat),
+          captureLon: Number(r.capture_lon),
+          captureZoneLabel: String(r.capture_zone_label),
+          capturedAt: new Date(r.captured_at as string),
+          currentStatus: r.current_status as LotStatus,
+          coldChainStatus: r.cold_chain_status as ColdChainStatus,
+          photoMediaId: r.photo_media_id ? String(r.photo_media_id) : null,
+          certificateMediaId: r.certificate_media_id ? String(r.certificate_media_id) : null,
+          landingSiteCode: r.landing_site_code ? String(r.landing_site_code) : null,
+          version: Number(r.version),
+          createdAt: new Date(r.created_at as string),
+          updatedAt: new Date(r.updated_at as string),
+        },
+        event: {
+          id: String(evRow.id),
+          lotId: String(evRow.lot_id),
+          lotCode: String(evRow.lot_code),
+          fromStatus: evRow.from_status ? (evRow.from_status as LotStatus) : null,
+          toStatus: evRow.to_status as LotStatus,
+          actorId: String(evRow.actor_id),
+          actorRole: evRow.actor_role as UserRole,
+          locationLabel: String(evRow.location_label),
+          latitude: evRow.lat !== null && evRow.lat !== undefined ? Number(evRow.lat) : null,
+          longitude: evRow.lon !== null && evRow.lon !== undefined ? Number(evRow.lon) : null,
+          notes: String(evRow.notes),
+          occurredAt: new Date(evRow.occurred_at as string),
+          createdAt: new Date(evRow.created_at as string),
+        },
+      };
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  public async listTraceabilityEventsByLotCode(lotCode: string): Promise<TraceabilityEventEntity[]> {
+    const res = await this.pool.query(
+      `SELECT *, ST_Y(position::geometry) AS lat, ST_X(position::geometry) AS lon
+       FROM traceability_events WHERE lot_code = $1 ORDER BY occurred_at ASC`,
+      [lotCode],
+    );
+    return (res.rows as Record<string, unknown>[]).map((r) => ({
+      id: String(r.id),
+      lotId: String(r.lot_id),
+      lotCode: String(r.lot_code),
+      fromStatus: r.from_status ? (r.from_status as LotStatus) : null,
+      toStatus: r.to_status as LotStatus,
+      actorId: String(r.actor_id),
+      actorRole: r.actor_role as UserRole,
+      locationLabel: String(r.location_label),
+      latitude: r.lat !== null && r.lat !== undefined ? Number(r.lat) : null,
+      longitude: r.lon !== null && r.lon !== undefined ? Number(r.lon) : null,
+      notes: String(r.notes),
+      occurredAt: new Date(r.occurred_at as string),
+      createdAt: new Date(r.created_at as string),
+    }));
+  }
+
+  public async insertColdChainReading(
+    input: CreateColdChainReadingInput,
+  ): Promise<ColdChainReadingEntity> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const res = await client.query(
+        `INSERT INTO cold_chain_readings
+           (lot_id, lot_code, device_id, recorded_by_user_id, source_type,
+            temperature_c, threshold_c, is_breach, is_buffered, location_label, recorded_at, received_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+         RETURNING *`,
+        [
+          input.lotId,
+          input.lotCode,
+          input.deviceId,
+          input.recordedByUserId,
+          input.sourceType,
+          input.temperatureC,
+          input.thresholdC,
+          input.isBreach,
+          input.isBuffered,
+          input.locationLabel,
+          input.recordedAt.toISOString(),
+          input.receivedAt.toISOString(),
+        ],
+      );
+      if (input.isBreach) {
+        await client.query(
+          `UPDATE fish_lots SET cold_chain_status = 'BREACHED', updated_at = NOW()
+           WHERE lot_code = $1 AND cold_chain_status <> 'BREACHED'`,
+          [input.lotCode],
+        );
+      }
+      await client.query('COMMIT');
+      const r = res.rows[0] as Record<string, unknown>;
+      return {
+        id: String(r.id),
+        lotId: String(r.lot_id),
+        lotCode: String(r.lot_code),
+        deviceId: r.device_id ? String(r.device_id) : null,
+        recordedByUserId: r.recorded_by_user_id ? String(r.recorded_by_user_id) : null,
+        sourceType: r.source_type as ColdChainSourceType,
+        temperatureC: Number(r.temperature_c),
+        thresholdC: Number(r.threshold_c),
+        isBreach: Boolean(r.is_breach),
+        isBuffered: Boolean(r.is_buffered),
+        locationLabel: String(r.location_label),
+        recordedAt: new Date(r.recorded_at as string),
+        receivedAt: new Date(r.received_at as string),
+        createdAt: new Date(r.created_at as string),
+      };
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  public async listColdChainReadingsByLotCode(lotCode: string): Promise<ColdChainReadingEntity[]> {
+    const res = await this.pool.query(
+      'SELECT * FROM cold_chain_readings WHERE lot_code = $1 ORDER BY recorded_at ASC',
+      [lotCode],
+    );
+    return (res.rows as Record<string, unknown>[]).map((r) => ({
+      id: String(r.id),
+      lotId: String(r.lot_id),
+      lotCode: String(r.lot_code),
+      deviceId: r.device_id ? String(r.device_id) : null,
+      recordedByUserId: r.recorded_by_user_id ? String(r.recorded_by_user_id) : null,
+      sourceType: r.source_type as ColdChainSourceType,
+      temperatureC: Number(r.temperature_c),
+      thresholdC: Number(r.threshold_c),
+      isBreach: Boolean(r.is_breach),
+      isBuffered: Boolean(r.is_buffered),
+      locationLabel: String(r.location_label),
+      recordedAt: new Date(r.recorded_at as string),
+      receivedAt: new Date(r.received_at as string),
+      createdAt: new Date(r.created_at as string),
+    }));
   }
 
   public async healthCheck(): Promise<{ database: 'ok' | 'error'; postgis: 'ok' | 'error' }> {

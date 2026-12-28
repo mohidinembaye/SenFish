@@ -45,6 +45,15 @@ const ROUTE_METHOD_RULES: RouteMethodRule[] = [
   { pattern: /^\/api\/iuu\/alerts$/, allowed: ['GET'] },
   { pattern: /^\/api\/iuu\/alerts\/[^/]+$/, allowed: ['GET'] },
   { pattern: /^\/api\/iuu\/alerts\/[^/]+\/status$/, allowed: ['PATCH'] },
+  // Lot 3 — Médias MinIO, Traçabilité, Chaîne du froid & QR Public
+  { pattern: /^\/api\/media\/upload$/, allowed: ['POST'] },
+  { pattern: /^\/api\/media\/[^/]+$/, allowed: ['GET'] },
+  { pattern: /^\/api\/public\/media\/[^/]+\/photo$/, allowed: ['GET'] },
+  { pattern: /^\/api\/lots$/, allowed: ['GET', 'POST'] },
+  { pattern: /^\/api\/lots\/[^/]+$/, allowed: ['GET'] },
+  { pattern: /^\/api\/lots\/[^/]+\/transitions$/, allowed: ['POST'] },
+  { pattern: /^\/api\/iot\/cold-chain$/, allowed: ['POST'] },
+  { pattern: /^\/api\/public\/traceability\/[^/]+$/, allowed: ['GET'] },
 ];
 
 export function registerMethodGuard405(app: FastifyInstance): void {
