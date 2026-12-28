@@ -1,14 +1,23 @@
 import type {
   ActorRole,
   AuditLogEntity,
+  ColdChainReadingEntity,
+  ColdChainSourceType,
+  ColdChainStatus,
   DeviceStatus,
   DeviceType,
+  FishLotEntity,
   IotDeviceEntity,
   IuuAlertEntity,
   IuuAlertType,
   IuuSeverity,
   IuuStatus,
   LandingSiteEntity,
+  LotStatus,
+  MediaAssetEntity,
+  MediaBucket,
+  MediaMimeType,
+  PreservationMode,
   ProtectedZoneEntity,
   ProtectedZoneType,
   SafetyAnomalyEntity,
@@ -21,8 +30,10 @@ import type {
   SosTriggerSource,
   SosVesselSnapshot,
   SourceTransport,
+  SpeciesEntity,
   TelemetryPositionEntity,
   ThresholdConfig,
+  TraceabilityEventEntity,
   UserEntity,
   UserRole,
   VesselEntity,
@@ -182,6 +193,62 @@ export interface UpdateIuuAlertInput {
   closedAt?: Date | null;
 }
 
+// Lot 3 inputs
+export interface CreateMediaAssetInput {
+  bucket: MediaBucket;
+  objectKey: string;
+  mimeType: MediaMimeType;
+  sizeBytes: number;
+  sha256Hex: string;
+  uploadedBy: string;
+}
+
+export interface CreateFishLotInput {
+  lotCode: string;
+  vesselId: string;
+  ownerId: string;
+  speciesCode: string;
+  weightKg: number;
+  preservationMode: PreservationMode;
+  captureLat: number;
+  captureLon: number;
+  captureZoneLabel: string;
+  capturedAt: Date;
+  photoMediaId: string | null;
+  actorId: string;
+  actorRole: UserRole;
+}
+
+export interface TransitionFishLotInput {
+  lotCode: string;
+  expectedStatus: LotStatus;
+  expectedVersion: number;
+  toStatus: LotStatus;
+  actorId: string;
+  actorRole: UserRole;
+  locationLabel: string;
+  latitude: number | null;
+  longitude: number | null;
+  notes: string;
+  landingSiteCode?: string | null;
+  certificateMediaId?: string | null;
+}
+
+export interface CreateColdChainReadingInput {
+  lotId: string;
+  lotCode: string;
+  deviceId: string | null;
+  recordedByUserId: string | null;
+  sourceType: ColdChainSourceType;
+  temperatureC: number;
+  thresholdC: number;
+  isBreach: boolean;
+  isBuffered: boolean;
+  locationLabel: string;
+  recordedAt: Date;
+  receivedAt: Date;
+}
+
 export interface IRepositoryRegistry {
   // Users
   createUser(input: CreateUserInput): Promise<UserEntity>;
@@ -256,6 +323,32 @@ export interface IRepositoryRegistry {
   // Audit logs (append-only)
   insertAuditLog(input: CreateAuditLogInput): Promise<AuditLogEntity>;
   listAuditLogs(filter: AuditLogFilter): Promise<AuditLogEntity[]>;
+
+  // Lot 3 — Species Reference, Media Assets, Lots, Traceability & Cold Chain
+  findSpeciesByCode(code: string): Promise<SpeciesEntity | null>;
+  listSpecies(): Promise<SpeciesEntity[]>;
+
+  createMediaAsset(input: CreateMediaAssetInput): Promise<MediaAssetEntity>;
+  findMediaAssetById(id: string): Promise<MediaAssetEntity | null>;
+
+  createFishLot(
+    input: CreateFishLotInput,
+  ): Promise<{ lot: FishLotEntity; event: TraceabilityEventEntity }>;
+  findFishLotByCode(lotCode: string): Promise<FishLotEntity | null>;
+  listFishLots(filter: {
+    ownerId?: string;
+    status?: LotStatus;
+    coldChainStatus?: ColdChainStatus;
+    speciesCode?: string;
+    vesselId?: string;
+  }): Promise<FishLotEntity[]>;
+  transitionFishLot(
+    input: TransitionFishLotInput,
+  ): Promise<{ lot: FishLotEntity; event: TraceabilityEventEntity } | null>;
+  listTraceabilityEventsByLotCode(lotCode: string): Promise<TraceabilityEventEntity[]>;
+
+  insertColdChainReading(input: CreateColdChainReadingInput): Promise<ColdChainReadingEntity>;
+  listColdChainReadingsByLotCode(lotCode: string): Promise<ColdChainReadingEntity[]>;
 
   // Health & Lifecycle
   healthCheck(): Promise<{ database: 'ok' | 'error'; postgis: 'ok' | 'error' }>;
