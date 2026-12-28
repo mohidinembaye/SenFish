@@ -1,0 +1,57 @@
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { Errors } from '../domain/errors.js';
+
+interface RouteMethodRule {
+  pattern: RegExp;
+  allowed: string[];
+}
+
+/**
+ * Registre canonique des méthodes HTTP autorisées (RM-03 / RM-09).
+ * Évalué en tout premier (`onRequest`), AVANT l'authentification JWT/HMAC.
+ */
+const ROUTE_METHOD_RULES: RouteMethodRule[] = [
+  { pattern: /^\/api\/health$/, allowed: ['GET'] },
+  { pattern: /^\/api\/auth\/register$/, allowed: ['POST'] },
+  { pattern: /^\/api\/auth\/login$/, allowed: ['POST'] },
+  { pattern: /^\/api\/auth\/me$/, allowed: ['GET'] },
+  { pattern: /^\/api\/vessels$/, allowed: ['GET', 'POST'] },
+  { pattern: /^\/api\/vessels\/[^/]+$/, allowed: ['GET', 'PATCH'] },
+  { pattern: /^\/api\/vessels\/[^/]+\/telemetry$/, allowed: ['GET'] },
+  { pattern: /^\/api\/iot\/devices$/, allowed: ['GET', 'POST'] },
+  { pattern: /^\/api\/iot\/devices\/[^/]+$/, allowed: ['GET'] },
+  { pattern: /^\/api\/iot\/devices\/[^/]+\/revoke$/, allowed: ['POST'] },
+  // Append-only #1: telemetry_positions (RM-09)
+  { pattern: /^\/api\/iot\/telemetry$/, allowed: ['POST'] },
+  { pattern: /^\/api\/telemetry\/[^/]+$/, allowed: ['GET'] },
+  // Append-only #2 & #3: traceability_events & cold_chain_readings (RM-09)
+  { pattern: /^\/api\/lots\/[^/]+\/events$/, allowed: ['GET'] },
+  { pattern: /^\/api\/traceability-events\/[^/]+$/, allowed: ['GET'] },
+  { pattern: /^\/api\/lots\/[^/]+\/cold-chain$/, allowed: ['GET', 'POST'] },
+  { pattern: /^\/api\/cold-chain\/[^/]+$/, allowed: ['GET'] },
+  // Append-only #4: audit_logs (RM-09)
+  { pattern: /^\/api\/audit-logs$/, allowed: ['GET'] },
+  { pattern: /^\/api\/audit-logs\/[^/]+$/, allowed: ['GET'] },
+];
+
+export function registerMethodGuard405(app: FastifyInstance): void {
+  app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
+    const method = request.method.toUpperCase();
+    if (method === 'OPTIONS') {
+      return;
+    }
+    const pathOnly = request.url.split('?')[0] ?? '/';
+    const normalizedPath = pathOnly.length > 1 ? pathOnly.replace(/\/+$/, '') : pathOnly;
+
+    for (const rule of ROUTE_METHOD_RULES) {
+      if (rule.pattern.test(normalizedPath)) {
+        if (!rule.allowed.includes(method)) {
+          const err = Errors.methodNotAllowed(rule.allowed);
+          reply.header('Allow', rule.allowed.join(', '));
+          throw err;
+        }
+        return;
+      }
+    }
+  });
+}
