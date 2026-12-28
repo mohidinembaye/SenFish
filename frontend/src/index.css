@@ -2,15 +2,18 @@
 @import "leaflet/dist/leaflet.css";
 
 @theme {
-  /* Palette naturelle extraite directement des pixels de gaal.webp, GALLPERS.jpg, GALFL.jpeg et GAA.jpg */
+  /* Mode Sombre Atlantique Profond — harmonisé avec les vraies photos sénégalaises */
+  --color-abyss: #071419;
+  --color-deep: #0d1f27;
+  --color-elevated: #142d38;
+  --color-border-sea: #264552;
+
   --color-ivory: #faf8f4;
   --color-linen: #f2efe9;
   --color-sand: #e8e3da;
   --color-pebble: #ddd7cd;
-  --color-driftwood: #b7b0a9;
-  --color-stone: #8f887f;
-  --color-ink: #26282a;
-  --color-ink-soft: #5a5855;
+  --color-ink: #faf8f4;
+  --color-ink-soft: #b8c7cc;
 
   --color-lagune: #2f5e6b;
   --color-lagune-deep: #20424c;
@@ -18,15 +21,10 @@
   --color-sky: #7e9ab3;
   --color-mist: #aabacd;
 
-  --color-sage: #5e7250;
-  --color-sage-soft: #eaf0e5;
-  --color-ochre: #a65e32;
-  --color-ochre-soft: #f7ece4;
-  --color-coral: #b3392b;
-  --color-coral-soft: #faeae7;
-  --color-timber: #74615d;
+  --color-sage: #7a9469;
+  --color-ochre: #cf844f;
+  --color-coral: #e05d4e;
 
-  /* Typographie éditoriale (National Geographic × Airbnb) */
   --font-display: "Fraunces", Georgia, Cambria, serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
@@ -36,14 +34,15 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: #faf8f4;
-    color: #26282a;
+    background-color: #071419;
+    color: #faf8f4;
+    color-scheme: dark;
   }
 
   body {
     overflow-x: hidden;
-    background-color: #faf8f4;
-    color: #26282a;
+    background-color: #071419;
+    color: #faf8f4;
   }
 
   .font-display {
@@ -57,39 +56,85 @@
   }
 }
 
-/* Animations océaniques fluides 60fps (GPU translate3d) */
-@keyframes waveDriftForward {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
+/* Harmonisation globale mode sombre des cartes intérieures héritant du thème clair */
+.dark-shell .bg-white {
+  background-color: #0d1f27 !important;
+  color: #faf8f4 !important;
 }
-
-@keyframes waveDriftReverse {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
+.dark-shell .bg-\[\#FAF8F4\],
+.dark-shell .bg-\[\#F5F7FB\],
+.dark-shell .bg-\[\#F2EFE9\],
+.dark-shell .bg-\[\#EEF2F7\] {
+  background-color: #102630 !important;
 }
-
-@keyframes pirogueGlide {
-  0%,
-  100% {
-    transform: translate3d(0, 0px, 0) rotate(-1.2deg);
-  }
-  50% {
-    transform: translate3d(8px, -7px, 0) rotate(1.4deg);
-  }
+.dark-shell .bg-\[\#E8E3DA\],
+.dark-shell .bg-\[\#E5EAF2\] {
+  background-color: #142d38 !important;
+}
+.dark-shell .border-\[\#DDD7CD\],
+.dark-shell .border-\[\#CFD6E3\],
+.dark-shell .border-\[\#E5EAF2\] {
+  border-color: #24404c !important;
+}
+.dark-shell .divide-\[\#E5EAF2\] > :not(:first-child),
+.dark-shell .divide-\[\#DDD7CD\] > :not(:first-child) {
+  border-color: #1e3742 !important;
+}
+.dark-shell .text-\[\#26282A\],
+.dark-shell .text-\[\#171C22\],
+.dark-shell .text-\[\#20424C\],
+.dark-shell .text-\[\#084C75\] {
+  color: #faf8f4 !important;
+}
+.dark-shell .text-\[\#5A5855\],
+.dark-shell .text-\[\#465161\],
+.dark-shell .text-\[\#8F887F\],
+.dark-shell .text-\[\#6E7B8F\] {
+  color: #a9bac0 !important;
+}
+.dark-shell .text-\[\#2F5E6B\] {
+  color: #88bcc8 !important;
+}
+.dark-shell .text-\[\#5E7250\],
+.dark-shell .text-\[\#47593B\] {
+  color: #9ec08b !important;
+}
+.dark-shell .bg-\[\#EAF0E5\] {
+  background-color: rgba(94, 114, 80, 0.24) !important;
+}
+.dark-shell .bg-\[\#E6EEF1\] {
+  background-color: rgba(77, 129, 138, 0.24) !important;
+}
+.dark-shell .bg-\[\#F7ECE4\] {
+  background-color: rgba(166, 94, 50, 0.24) !important;
+}
+.dark-shell .text-\[\#A65E32\],
+.dark-shell .text-\[\#7A4322\] {
+  color: #e4a374 !important;
+}
+.dark-shell .bg-\[\#FAEAE7\] {
+  background-color: rgba(179, 57, 43, 0.24) !important;
+}
+.dark-shell .text-\[\#B3392B\],
+.dark-shell .text-\[\#84281D\] {
+  color: #f0897c !important;
+}
+.dark-shell input,
+.dark-shell select,
+.dark-shell textarea {
+  background-color: #08181f !important;
+  border-color: #264552 !important;
+  color: #faf8f4 !important;
+}
+.dark-shell input::placeholder,
+.dark-shell textarea::placeholder {
+  color: #7c929a !important;
 }
 
 @keyframes editorialReveal {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 16px, 0);
   }
   to {
     opacity: 1;
@@ -100,64 +145,44 @@
 @keyframes sosPulseSoft {
   0% {
     transform: scale(1);
-    opacity: 0.7;
+    opacity: 0.75;
   }
   100% {
-    transform: scale(2.2);
+    transform: scale(2.3);
     opacity: 0;
   }
 }
 
-.animate-wave-deep {
-  animation: waveDriftReverse 24s linear infinite;
-  will-change: transform;
-}
-
-.animate-wave-mid {
-  animation: waveDriftForward 16s linear infinite;
-  will-change: transform;
-}
-
-.animate-wave-front {
-  animation: waveDriftForward 11s linear infinite;
-  will-change: transform;
-}
-
-.animate-pirogue-glide {
-  animation: pirogueGlide 6.5s ease-in-out infinite;
-  transform-origin: center bottom;
-}
-
 .animate-editorial-in {
-  animation: editorialReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: editorialReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-sos-ping {
   animation: sosPulseSoft 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-/* Cartes photo éditoriales épurées */
 .story-card {
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
 }
 .story-card:hover {
   transform: translate3d(0, -4px, 0);
-  box-shadow: 0 18px 40px -18px rgba(32, 66, 76, 0.18);
+  border-color: rgba(136, 188, 200, 0.55) !important;
+  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.75);
 }
 
-/* Leaflet ajusté à la palette sable & lagune */
+/* Carte Leaflet sombre & élégante */
 .leaflet-container {
   font-family: var(--font-sans) !important;
-  background: #e8e3da;
+  background: #0d1f27;
   z-index: 1;
+}
+.leaflet-tile-pane {
+  filter: brightness(0.84) contrast(1.06) saturate(0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-wave-deep,
-  .animate-wave-mid,
-  .animate-wave-front,
-  .animate-pirogue-glide,
   .animate-editorial-in,
   .animate-sos-ping {
     animation: none !important;

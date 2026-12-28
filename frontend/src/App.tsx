@@ -369,13 +369,13 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F4] text-[#26282A]">
-      {/* Navigation épurée (68px) — Style éditorial Airbnb / National Geographic */}
+    <div className="dark-shell min-h-screen flex flex-col bg-[#071419] text-[#FAF8F4]">
+      {/* Navigation épurée (68px) — Mode Sombre Atlantique Profond */}
       <header
-        className={`sticky top-0 z-40 border-b transition-colors ${
+        className={`sticky top-0 z-40 border-b border-[#1E3742] transition-colors ${
           isHome
-            ? 'border-[#DDD7CD]/80 bg-[#FAF8F4]/92 backdrop-blur-md'
-            : 'border-[#DDD7CD] bg-white/95 backdrop-blur-md'
+            ? 'bg-[#071419]/82 backdrop-blur-lg'
+            : 'bg-[#0A1A21]/95 backdrop-blur-lg'
         }`}
       >
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-6">
@@ -385,10 +385,10 @@ export default function App() {
           >
             <SenFishLogo size={34} />
             <div className="leading-tight">
-              <div className="font-display text-xl font-semibold tracking-tight text-[#20424C]">
+              <div className="font-display text-xl font-semibold tracking-tight text-white">
                 SenFish
               </div>
-              <div className="text-[11px] font-medium text-[#5A5855]">
+              <div className="text-[11px] font-medium text-[#A9BAC0]">
                 Mer &amp; Pêche · Sénégal
               </div>
             </div>
@@ -403,13 +403,13 @@ export default function App() {
                   onClick={() => navigate(item.id)}
                   className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition cursor-pointer ${
                     isActive
-                      ? 'bg-[#2F5E6B] text-white'
-                      : 'text-[#5A5855] hover:bg-[#F2EFE9] hover:text-[#26282A]'
+                      ? 'bg-[#4D818A] text-white'
+                      : 'text-[#B8C7CC] hover:bg-[#142D38] hover:text-white'
                   }`}
                 >
                   {item.label}
                   {item.id === 'sos-iuu' && openSosBadge > 0 && (
-                    <span className="h-2 w-2 rounded-full bg-[#B3392B]" />
+                    <span className="h-2 w-2 rounded-full bg-[#E05D4E]" />
                   )}
                 </button>
               );
@@ -420,7 +420,7 @@ export default function App() {
             {openSosBadge > 0 && view !== 'sos-iuu' && (
               <button
                 onClick={() => navigate('sos-iuu')}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#FAEAE7] px-3 py-1.5 text-xs font-semibold text-[#B3392B] hover:bg-[#f5dcd7] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#B3392B]/25 border border-[#B3392B]/40 px-3 py-1.5 text-xs font-semibold text-[#F0897C] hover:bg-[#B3392B]/35 cursor-pointer"
               >
                 <LifeBuoy className="h-3.5 w-3.5" />
                 {openSosBadge} alerte{openSosBadge > 1 ? 's' : ''}
@@ -428,12 +428,12 @@ export default function App() {
             )}
             <button
               onClick={() => navigate('auth-admin')}
-              className="inline-flex items-center gap-2 rounded-full border border-[#DDD7CD] bg-[#FAF8F4] px-3.5 py-1.5 text-xs font-medium text-[#5A5855] hover:bg-[#F2EFE9] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full border border-[#264552] bg-[#0D1F27] px-3.5 py-1.5 text-xs font-medium text-[#E2ECEF] hover:bg-[#142D38] cursor-pointer"
               title={sseConnected ? 'Suivi en direct actif' : 'Données côtières du Sénégal'}
             >
               <span
                 className={`h-2 w-2 rounded-full ${
-                  apiMode === 'live' ? 'bg-[#5E7250]' : 'bg-[#A65E32]'
+                  apiMode === 'live' ? 'bg-[#9EC08B]' : 'bg-[#CF844F]'
                 }`}
               />
               {ROLE_LABELS[user.role]}
@@ -442,7 +442,7 @@ export default function App() {
 
           <button
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="md:hidden rounded-full border border-[#DDD7CD] p-2 text-[#20424C] cursor-pointer"
+            className="md:hidden rounded-full border border-[#264552] p-2 text-white cursor-pointer"
             aria-label="Menu"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -450,15 +450,15 @@ export default function App() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-[#DDD7CD] bg-[#FAF8F4] px-6 py-4 space-y-1">
+          <div className="md:hidden border-t border-[#1E3742] bg-[#0A1A21] px-6 py-4 space-y-1">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => navigate(item.id)}
                 className={`block w-full rounded-xl px-4 py-2.5 text-left text-sm font-medium ${
                   view === item.id
-                    ? 'bg-[#2F5E6B] text-white'
-                    : 'text-[#26282A] hover:bg-[#F2EFE9]'
+                    ? 'bg-[#4D818A] text-white'
+                    : 'text-[#DCE5E8] hover:bg-[#142D38]'
                 }`}
               >
                 {item.label}
@@ -550,10 +550,10 @@ export default function App() {
         )}
       </main>
 
-      {/* Transition océanique vers le pied de page lagune */}
-      <OceanWaveScene bottomColor="#20424C" heightClass="h-16 sm:h-24" variant="footer" />
+      {/* Vraie vague océanique Canvas vers le pied de page abyssal */}
+      <OceanWaveScene bottomColor="#050F13" heightClass="h-24 sm:h-32" variant="footer" />
 
-      <footer className="bg-[#20424C] text-[#FAF8F4]/90">
+      <footer className="bg-[#050F13] text-[#FAF8F4]/90 border-t border-[#142D38]/60">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <div className="font-display text-lg font-medium text-white">SenFish</div>
