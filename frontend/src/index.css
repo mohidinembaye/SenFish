@@ -1,0 +1,193 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  /* Palette officielle extraite de gaal.webp */
+  --color-gaal-blue: #0A6EA8;
+  --color-gaal-blue-deep: #084C75;
+  --color-gaal-blue-soft: #E1F0F9;
+  --color-gaal-blue-ink: #063654;
+
+  --color-gaal-green: #0D7A43;
+  --color-gaal-green-soft: #E1F5EB;
+  --color-gaal-green-ink: #084F2B;
+
+  --color-gaal-yellow: #D99B0C;
+  --color-gaal-yellow-text: #6E4B00;
+  --color-gaal-yellow-soft: #FEF5D6;
+
+  --color-gaal-red: #C42B2B;
+  --color-gaal-red-soft: #FCE8E8;
+  --color-gaal-red-ink: #7A1616;
+
+  --color-gaal-warning: #B45309;
+  --color-gaal-warning-soft: #FEF3C7;
+  --color-gaal-info: #0E7490;
+  --color-gaal-info-soft: #DFF4F9;
+
+  /* Surfaces minérales lumineuses */
+  --color-mist: #F5F7FB;
+  --color-surface: #FFFFFF;
+  --color-surface-low: #EEF2F7;
+  --color-surface-mid: #E5EAF2;
+  --color-surface-high: #DCE3EE;
+  --color-ink: #171C22;
+  --color-ink-muted: #465161;
+  --color-outline: #6E7B8F;
+  --color-border: #CFD6E3;
+
+  /* Typographie */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Commissioner", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-mist);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ===========================
+   Animations Maritimes Gaal
+   =========================== */
+
+@keyframes floatPirogue {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.2deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(1.4deg);
+  }
+}
+
+@keyframes waveSlow {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes gaalRibbonShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes sosPing {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-float-pirogue {
+  animation: floatPirogue 4.8s ease-in-out infinite;
+  transform-origin: center 70%;
+}
+
+.animate-wave-slow {
+  animation: waveSlow 18s linear infinite;
+}
+
+.animate-gaal-ribbon {
+  background: repeating-linear-gradient(
+    90deg,
+    #0A6EA8 0px,
+    #0A6EA8 48px,
+    #0D7A43 48px,
+    #0D7A43 88px,
+    #D99B0C 88px,
+    #D99B0C 120px,
+    #C42B2B 120px,
+    #C42B2B 152px
+  );
+  background-size: 304px 100%;
+  animation: gaalRibbonShift 14s linear infinite;
+}
+
+.animate-sos-ping {
+  animation: sosPing 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Accessibilité : respecter prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-pirogue,
+  .animate-wave-slow,
+  .animate-gaal-ribbon,
+  .animate-sos-ping,
+  .animate-fade-up {
+    animation: none !important;
+  }
+}
+
+/* Personnalisation propre des contrôles Leaflet */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #DCEBFA;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 6px;
+  border: 1px solid #CFD6E3;
+  box-shadow: 0 8px 24px rgba(8, 76, 117, 0.14);
+}
+
+.senfish-marker-icon {
+  background: transparent;
+  border: none;
+}
+
+/* Barre de défilement fine */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #EEF2F7;
+}
+::-webkit-scrollbar-thumb {
+  background: #B8C4D6;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6E7B8F;
+}
