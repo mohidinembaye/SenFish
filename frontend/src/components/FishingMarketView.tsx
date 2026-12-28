@@ -33,6 +33,7 @@ import {
   fetchMarketForecast,
 } from '../services/api';
 import { GaalRibbon } from './MaritimeArtwork';
+import { SEA_SAFETY_LABELS } from '../utils/labels';
 
 interface FishingMarketViewProps {
   species: SpeciesInfo[];
@@ -66,31 +67,26 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
 
   return (
     <div className="space-y-5 animate-fade-up">
-      {/* Bannière éditoriale lumineuse mettant en valeur /images/gaal.webp */}
-      <section className="overflow-hidden rounded-lg border border-[#CFD6E3] bg-white shadow-xs">
-        <div className="relative h-44 sm:h-48 overflow-hidden">
-          <img
-            src="/images/GALFL.jpeg"
-            alt="Pêcheurs sénégalais en pleine action sur l'Atlantique"
-            className="h-full w-full object-cover object-[center_40%]"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(8, 76, 117, 0.88) 0%, rgba(10, 110, 168, 0.58) 55%, rgba(23, 28, 34, 0.25) 100%)',
-            }}
-          />
-          <div className="absolute inset-0 flex flex-col justify-center p-6 text-white max-w-2xl">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded bg-[#D99B0C] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#171C22]">
+      {/* Bannière éditoriale split lumineuse mettant en valeur GALFL.jpeg sans voile sombre */}
+      <section className="overflow-hidden rounded-xl border border-[#DCE6F0] bg-white shadow-xs">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div className="lg:col-span-7 flex flex-col justify-center p-6 sm:p-7 space-y-2">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#FEF5D6] border border-[#F2D27A] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6E4B00]">
               Espace Pêcheur &amp; Marchés Côtiers
             </span>
-            <h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold leading-tight">
-              Zones Favorables (HSI) &amp; Prix des 7 Débarcadères
+            <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-[#084C75]">
+              Meilleures Zones de Pêche &amp; Prix du Jour
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-white/90">
+            <p className="text-xs sm:text-sm text-[#465161] leading-relaxed">
               Kayar · Soumbédioune · Mbour · Joal-Fadiouth · Saint-Louis · Hann · Kafountine
             </p>
+          </div>
+          <div className="lg:col-span-5 h-52 lg:h-auto lg:min-h-[200px] overflow-hidden bg-[#E1F0F9]">
+            <img
+              src="/images/GALFL.jpeg"
+              alt="Pêcheurs sénégalais en pleine action sur l'Atlantique"
+              className="h-full w-full object-cover object-[center_30%]"
+            />
           </div>
         </div>
         <GaalRibbon height={3} />
@@ -125,15 +121,15 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
         })}
       </div>
 
-      {/* Section 1 : Cartes HSI (0..100) */}
+      {/* Section 1 : Zones favorables */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-lg font-bold text-[#084C75] flex items-center gap-2">
             <Compass className="h-5 w-5 text-[#0A6EA8]" />
-            Indice d’Habitat de Pêche (HSI 0–100) — {currentSpecies.common_name_fr}
+            Où trouver du poisson aujourd&apos;hui — {currentSpecies.common_name_fr}
           </h2>
-          <span className="font-mono text-xs text-[#465161]">
-            SST opt. {currentSpecies.sst_opt_c} °C · Chl-a {currentSpecies.chl_opt_mg_m3} mg/m³
+          <span className="text-xs text-[#465161]">
+            Eau idéale : <strong>{currentSpecies.sst_opt_c} °C</strong> · Mer riche en plancton
           </span>
         </div>
 
@@ -207,9 +203,9 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
                           : 'text-[#C42B2B]'
                     }`}
                   >
-                    Mer : {zone.sea_safety_status}
+                    Mer : {SEA_SAFETY_LABELS[zone.sea_safety_status] ?? zone.sea_safety_status}
                   </span>
-                  <span className="font-mono uppercase text-[#6E7B8F]">{zone.data_source}</span>
+                  <span className="text-[#6E7B8F]">Météo marine</span>
                 </div>
               </div>
             );
@@ -217,7 +213,7 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
         </div>
       </section>
 
-      {/* Section 2 : Comparateur des 7 débarcadères & Prévision Holt-Winters 7j/14j */}
+      {/* Section 2 : Comparateur des 7 débarcadères & Évolution attendue des prix */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-5 rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs">
           <div className="flex items-center justify-between gap-2 mb-3">
@@ -262,7 +258,7 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
             <div className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-[#0D7A43]" />
               <h2 className="font-display text-base font-bold text-[#084C75]">
-                Prévision de prix Holt-Winters (bande de confiance)
+                Évolution attendue des prix (fourchette estimée)
               </h2>
             </div>
 

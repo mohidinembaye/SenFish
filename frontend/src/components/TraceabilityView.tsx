@@ -34,6 +34,11 @@ import {
   nextAllowedLotStatus,
   thresholdForMode,
 } from '../services/api';
+import {
+  COLD_CHAIN_LABELS,
+  LOT_STATUS_LABELS,
+  PRESERVATION_LABELS,
+} from '../utils/labels';
 
 interface TraceabilityViewProps {
   role: UserRole;
@@ -119,14 +124,14 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
     if (!file) return;
     const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
     if (!allowed.includes(file.type)) {
-      setUploadMsg('Rejeté : seuls JPEG, PNG, WebP ou PDF sont autorisés (whitelist serveur + magic bytes).');
+      setUploadMsg('Formats acceptés : JPG, PNG, WebP ou PDF (max 5 Mo).');
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setUploadMsg('Rejeté : taille maximale 5 Mo dépassée.');
+      setUploadMsg('Ce fichier dépasse la taille maximale autorisée (5 Mo).');
       return;
     }
-    setUploadMsg(`Fichier validé (${file.name}, ${(file.size / 1024).toFixed(0)} Ko) — prêt pour MinIO (UUIDv4).`);
+    setUploadMsg(`Fichier prêt (${file.name}, ${(file.size / 1024).toFixed(0)} Ko) — il sera enregistré en toute sécurité.`);
   };
 
   if (!selectedLot) return null;
@@ -136,33 +141,26 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
 
   return (
     <div className="space-y-5 animate-fade-up">
-      {/* Bandeau éditorial débarquement GAA.jpg */}
-      <section className="overflow-hidden rounded-lg border border-[#CFD6E3] bg-white shadow-xs">
-        <div className="relative h-32 sm:h-36 overflow-hidden">
-          <img
-            src="/images/GAA.jpg"
-            alt="Poissons frais débarqués sur un quai de pêche sénégalais"
-            className="h-full w-full object-cover object-[center_55%]"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(8,76,117,0.88) 0%, rgba(13,122,67,0.58) 60%, rgba(23,28,34,0.32) 100%)',
-            }}
-          />
-          <div className="absolute inset-0 flex flex-wrap items-center justify-between gap-3 p-5 text-white">
-            <div>
-              <span className="inline-flex items-center gap-1 rounded bg-[#0D7A43] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                De la pirogue à l&apos;étal
-              </span>
-              <h1 className="mt-1 font-display text-2xl font-bold leading-tight">
-                Traçabilité &amp; Chaîne du Froid
-              </h1>
-              <p className="text-xs sm:text-sm text-white/90">
-                Registres immuables <code>append-only</code> (rejet HTTP 405 sur PUT/PATCH/DELETE) &amp; contrôle thermique temps réel.
-              </p>
-            </div>
+      {/* Bandeau éditorial split lumineux avec photo HD GALLPERS.jpg */}
+      <section className="overflow-hidden rounded-xl border border-[#DCE6F0] bg-white shadow-xs">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div className="lg:col-span-7 flex flex-col justify-center p-6 sm:p-7 space-y-2">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E1F5EB] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0D7A43]">
+              De la pirogue à l&apos;étal
+            </span>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-[#084C75]">
+              Traçabilité &amp; Fraîcheur
+            </h1>
+            <p className="text-xs sm:text-sm text-[#465161] leading-relaxed max-w-xl">
+              Chaque étape de la pêche jusqu&apos;au marché est enregistrée dans un historique protégé et infalsifiable pour garantir la fraîcheur de vos produits.
+            </p>
+          </div>
+          <div className="lg:col-span-5 h-52 lg:h-auto lg:min-h-[190px] overflow-hidden bg-[#E1F0F9]">
+            <img
+              src="/images/GALLPERS.jpg"
+              alt="Vue aérienne de pirogue sénégalaise chargée de poissons frais"
+              className="h-full w-full object-cover object-center"
+            />
           </div>
         </div>
       </section>
@@ -212,10 +210,10 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
                 ) : (
                   <AlertTriangle className="h-3.5 w-3.5" />
                 )}
-                Chaîne du froid : {selectedLot.cold_chain_status}
+                Fraîcheur : {COLD_CHAIN_LABELS[selectedLot.cold_chain_status] ?? selectedLot.cold_chain_status}
               </span>
               <span className="rounded bg-[#FEF5D6] px-2 py-0.5 text-xs font-semibold text-[#6E4B00]">
-                {selectedLot.preservation_mode} (seuil {threshold > 0 ? `+${threshold}` : threshold} °C)
+                {PRESERVATION_LABELS[selectedLot.preservation_mode]} (max {threshold > 0 ? `+${threshold}` : threshold} °C)
               </span>
             </div>
             <h2 className="mt-2 font-display text-xl font-bold text-[#171C22]">
@@ -380,10 +378,10 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
         <div className="lg:col-span-5 rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-display text-base font-bold text-[#084C75]">
-              Historique immuable ({selectedLot.events.length})
+              Historique du lot ({selectedLot.events.length})
             </h3>
             <span className="inline-flex items-center gap-1 rounded bg-[#E1F5EB] px-2 py-0.5 text-[10px] font-bold text-[#0D7A43]">
-              <FileCheck2 className="h-3 w-3" /> Append-only
+              <FileCheck2 className="h-3 w-3" /> Protégé &amp; infalsifiable
             </span>
           </div>
           <ol className="space-y-3 border-l-2 border-[#0A6EA8]/30 pl-4">
@@ -392,7 +390,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
                 <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-[#0A6EA8] ring-4 ring-white" />
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-display font-bold text-[#171C22]">
-                    {STEP_LABELS[evt.to_status]}
+                    {LOT_STATUS_LABELS[evt.to_status]}
                   </span>
                   <span className="font-mono text-[10px] text-[#6E7B8F]">
                     {formatUtcTime(evt.occurred_at)}
@@ -406,18 +404,30 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
         </div>
       </div>
 
-      {/* Formulaire déclaration capture & upload sécurisé MinIO */}
-      <div className="rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2">
-            <PackagePlus className="h-5 w-5 text-[#0D7A43]" />
-            <h3 className="font-display text-base font-bold text-[#084C75]">
-              Déclarer une nouvelle capture &amp; justificatifs (MinIO)
-            </h3>
+      {/* Formulaire déclaration capture & vignette authentique GAA.jpg (max 260px 3:2) */}
+      <div className="rounded-xl border border-[#DCE6F0] bg-white p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <img
+              src="/images/GAA.jpg"
+              alt="Poissons frais débarqués sur un quai de pêche sénégalais"
+              className="hidden sm:block w-36 h-24 max-w-[260px] shrink-0 rounded-lg object-cover border border-[#DCE6F0] shadow-xs"
+            />
+            <div>
+              <div className="flex items-center gap-2">
+                <PackagePlus className="h-5 w-5 text-[#0D7A43]" />
+                <h3 className="font-display text-base font-bold text-[#084C75]">
+                  Déclarer une nouvelle prise
+                </h3>
+              </div>
+              <p className="mt-1 text-xs text-[#465161] max-w-md">
+                Enregistrez votre débarquement et ajoutez une photo ou un certificat sanitaire pour rassurer les acheteurs.
+              </p>
+            </div>
           </div>
           {!canDeclare && (
-            <span className="text-xs text-[#6E4B00] bg-[#FEF5D6] px-2 py-0.5 rounded">
-              Rôle requis : PECHEUR ou ADMIN
+            <span className="text-xs text-[#6E4B00] bg-[#FEF5D6] px-2.5 py-1 rounded-full font-medium">
+              Réservé aux pêcheurs et administrateurs
             </span>
           )}
         </div>
@@ -508,7 +518,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
 
           <label className="sm:col-span-2 lg:col-span-3 flex items-center gap-2 rounded border border-dashed border-[#0A6EA8] bg-[#E1F0F9]/45 px-3 py-1.5 text-xs text-[#063654] cursor-pointer hover:bg-[#E1F0F9]/80">
             <Upload className="h-3.5 w-3.5 shrink-0" />
-            <span>Photo / certificat sanitaire (JPEG/PNG/WebP/PDF ≤ 5 Mo)</span>
+            <span>Formats acceptés : JPG, PNG, WebP ou PDF (max 5 Mo)</span>
             <input type="file" onChange={handleFileCheck} className="hidden" />
           </label>
         </form>

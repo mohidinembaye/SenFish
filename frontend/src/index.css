@@ -59,24 +59,42 @@
 }
 
 /* ===========================
-   Animations Maritimes Gaal
+   Animations Maritimes Gaal (60fps GPU)
    =========================== */
 
 @keyframes floatPirogue {
   0%, 100% {
-    transform: translateY(0px) rotate(-1.2deg);
+    transform: translate3d(0, 0, 0) rotate(-1.6deg);
   }
   50% {
-    transform: translateY(-5px) rotate(1.4deg);
+    transform: translate3d(0, -6px, 0) rotate(1.8deg);
   }
 }
 
 @keyframes waveSlow {
   0% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes waveCounterFlow {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes waveFoamShimmer {
+  0%, 100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 0.96;
   }
 }
 
@@ -107,12 +125,43 @@
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
+}
+
+.ocean-layer {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.ocean-layer-back {
+  animation: waveCounterFlow 24s linear infinite;
+}
+
+.ocean-layer-mid {
+  animation: waveSlow 18s linear infinite;
+}
+
+.ocean-layer-crest {
+  animation: waveSlow 13s linear infinite;
+}
+
+.ocean-layer-blend {
+  animation: waveCounterFlow 20s linear infinite;
+}
+
+.ocean-foam-line {
+  animation: waveFoamShimmer 5.5s ease-in-out infinite;
+}
+
+.ocean-pirogue-float {
+  will-change: transform;
+  animation: floatPirogue 5.2s ease-in-out infinite;
+  transform-origin: center 75%;
 }
 
 .animate-float-pirogue {
@@ -145,17 +194,49 @@
 }
 
 .animate-fade-up {
-  animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Cartes photo lumineuses avec élévation douce */
+.coastal-card {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+}
+
+.coastal-card:hover {
+  transform: translate3d(0, -3px, 0);
+  box-shadow: 0 12px 28px -8px rgba(8, 76, 117, 0.16);
+  border-color: #9ECAE6;
+}
+
+.coastal-card img {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.coastal-card:hover img {
+  transform: scale(1.045);
 }
 
 /* Accessibilité : respecter prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
+  .ocean-layer-back,
+  .ocean-layer-mid,
+  .ocean-layer-crest,
+  .ocean-layer-blend,
+  .ocean-foam-line,
+  .ocean-pirogue-float,
   .animate-float-pirogue,
   .animate-wave-slow,
   .animate-gaal-ribbon,
   .animate-sos-ping,
   .animate-fade-up {
     animation: none !important;
+  }
+
+  .coastal-card,
+  .coastal-card img {
+    transition: none !important;
   }
 }
 

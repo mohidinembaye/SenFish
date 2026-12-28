@@ -19,6 +19,14 @@ import type {
   UserRole,
 } from '../types/senfish';
 import { formatUtcTime } from '../services/api';
+import {
+  ANOMALY_TYPE_LABELS,
+  IUU_STATUS_LABELS,
+  IUU_TYPE_LABELS,
+  ROLE_LABELS,
+  SOS_STATUS_LABELS,
+  VESSEL_TYPE_LABELS,
+} from '../utils/labels';
 
 interface SosIuuViewProps {
   role: UserRole;
@@ -28,14 +36,6 @@ interface SosIuuViewProps {
   onUpdateSos: (id: string, status: SosStatus, note: string) => void;
   onUpdateIuu: (id: string, status: IuuStatus, note: string) => void;
 }
-
-const IUU_TYPE_LABELS: Record<IuuAlertType, string> = {
-  INTRUSION_AMP: 'Intrusion AMP',
-  CHALUTIER_ZONE_6NM: 'Chalutier en bande 6 NM',
-  DARK_VESSEL: 'Dark Vessel (balise coupée)',
-  GPS_SPOOFING: 'Usurpation GPS (Spoofing)',
-  LOITERING_TRANSBORDEMENT: 'Transbordement / Stationnement',
-};
 
 const SOS_BADGE: Record<SosStatus, string> = {
   OUVERTE: 'bg-[#FCE8E8] text-[#C42B2B] border-[#F5B7B7]',
@@ -69,7 +69,7 @@ export const SosIuuView: React.FC<SosIuuViewProps> = ({
   const handleSosAction = (alert: SosAlert, next: SosStatus) => {
     const note = (notes[alert.id] || '').trim();
     if (next === 'FAUSSE_ALERTE' && !note) {
-      setValidationError(`Un motif obligatoire est requis pour classer l'alerte ${alert.id} en FAUSSE_ALERTE.`);
+      setValidationError('Merci d’indiquer un motif avant de classer ce signalement comme fausse alerte.');
       return;
     }
     setValidationError(null);
@@ -91,38 +91,31 @@ export const SosIuuView: React.FC<SosIuuViewProps> = ({
 
   return (
     <div className="space-y-5 animate-fade-up">
-      {/* En-tête éditorial avec GALFL.jpeg */}
-      <section className="relative overflow-hidden rounded-lg border border-[#CFD6E3] bg-white shadow-xs">
-        <div className="relative h-32 sm:h-36 overflow-hidden">
-          <img
-            src="/images/GALFL.jpeg"
-            alt="Pêcheurs sénégalais en mer tirant le filet sur l'Atlantique"
-            className="h-full w-full object-cover object-[center_35%]"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(23,28,34,0.84) 0%, rgba(8,76,117,0.62) 55%, rgba(196,43,43,0.28) 100%)',
-            }}
-          />
-          <div className="absolute inset-0 flex flex-wrap items-center justify-between gap-3 p-5 text-white">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded bg-[#C42B2B] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                Veille maritime 24h/24
-              </span>
-              <h1 className="mt-1.5 font-display text-2xl font-bold leading-tight">
-                Centre de Sécurité SOS &amp; Pêche INN
-              </h1>
-              <p className="text-xs sm:text-sm text-white/90">
-                Coordination des secours en mer et instruction des infractions halieutiques (machines à états serveur strictes).
-              </p>
-            </div>
+      {/* En-tête éditorial split lumineux avec photo HD GALFL.jpeg (zéro voile noir) */}
+      <section className="overflow-hidden rounded-xl border border-[#DCE6F0] bg-white shadow-xs">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div className="lg:col-span-7 flex flex-col justify-center p-6 sm:p-7 space-y-2">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#FCE8E8] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#C42B2B]">
+              Veille maritime 24h/24
+            </span>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-[#084C75]">
+              Secours en Mer &amp; Protection des Eaux
+            </h1>
+            <p className="text-xs sm:text-sm text-[#465161] leading-relaxed">
+              Suivez les appels à l&apos;aide en direct et veillez au respect des zones de pêche sénégalaises.
+            </p>
             {!canAct && (
-              <div className="rounded border border-[#F2D27A] bg-[#FEF5D6]/95 px-3 py-1.5 text-xs font-medium text-[#6E4B00]">
-                Lecture seule ({role}) — Les transitions exigent <code>AUTORITE_MARITIME</code> ou <code>ADMIN</code>.
+              <div className="mt-1 inline-flex w-fit rounded-lg border border-[#F2D27A] bg-[#FEF5D6] px-3 py-1.5 text-xs font-medium text-[#6E4B00]">
+                Mode consultation ({ROLE_LABELS[role]}) — Seules les autorités maritimes peuvent mettre à jour une intervention.
               </div>
             )}
+          </div>
+          <div className="lg:col-span-5 h-52 lg:h-auto lg:min-h-[200px] overflow-hidden bg-[#E1F0F9]">
+            <img
+              src="/images/GALFL.jpeg"
+              alt="Pêcheurs sénégalais en mer tirant le filet sur l'Atlantique"
+              className="h-full w-full object-cover object-[center_30%]"
+            />
           </div>
         </div>
       </section>
@@ -151,8 +144,8 @@ export const SosIuuView: React.FC<SosIuuViewProps> = ({
               Alertes de Détresse SOS ({sosAlerts.length})
             </h2>
           </div>
-          <span className="font-mono text-[11px] text-[#7A1616]">
-            OUVERTE → ACQUITTEE → SECOURS_EN_COURS → RESOLUE | FAUSSE_ALERTE
+          <span className="text-xs text-[#7A1616]">
+            Suivi coordonné des interventions en mer
           </span>
         </div>
 
@@ -164,7 +157,7 @@ export const SosIuuView: React.FC<SosIuuViewProps> = ({
                 <div className="space-y-1.5 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`rounded border px-2 py-0.5 text-[11px] font-bold ${SOS_BADGE[sos.status]}`}>
-                      {sos.status}
+                      {SOS_STATUS_LABELS[sos.status]}
                     </span>
                     <span className="font-display font-bold text-[#171C22]">
                       {sos.vessel_name}
@@ -259,7 +252,7 @@ export const SosIuuView: React.FC<SosIuuViewProps> = ({
             </div>
             <div className="text-xs space-y-0.5">
               <div className="font-semibold text-[#171C22]">
-                {an.anomaly_type} · {an.vessel_name}
+                {ANOMALY_TYPE_LABELS[an.anomaly_type] ?? an.anomaly_type} · {an.vessel_name}
               </div>
               <p className="text-[#465161]">{an.explanation}</p>
               <div className="font-mono text-[11px] text-[#6E7B8F]">
@@ -276,7 +269,7 @@ export const SosIuuView: React.FC<SosIuuViewProps> = ({
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-5 w-5 text-[#084C75]" />
             <h2 className="font-display text-base font-bold text-[#084C75]">
-              Enquêtes Pêche INN ({filteredIuu.length})
+              Signalements de pêche interdite ({filteredIuu.length})
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -315,7 +308,7 @@ export const SosIuuView: React.FC<SosIuuViewProps> = ({
                 <div className="space-y-1.5 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`rounded px-2 py-0.5 text-[11px] font-bold ${IUU_BADGE[alert.status]}`}>
-                      {alert.status}
+                      {IUU_STATUS_LABELS[alert.status]}
                     </span>
                     <span className="rounded bg-[#E1F0F9] px-2 py-0.5 text-[11px] font-semibold text-[#063654]">
                       {IUU_TYPE_LABELS[alert.alert_type]}
@@ -326,8 +319,8 @@ export const SosIuuView: React.FC<SosIuuViewProps> = ({
                   </div>
                   <div className="font-display font-bold text-[#171C22]">
                     {alert.vessel_name}{' '}
-                    <span className="font-mono text-xs font-normal text-[#465161]">
-                      ({alert.vessel_registration} · {alert.vessel_type})
+                    <span className="text-xs font-normal text-[#465161]">
+                      ({alert.vessel_registration} · {VESSEL_TYPE_LABELS[alert.vessel_type]})
                     </span>
                   </div>
                   {alert.zone_name && (

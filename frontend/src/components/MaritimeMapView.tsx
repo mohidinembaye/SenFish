@@ -19,6 +19,8 @@ import type {
   Vessel,
 } from '../types/senfish';
 import { formatUtcTime } from '../services/api';
+import { OceanWaveScene } from './OceanWaveScene';
+import { VESSEL_STATUS_LABELS, VESSEL_TYPE_LABELS } from '../utils/labels';
 
 interface MaritimeMapViewProps {
   vessels: Vessel[];
@@ -69,7 +71,7 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
 
     // Fond cartographique OpenStreetMap lumineux + fallback propre si hors ligne
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors · SenFish PostGIS',
+      attribution: '&copy; OpenStreetMap contributors · SenFish Sénégal',
       maxZoom: 18,
     }).addTo(map);
 
@@ -221,9 +223,87 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
     }
   };
 
+  const coastalGallery = [
+    {
+      src: '/images/gaal.webp',
+      alt: 'Pirogues traditionnelles sénégalaises gaal colorées sur la plage de Kayar',
+      title: 'Kayar · Pirogues Gaal',
+      subtitle: 'Savoir-faire maritime peint à la main',
+    },
+    {
+      src: '/images/GALLPERS.jpg',
+      alt: 'Vue aérienne du littoral sénégalais et des embarcations en mer',
+      title: 'Grande-Côte · Vue aérienne',
+      subtitle: 'Littoral préservé & eaux côtières',
+    },
+    {
+      src: '/images/GALFL.jpeg',
+      alt: 'Pêcheurs sénégalais en mer tirant le filet sur l’Atlantique',
+      title: 'Atlantique · Pêche au filet',
+      subtitle: 'Veille sécurité pour chaque sortie',
+    },
+    {
+      src: '/images/GAA.jpg',
+      alt: 'Poissons frais débarqués sur un quai de pêche sénégalais',
+      title: 'Débarcadère · Produits frais',
+      subtitle: 'Fraîcheur suivie jusqu’au marché',
+    },
+  ];
+
   return (
     <div className="space-y-4 animate-fade-up">
-      {/* Bandeau d'alertes live SSE */}
+      {/* Bannière d'accueil maritime lumineuse avec vagues atlantiques parallaxe */}
+      <section className="overflow-hidden rounded-lg border border-[#CFE2F0] bg-gradient-to-br from-[#F0F8FD] via-[#FFFFFF] to-[#E6F4FA] shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-5 pt-5 pb-2">
+          <div className="space-y-1 max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E1F0F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#084C75]">
+              Littoral du Sénégal · Suivi temps réel
+            </span>
+            <h1 className="font-display text-2xl sm:text-[26px] font-bold text-[#084C75] tracking-tight leading-tight">
+              Bienvenue sur le Cockpit Maritime SenFish
+            </h1>
+            <p className="text-xs sm:text-sm text-[#465161]">
+              Suivez les pirogues en mer, protégez les Aires Marines Protégées et accompagnez chaque débarquement en toute sérénité.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="rounded-md border border-[#F5B7B7] bg-[#FCE8E8] px-2.5 py-1 text-xs font-semibold text-[#C42B2B]">
+              {openSosCount} alerte{openSosCount > 1 ? 's' : ''} SOS
+            </span>
+            <span className="rounded-md border border-[#F2D27A] bg-[#FEF5D6] px-2.5 py-1 text-xs font-semibold text-[#6E4B00]">
+              {iuuFlagCount} navire{iuuFlagCount > 1 ? 's' : ''} à vérifier
+            </span>
+          </div>
+        </div>
+        <OceanWaveScene variant="hero" showPirogue bottomColor="#FFFFFF" height={74} />
+      </section>
+
+      {/* Galerie côtière lumineuse — 4 vraies photos sans voile sombre */}
+      <section aria-label="Galerie de la pêche sénégalaise" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {coastalGallery.map((card) => (
+          <figure
+            key={card.src}
+            className="coastal-card overflow-hidden rounded-lg border border-[#CFD6E3] bg-white shadow-xs"
+          >
+            <div className="h-40 overflow-hidden bg-[#E1F0F9]">
+              <img
+                src={card.src}
+                alt={card.alt}
+                className="h-full w-full object-cover object-center"
+                loading="eager"
+              />
+            </div>
+            <figcaption className="px-3.5 py-2.5 bg-white">
+              <div className="font-display text-sm font-bold text-[#084C75] leading-snug">
+                {card.title}
+              </div>
+              <div className="text-[11px] text-[#465161] mt-0.5">{card.subtitle}</div>
+            </figcaption>
+          </figure>
+        ))}
+      </section>
+
+      {/* Bandeau d'alertes en direct */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#CFD6E3] bg-white px-4 py-2.5 shadow-xs">
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FCE8E8] text-[#C42B2B]">
@@ -234,12 +314,12 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#C42B2B]">
-              <span>Flux temps réel SSE</span>
-              <span className="rounded bg-[#FCE8E8] px-1.5 py-0.5 font-mono text-[11px]">
+              <span>En direct</span>
+              <span className="rounded bg-[#FCE8E8] px-1.5 py-0.5 text-[11px]">
                 {openSosCount} SOS actif{openSosCount > 1 ? 's' : ''}
               </span>
-              <span className="rounded bg-[#FEF5D6] px-1.5 py-0.5 font-mono text-[11px] text-[#6E4B00]">
-                {iuuFlagCount} suspect INN
+              <span className="rounded bg-[#FEF5D6] px-1.5 py-0.5 text-[11px] text-[#6E4B00]">
+                {iuuFlagCount} à contrôler
               </span>
             </div>
             <p className="truncate text-sm text-[#171C22]">
@@ -252,7 +332,7 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
           className="inline-flex items-center gap-1.5 rounded bg-[#C42B2B] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#a52222] cursor-pointer"
         >
           <ShieldAlert className="h-3.5 w-3.5" />
-          Centre SOS &amp; INN
+          Centre Secours &amp; Contrôle
         </button>
       </div>
 
@@ -374,10 +454,10 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
                 <span className="h-2.5 w-2.5 rounded-full bg-[#C42B2B]" /> SOS actif
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#B45309]" /> Suspect INN
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#B45309]" /> À contrôler
               </span>
             </div>
-            <span className="font-mono text-[10px]">SRID 4326 · PostGIS GIST</span>
+            <span className="text-[11px] text-[#6E7B8F]">Aires Marines Protégées du Sénégal</span>
           </div>
         </div>
 
@@ -388,7 +468,7 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <span className="inline-flex items-center gap-1 rounded bg-[#E1F0F9] px-2 py-0.5 text-[11px] font-semibold text-[#063654]">
-                    {selectedVessel.vessel_type}
+                    {VESSEL_TYPE_LABELS[selectedVessel.vessel_type]}
                   </span>
                   <h3 className="mt-1.5 font-display text-lg font-bold text-[#171C22]">
                     {selectedVessel.name}
@@ -408,7 +488,7 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
                           : 'bg-[#E1F5EB] text-[#0D7A43]'
                   }`}
                 >
-                  {selectedVessel.status_flag || 'OK'}
+                  {VESSEL_STATUS_LABELS[selectedVessel.status_flag || 'OK'] || 'En mer'}
                 </span>
               </div>
 
@@ -470,24 +550,24 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
             </div>
           ) : null}
 
-          {/* Carte éditoriale aérienne — Culture maritime sénégalaise */}
-          <div className="relative h-24 overflow-hidden rounded-md border border-[#CFD6E3] bg-white shadow-xs group">
-            <img
-              src="/images/GALLPERS.jpg"
-              alt="Débarquement aérien d'une pirogue sénégalaise chargée de poissons"
-              className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-            />
-            <div
-              className="absolute inset-0 flex flex-col justify-end p-2.5 text-white"
-              style={{
-                background: 'linear-gradient(180deg, rgba(8,76,117,0.12) 0%, rgba(23,28,34,0.78) 100%)',
-              }}
-            >
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#FEF5D6]">
-                Vue côtière · Sénégal
-              </span>
-              <span className="font-display text-xs font-bold">
-                Pêche artisanale &amp; surveillance des eaux
+          {/* Carte photo lumineuse — Culture maritime sénégalaise */}
+          <div className="coastal-card overflow-hidden rounded-md border border-[#CFD6E3] bg-white shadow-xs">
+            <div className="h-36 overflow-hidden">
+              <img
+                src="/images/GALLPERS.jpg"
+                alt="Débarquement aérien d'une pirogue sénégalaise chargée de poissons"
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+            <div className="flex items-center justify-between px-3 py-2 bg-white">
+              <div>
+                <div className="font-display text-xs font-bold text-[#084C75]">
+                  Pêche artisanale &amp; veille côtière
+                </div>
+                <div className="text-[11px] text-[#465161]">Littoral de Saint-Louis à Kafountine</div>
+              </div>
+              <span className="rounded bg-[#E1F5EB] px-2 py-0.5 text-[10px] font-semibold text-[#0D7A43]">
+                5 AMP
               </span>
             </div>
           </div>
@@ -515,11 +595,11 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold text-[#171C22]">{v.name}</div>
                       <div className="font-mono text-[11px] text-[#465161]">
-                        {v.registration_number} · {v.vessel_type}
+                        {v.registration_number} · {VESSEL_TYPE_LABELS[v.vessel_type]}
                       </div>
                     </div>
                     <span
-                      className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                         v.status_flag === 'SOS'
                           ? 'bg-[#FCE8E8] text-[#C42B2B]'
                           : v.status_flag === 'IUU'
@@ -529,7 +609,13 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
                               : 'bg-[#E1F5EB] text-[#0D7A43]'
                       }`}
                     >
-                      {v.status_flag || 'OK'}
+                      {v.status_flag === 'SOS'
+                        ? 'SOS'
+                        : v.status_flag === 'IUU'
+                          ? 'À contrôler'
+                          : v.status_flag === 'WARNING'
+                            ? 'Vigilance'
+                            : 'En mer'}
                     </span>
                   </button>
                 );

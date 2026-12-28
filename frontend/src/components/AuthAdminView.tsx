@@ -30,7 +30,9 @@ import {
   loginRequest,
   registerFishermanRequest,
 } from '../services/api';
-import { AnimatedGaalIllustration, CompassRose, GaalRibbon } from './MaritimeArtwork';
+import { CompassRose, GaalRibbon } from './MaritimeArtwork';
+import { OceanWaveScene } from './OceanWaveScene';
+import { DEVICE_TYPE_LABELS, ROLE_LABELS, VESSEL_TYPE_LABELS } from '../utils/labels';
 
 interface AuthAdminViewProps {
   user: UserProfile;
@@ -107,7 +109,7 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
     const res = await loginRequest(email, password);
     onAuthSuccess(res.token, res.user, res.mode);
     setAuthFeedback(
-      `Connecté en tant que ${res.user.full_name} (${res.user.role}) — mode ${res.mode.toUpperCase()}.`,
+      `Bienvenue ${res.user.full_name} — profil actif : ${ROLE_LABELS[res.user.role]}.`,
     );
   };
 
@@ -124,7 +126,7 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
       phone: phone.trim() || undefined,
     });
     onAuthSuccess(res.token, res.user, res.mode);
-    setAuthFeedback('Inscription pêcheur réussie (rôle forcé côté serveur : PECHEUR).');
+    setAuthFeedback('Compte pêcheur créé avec succès. Bienvenue sur SenFish !');
   };
 
   const handleProvision = (e: React.FormEvent) => {
@@ -157,38 +159,32 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
     <div className="space-y-6 animate-fade-up">
       {/* Grand panneau héro plein cadre à gauche avec /images/gaal.webp + Formulaire */}
       <section className="grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-lg border border-[#CFD6E3] bg-white shadow-sm">
-        {/* Colonne image gaal.webp plein cadre */}
-        <div className="relative lg:col-span-7 min-h-[300px] lg:min-h-[420px] overflow-hidden">
+        {/* Colonne image gaal.webp lumineuse et sans voile sombre */}
+        <div className="relative lg:col-span-7 min-h-[340px] lg:min-h-[460px] flex flex-col justify-end overflow-hidden bg-[#E1F0F9]">
           <img
             src="/images/gaal.webp"
             alt="Pirogue sénégalaise traditionnelle gaal peinte sur la plage"
-            className="h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-cover object-center"
           />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(8, 76, 117, 0.45) 0%, rgba(23, 28, 34, 0.78) 100%)',
-            }}
-          />
-          <CompassRose className="absolute -right-8 -top-8 h-44 w-44 text-white/35 pointer-events-none" />
+          <CompassRose className="absolute right-4 top-4 h-28 w-28 text-white/60 drop-shadow-xs pointer-events-none" />
 
-          <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 text-white space-y-3">
-            <div className="inline-flex items-center gap-2 rounded bg-[#D99B0C] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#171C22]">
-              Identité Maritime du Sénégal
+          {/* Cartouche éditorial clair translucide en bas pour préserver les couleurs vives de la pirogue */}
+          <div className="relative m-4 sm:m-6 rounded-lg border border-white/80 bg-white/88 backdrop-blur-md p-5 sm:p-6 shadow-md space-y-2.5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#FEF5D6] border border-[#F2D27A] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6E4B00]">
+              Patrimoine Maritime du Sénégal
             </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-[#084C75]">
               Protéger la pêche artisanale, sécuriser la mer.
             </h1>
-            <p className="max-w-xl text-sm text-white/90">
+            <p className="max-w-xl text-xs sm:text-sm text-[#354050] leading-relaxed">
               SenFish relie les pirogues <em>gaal</em>, les autorités maritimes et les consommateurs
-              autour d’une plateforme lumineuse : suivi GPS/SOS, lutte contre la pêche INN,
-              traçabilité QR et marchés côtiers.
+              autour d’une plateforme claire et accueillante : suivi en mer, secours rapides,
+              traçabilité par QR code et prix des marchés côtiers.
             </p>
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-mono">
-              <span className="rounded bg-white/15 backdrop-blur-xs px-2 py-1">HMAC-SHA256 IoT</span>
-              <span className="rounded bg-white/15 backdrop-blur-xs px-2 py-1">PostGIS 5 AMP</span>
-              <span className="rounded bg-white/15 backdrop-blur-xs px-2 py-1">Registres 405</span>
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-semibold">
+              <span className="rounded-full bg-[#E1F0F9] text-[#084C75] px-2.5 py-1">Balises sécurisées</span>
+              <span className="rounded-full bg-[#E1F5EB] text-[#0D7A43] px-2.5 py-1">5 Aires Marines Protégées</span>
+              <span className="rounded-full bg-[#FEF5D6] text-[#6E4B00] px-2.5 py-1">Historique infalsifiable</span>
             </div>
           </div>
         </div>
@@ -329,10 +325,10 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
               </div>
             )}
 
-            {/* Sélecteur rapide de rôle RBAC pour démonstration */}
+            {/* Sélecteur rapide de profil pour explorer la plateforme */}
             <div className="border-t border-[#E5EAF2] pt-3">
               <div className="text-[11px] font-semibold uppercase tracking-wide text-[#465161] mb-2">
-                Tester la vue par rôle RBAC (Session : {user.role})
+                Explorer selon votre profil (Actif : {ROLE_LABELS[user.role]})
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {(
@@ -348,26 +344,26 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                     key={r}
                     type="button"
                     onClick={() => onQuickSwitchRole(r)}
-                    className={`rounded border px-2 py-1 font-mono text-[10px] font-bold cursor-pointer ${
+                    className={`rounded border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                       user.role === r
                         ? 'border-[#084C75] bg-[#084C75] text-white'
                         : 'border-[#CFD6E3] bg-[#F5F7FB] text-[#465161] hover:bg-[#E1F0F9]'
                     }`}
                   >
-                    {r}
+                    {ROLE_LABELS[r]}
                   </button>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="bg-[#F5F7FB] border-t border-[#E5EAF2] px-4 pt-1">
-            <AnimatedGaalIllustration className="h-16 w-full" />
+          <div className="bg-gradient-to-b from-[#F5F7FB] to-[#E6F4FA] border-t border-[#E5EAF2]">
+            <OceanWaveScene variant="panel" showPirogue bottomColor="#E6F4FA" height={72} />
           </div>
         </div>
       </section>
 
-      {/* Flotte & Balises IoT HMAC-SHA256 */}
+      {/* Flotte & Balises sécurisées */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Gestion de la flotte */}
         <section className="rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs space-y-3">
@@ -376,7 +372,7 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
               <Ship className="h-4 w-4 text-[#0A6EA8]" />
               Flotte enregistrée ({vessels.length})
             </h2>
-            <span className="font-mono text-[10px] text-[#465161]">PIROGUE / CHALUTIER</span>
+            <span className="text-[11px] text-[#465161]">Pirogues &amp; chalutiers</span>
           </div>
 
           <div className="divide-y divide-[#E5EAF2] max-h-56 overflow-y-auto border rounded border-[#E5EAF2]">
@@ -388,8 +384,8 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                     {v.registration_number} · {v.home_port_code}
                   </div>
                 </div>
-                <span className="rounded bg-[#E1F0F9] px-2 py-0.5 font-mono text-[10px] font-bold text-[#063654]">
-                  {v.vessel_type}
+                <span className="rounded bg-[#E1F0F9] px-2 py-0.5 text-[11px] font-semibold text-[#063654]">
+                  {VESSEL_TYPE_LABELS[v.vessel_type]}
                 </span>
               </div>
             ))}
@@ -458,21 +454,21 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
           )}
         </section>
 
-        {/* Provisionnement Balises IoT HMAC-SHA256 */}
+        {/* Provisionnement Balises sécurisées */}
         <section className="rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-[#084C75] flex items-center gap-2">
               <Cpu className="h-4 w-4 text-[#0D7A43]" />
-              Balises IoT HMAC-SHA256 ({iotDevices.length})
+              Balises embarquées sécurisées ({iotDevices.length})
             </h2>
-            <span className="font-mono text-[10px] text-[#0D7A43]">Anti-rejeu ±300s</span>
+            <span className="text-[11px] font-medium text-[#0D7A43]">Signal authentifié</span>
           </div>
 
           {oneTimeSecret && (
             <div className="rounded-md border border-[#D99B0C] bg-[#FEF5D6] p-3 text-xs space-y-1.5">
               <div className="flex items-center gap-1.5 font-bold text-[#6E4B00]">
                 <AlertTriangle className="h-4 w-4" />
-                Secret HMAC affiché UNE SEULE FOIS ({oneTimeSecret.deviceId})
+                Code d’activation unique (à conserver) — {oneTimeSecret.deviceId}
               </div>
               <div className="flex items-center gap-2">
                 <code className="flex-1 truncate rounded bg-white px-2 py-1 font-mono text-[11px] text-[#171C22] border border-[#F2D27A]">
@@ -490,7 +486,7 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                 onClick={() => setOneTimeSecret(null)}
                 className="text-[11px] underline text-[#6E4B00] cursor-pointer"
               >
-                J’ai enregistré ce secret — masquer définitivement
+                J’ai noté ce code — masquer maintenant
               </button>
             </div>
           )}
@@ -501,18 +497,18 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                 <div className="min-w-0">
                   <div className="font-mono font-bold text-[#171C22] truncate">{d.device_id}</div>
                   <div className="text-[11px] text-[#465161] truncate">
-                    {d.device_type} · {d.vessel_name}
+                    {DEVICE_TYPE_LABELS[d.device_type]} · {d.vessel_name}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <span
-                    className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                    className={`rounded px-2 py-0.5 text-[10px] font-semibold ${
                       d.status === 'ACTIVE'
                         ? 'bg-[#E1F5EB] text-[#0D7A43]'
                         : 'bg-[#FCE8E8] text-[#C42B2B]'
                     }`}
                   >
-                    {d.status}
+                    {d.status === 'ACTIVE' ? 'Active' : 'Révoquée'}
                   </span>
                   {d.status === 'ACTIVE' && canManageFleet && (
                     <button
@@ -541,9 +537,9 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                 onChange={(e) => setDevType(e.target.value as IotDevice['device_type'])}
                 className="rounded border border-[#CFD6E3] bg-[#F5F7FB] px-2.5 py-1.5 text-xs"
               >
-                <option value="GPS_AIS">GPS_AIS</option>
-                <option value="COLD_CHAIN_PROBE">COLD_CHAIN_PROBE</option>
-                <option value="SOS_BEACON">SOS_BEACON</option>
+                <option value="GPS_AIS">Suivi GPS</option>
+                <option value="COLD_CHAIN_PROBE">Sonde de fraîcheur</option>
+                <option value="SOS_BEACON">Balise de détresse</option>
               </select>
               <select
                 value={devVessel}
@@ -560,7 +556,7 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                 type="text"
                 value={devLabel}
                 onChange={(e) => setDevLabel(e.target.value)}
-                placeholder="Libellé matériel"
+                placeholder="Nom de la balise"
                 className="rounded border border-[#CFD6E3] bg-[#F5F7FB] px-2.5 py-1.5 text-xs"
               />
               <button
@@ -568,19 +564,19 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                 className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded bg-[#0D7A43] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#084F2B] cursor-pointer"
               >
                 <KeyRound className="h-3.5 w-3.5" />
-                Provisionner &amp; générer secret HMAC
+                Enregistrer &amp; générer un code d’activation
               </button>
             </form>
           )}
         </section>
       </div>
 
-      {/* Seuils configurables & Journal d'audit immuable */}
+      {/* Seuils de vigilance & Historique d'activité protégé */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <section className="lg:col-span-6 rounded-md border border-[#CFD6E3] bg-white p-4 shadow-xs space-y-3">
           <h2 className="font-display text-base font-bold text-[#084C75] flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-[#D99B0C]" />
-            Seuils métier configurables (`config_thresholds`)
+            Paramètres de vigilance &amp; seuils
           </h2>
           <div className="space-y-2">
             {thresholds.map((th) => {
@@ -591,9 +587,9 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
                   className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#E5EAF2] bg-[#F5F7FB] px-3 py-2 text-xs"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="font-mono font-bold text-[#171C22]">{th.key}</div>
+                    <div className="font-semibold text-[#171C22]">{th.description}</div>
                     <div className="text-[11px] text-[#465161]">
-                      {th.description} ({th.min_allowed}..{th.max_allowed} {th.unit})
+                      Plage autorisée : {th.min_allowed} à {th.max_allowed} {th.unit}
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -632,37 +628,35 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-[#084C75] flex items-center gap-2">
               <FileText className="h-4 w-4 text-[#C42B2B]" />
-              Journal d’audit immuable (`audit_logs`)
+              Journal d’activité protégé
             </h2>
-            <span className="inline-flex items-center gap-1 rounded bg-[#FCE8E8] px-2 py-0.5 font-mono text-[10px] font-bold text-[#7A1616]">
+            <span className="inline-flex items-center gap-1 rounded bg-[#E1F5EB] px-2 py-0.5 text-[10px] font-semibold text-[#0D7A43]">
               <Shield className="h-3 w-3" />
-              PUT/PATCH/DELETE → 405
+              Historique infalsifiable
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#CFD6E3] text-[11px] text-[#465161]">
-                  <th className="py-1.5 pr-2">Action</th>
-                  <th className="py-1.5 pr-2">Rôle</th>
-                  <th className="py-1.5 pr-2">HTTP</th>
-                  <th className="py-1.5">Date</th>
+                  <th className="py-1.5 pr-2">Événement</th>
+                  <th className="py-1.5 pr-2">Profil</th>
+                  <th className="py-1.5">Heure</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5EAF2]">
                 {auditLogs.map((log) => (
                   <tr key={log.id} className="hover:bg-[#F5F7FB]">
                     <td className="py-2 pr-2">
-                      <div className="font-mono font-bold text-[#171C22]">{log.action}</div>
-                      <div className="font-mono text-[10px] text-[#6E7B8F] truncate max-w-[180px]">
-                        {log.http_path}
+                      <div className="font-semibold text-[#171C22]">
+                        {log.action.replaceAll('_', ' ')}
+                      </div>
+                      <div className="text-[11px] text-[#6E7B8F] truncate max-w-[200px]">
+                        Réf. {log.entity_id}
                       </div>
                     </td>
-                    <td className="py-2 pr-2 font-mono text-[10px] text-[#084C75]">
-                      {log.actor_role}
-                    </td>
-                    <td className="py-2 pr-2 font-mono text-[10px] font-bold text-[#0D7A43]">
-                      {log.http_method} {log.status_code}
+                    <td className="py-2 pr-2 text-[11px] text-[#084C75] font-medium">
+                      {ROLE_LABELS[log.actor_role as UserRole] ?? log.actor_role}
                     </td>
                     <td className="py-2 font-mono text-[10px] text-[#465161] whitespace-nowrap">
                       {formatUtcTime(log.created_at)}

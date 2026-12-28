@@ -40,12 +40,14 @@ import {
   updateSosStatusApi,
 } from './services/api';
 import { GaalRibbon, SenFishLogo } from './components/MaritimeArtwork';
+import { OceanWaveScene } from './components/OceanWaveScene';
 import { MaritimeMapView } from './components/MaritimeMapView';
 import { SosIuuView } from './components/SosIuuView';
 import { TraceabilityView } from './components/TraceabilityView';
 import { PublicQrView } from './components/PublicQrView';
 import { FishingMarketView } from './components/FishingMarketView';
 import { AuthAdminView } from './components/AuthAdminView';
+import { ROLE_LABELS } from './utils/labels';
 
 function parseInitialRoute(): { view: AppView; lotCode?: string } {
   const path = window.location.pathname;
@@ -339,11 +341,11 @@ export default function App() {
 
   const navItems: { id: AppView; label: string; icon: typeof MapIcon; badge?: number }[] = [
     { id: 'map', label: 'Carte Maritime', icon: MapIcon },
-    { id: 'sos-iuu', label: 'SOS & INN', icon: ShieldAlert, badge: openSosBadge || undefined },
+    { id: 'sos-iuu', label: 'Secours & Protection', icon: ShieldAlert, badge: openSosBadge || undefined },
     { id: 'traceability', label: 'Traçabilité', icon: ThermometerSnowflake },
-    { id: 'public-qr', label: 'QR Public', icon: QrCode },
-    { id: 'fishing-market', label: 'Zones & Prix', icon: Compass },
-    { id: 'auth-admin', label: 'Flotte & Admin', icon: UserCog },
+    { id: 'public-qr', label: 'Vérifier un lot', icon: QrCode },
+    { id: 'fishing-market', label: 'Zones & Marchés', icon: Compass },
+    { id: 'auth-admin', label: 'Mon espace', icon: UserCog },
   ];
 
   return (
@@ -351,7 +353,7 @@ export default function App() {
       {/* Barre utilitaire supérieure (56px) */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xs shadow-xs">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4">
-          {/* Logo + miniature décorative gaal.webp */}
+          {/* Logo officiel SenFish */}
           <button
             onClick={() => setView('map')}
             className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
@@ -362,14 +364,9 @@ export default function App() {
                 SenFish
               </div>
               <div className="text-[10px] font-medium text-[#465161] hidden sm:block">
-                Cockpit Maritime · Sénégal
+                La mer du Sénégal, en direct
               </div>
             </div>
-            <img
-              src="/images/gaal.webp"
-              alt="Pirogue gaal"
-              className="hidden xl:block h-8 w-12 rounded object-cover border border-[#CFD6E3] ml-1"
-            />
           </button>
 
           {/* Navigation principale */}
@@ -399,7 +396,7 @@ export default function App() {
             })}
           </nav>
 
-          {/* Badges Live / Démo & Rôle actif */}
+          {/* Indicateur de service & profil actif */}
           <div className="flex items-center gap-2 shrink-0">
             <span
               className={`hidden sm:inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold border ${
@@ -407,16 +404,20 @@ export default function App() {
                   ? 'bg-[#E1F5EB] text-[#0D7A43] border-[#9ED6B8]'
                   : 'bg-[#FEF5D6] text-[#6E4B00] border-[#F2D27A]'
               }`}
-              title={sseConnected ? 'Flux SSE connecté' : 'Prévisualisation locale avec données réalistes'}
+              title={
+                sseConnected
+                  ? 'Suivi en direct actif'
+                  : 'Consultation avec les données côtières du Sénégal'
+              }
             >
               {apiMode === 'live' ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
-              {apiMode === 'live' ? 'API Live' : 'Mode démo'}
+              {apiMode === 'live' ? 'En ligne' : 'Aperçu'}
             </span>
             <button
               onClick={() => setView('auth-admin')}
-              className="rounded border border-[#CFD6E3] bg-[#EEF2F7] px-2 py-1 font-mono text-[10px] font-bold text-[#084C75] hover:bg-[#E1F0F9] cursor-pointer"
+              className="rounded border border-[#CFD6E3] bg-[#EEF2F7] px-2.5 py-1 text-[11px] font-semibold text-[#084C75] hover:bg-[#E1F0F9] cursor-pointer"
             >
-              {user.role}
+              {ROLE_LABELS[user.role]}
             </button>
           </div>
         </div>
@@ -496,19 +497,19 @@ export default function App() {
         )}
       </main>
 
-      {/* Pied de page discret */}
-      <footer className="border-t border-[#CFD6E3] bg-white py-3 text-xs text-[#465161]">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4">
-          <span>
-            <strong className="text-[#084C75]">SenFish</strong> — Plateforme Intelligente de Gestion
-            des Ressources Halieutiques du Sénégal
-          </span>
-          <span className="font-mono text-[11px]">
-            Palette officielle <span className="text-[#0A6EA8]">#0A6EA8</span> ·{' '}
-            <span className="text-[#0D7A43]">#0D7A43</span> ·{' '}
-            <span className="text-[#6E4B00]">#D99B0C</span> ·{' '}
-            <span className="text-[#C42B2B]">#C42B2B</span>
-          </span>
+      {/* Pied de page maritime subtil */}
+      <footer className="mt-8 bg-white">
+        <OceanWaveScene variant="footer" bottomColor="#FFFFFF" className="bg-[#F5F7FB]" />
+        <div className="border-t border-[#E5EAF2] py-4 text-xs text-[#465161]">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4">
+            <span>
+              <strong className="text-[#084C75]">SenFish</strong> — Veille maritime, sécurité en mer
+              et pêche durable au Sénégal
+            </span>
+            <span className="text-[11px] text-[#6E7B8F]">
+              De Saint-Louis à Kafountine · Au service des pêcheurs et des consommateurs
+            </span>
+          </div>
         </div>
       </footer>
     </div>
