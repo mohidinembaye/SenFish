@@ -168,8 +168,8 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
   if (!isConnected) {
     return (
       <div className="mx-auto max-w-6xl py-2 sm:py-6 animate-editorial-in">
-        <section className="grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-3xl border border-[#264552] bg-[#0D1F27] shadow-2xl">
-          {/* Colonne gauche : photo gaal.webp plein cadre lumineux + vague Canvas sombre */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-xl">
+          {/* Colonne gauche : photo gaal.webp plein cadre lumineux + vague Canvas */}
           <div className="relative lg:col-span-6 min-h-[380px] lg:min-h-[580px] flex flex-col justify-between overflow-hidden bg-[#0D1F27]">
             <img
               src="/images/gaal.webp"
@@ -435,7 +435,7 @@ export const AuthAdminView: React.FC<AuthAdminViewProps> = ({
         <button
           type="button"
           onClick={onLogout}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#355A69] bg-[#0D1F27] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#142D38] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD7CD] bg-white px-4 py-1.5 text-xs font-semibold text-[#20424C] hover:bg-[#F2EFE9] cursor-pointer"
         >
           <LogOut className="h-3.5 w-3.5" />
           Déconnexion

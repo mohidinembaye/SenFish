@@ -190,18 +190,33 @@ html[data-theme="light"] {
   color: #eef5f7 !important;
 }
 .dark-shell [class*="bg-[#EAF0E5]"],
-.dark-shell [class*="bg-[#5E7250]/10"] {
-  background-color: rgba(122, 160, 102, 0.24) !important;
+.dark-shell [class*="bg-[#5E7250]/10"],
+.dark-shell [class*="bg-[#5E7250]/12"] {
+  background-color: rgba(122, 160, 102, 0.28) !important;
 }
 .dark-shell [class*="bg-[#E6EEF1]"],
-.dark-shell [class*="bg-[#2F5E6B]/10"] {
-  background-color: rgba(105, 166, 179, 0.22) !important;
+.dark-shell [class*="bg-[#2F5E6B]/10"],
+.dark-shell [class*="bg-[#2F5E6B]/12"] {
+  background-color: rgba(105, 166, 179, 0.26) !important;
 }
-.dark-shell [class*="bg-[#F7ECE4]"] {
-  background-color: rgba(207, 132, 79, 0.24) !important;
+.dark-shell [class*="bg-[#F7ECE4]"],
+.dark-shell [class*="bg-[#A65E32]/10"],
+.dark-shell [class*="bg-[#A65E32]/12"] {
+  background-color: rgba(207, 132, 79, 0.28) !important;
 }
-.dark-shell [class*="bg-[#FAEAE7]"] {
-  background-color: rgba(224, 93, 78, 0.24) !important;
+.dark-shell [class*="bg-[#FAEAE7]"],
+.dark-shell [class*="bg-[#B3392B]/8"],
+.dark-shell [class*="bg-[#B3392B]/10"],
+.dark-shell [class*="bg-[#B3392B]/12"] {
+  background-color: rgba(224, 93, 78, 0.28) !important;
+}
+/* Garantit que les boutons rouges/verts/ocres gardent un texte blanc net */
+.dark-shell [class*="bg-[#B3392B]"].text-white,
+.dark-shell [class*="bg-[#5E7250]"].text-white,
+.dark-shell [class*="bg-[#A65E32]"].text-white,
+.dark-shell [class*="bg-[#2F5E6B]"].text-white,
+.dark-shell [class*="bg-[#20424C]"].text-white {
+  color: #ffffff !important;
 }
 
 /* Champs de saisie en mode sombre */
