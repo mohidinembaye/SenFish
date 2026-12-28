@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
 
 /**
  * Fin ruban multicolore animé inspiré des bandes peintes de la pirogue `gaal.webp`
@@ -170,62 +171,92 @@ export const AnimatedGaalIllustration: React.FC<{ className?: string }> = ({ cla
 );
 
 /**
- * QR Code SVG déterministe & décoratif pour le passeport public sans dépendance externe lourde
+ * Construit l'URL publique de vérification scannable par n'importe quel smartphone.
  */
-export const LotQrCodeSvg: React.FC<{ value: string; size?: number }> = ({ value, size = 128 }) => {
-  const cells = 19;
-  const hash = (x: number, y: number) => {
-    let h = 2166136261;
-    const str = `${value}:${x}:${y}`;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return (h >>> 0) % 2 === 0;
-  };
-  const isFinder = (x: number, y: number) => {
-    const inBox = (bx: number, by: number) => x >= bx && x < bx + 5 && y >= by && y < by + 5;
-    return inBox(0, 0) || inBox(cells - 5, 0) || inBox(0, cells - 5);
-  };
-  const finderFill = (x: number, y: number) => {
-    const lx = x >= cells - 5 ? x - (cells - 5) : x;
-    const ly = y >= cells - 5 ? y - (cells - 5) : y;
-    if (lx === 0 || lx === 4 || ly === 0 || ly === 4) return true;
-    if (lx === 2 && ly === 2) return true;
-    return false;
-  };
+export function buildTraceQrUrl(lotCode: string): string {
+  const origin =
+    typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : 'https://senfish.sn';
+  return `${origin}/trace/${encodeURIComponent(lotCode.trim().toUpperCase())}`;
+}
 
-  const cellSize = size / (cells + 2);
-  const rects: React.ReactNode[] = [];
-  for (let y = 0; y < cells; y++) {
-    for (let x = 0; x < cells; x++) {
-      const filled = isFinder(x, y) ? finderFill(x, y) : hash(x, y);
-      if (filled) {
-        rects.push(
-          <rect
-            key={`${x}-${y}`}
-            x={(x + 1) * cellSize}
-            y={(y + 1) * cellSize}
-            width={cellSize + 0.15}
-            height={cellSize + 0.15}
-            rx={0.5}
-            fill="#20424C"
-          />,
-        );
-      }
-    }
-  }
+/**
+ * VRAI QR Code ISO/IEC 18004 scannable par téléphone (librairie `qrcode`),
+ * fond blanc pur + modules sombres garantis même en mode sombre.
+ */
+export const LotQrCodeSvg: React.FC<{
+  value: string;
+  size?: number;
+  encodeUrl?: boolean;
+}> = ({ value, size = 128, encodeUrl = true }) => {
+  const payload = encodeUrl ? buildTraceQrUrl(value) : value;
+  const [dataUrl, setDataUrl] = useState<string>('');
+
+  useEffect(() => {
+    let active = true;
+    QRCode.toDataURL(payload, {
+      errorCorrectionLevel: 'M',
+      margin: 2,
+      width: Math.max(size * 3, 256),
+      color: {
+        dark: '#071419',
+        light: '#FFFFFF',
+      },
+    })
+      .then((url) => {
+        if (active) setDataUrl(url);
+      })
+      .catch(() => {
+        if (active) setDataUrl('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [payload, size]);
+
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox={`0 0 ${size} ${size}`}
-      className="rounded border border-[#DDD7CD] bg-white p-1"
-      role="img"
-      aria-label={`QR Code du lot ${value}`}
+    <div
+      style={{
+        width: size,
+        height: size,
+        backgroundColor: '#FFFFFF',
+      }}
+      className="inline-flex items-center justify-center rounded-lg border border-[#DDD7CD] p-1 overflow-hidden shadow-xs"
+      title={`Scanner pour vérifier le lot ${value}`}
     >
-      <rect width={size} height={size} fill="#FFFFFF" />
-      {rects}
-    </svg>
+      {dataUrl ? (
+        <img
+          src={dataUrl}
+          alt={`QR Code scannable du lot ${value}`}
+          width={size - 8}
+          height={size - 8}
+          className="block h-full w-full object-contain"
+        />
+      ) : (
+        <span className="text-[11px] font-mono text-[#071419]">QR…</span>
+      )}
+    </div>
   );
 };
+
+/**
+ * Télécharge le vrai QR Code d'un lot en PNG haute résolution (prêt à imprimer sur caisse/étal).
+ */
+export async function downloadLotQrPng(lotCode: string): Promise<void> {
+  const url = await QRCode.toDataURL(buildTraceQrUrl(lotCode), {
+    errorCorrectionLevel: 'H',
+    margin: 3,
+    width: 640,
+    color: {
+      dark: '#071419',
+      light: '#FFFFFF',
+    },
+  });
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `senfish-qr-${lotCode.trim().toUpperCase()}.png`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}

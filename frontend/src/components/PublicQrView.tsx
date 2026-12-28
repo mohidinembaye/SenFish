@@ -1,15 +1,16 @@
 import React from 'react';
 import {
+  ArrowLeft,
+  AlertTriangle,
   CheckCircle2,
+  Download,
+  Lock,
   MapPin,
   ShieldCheck,
   ThermometerSnowflake,
-  ArrowLeft,
-  AlertTriangle,
-  Lock,
 } from 'lucide-react';
 import type { FishLot } from '../types/senfish';
-import { GaalRibbon, LotQrCodeSvg } from './MaritimeArtwork';
+import { downloadLotQrPng, GaalRibbon, LotQrCodeSvg } from './MaritimeArtwork';
 import { OceanWaveScene } from './OceanWaveScene';
 import { formatUtcTime, thresholdForMode } from '../services/api';
 import {
@@ -84,8 +85,16 @@ export const PublicQrView: React.FC<PublicQrViewProps> = ({ lot, onBackToCockpit
               {PRESERVATION_LABELS[lot.preservation_mode]}
             </p>
           </div>
-          <div className="shrink-0 self-start sm:self-center rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] p-3 shadow-xs">
-            <LotQrCodeSvg value={lot.lot_code} size={82} />
+          <div className="shrink-0 self-start sm:self-center flex flex-col items-center gap-2 rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] p-3 shadow-xs">
+            <LotQrCodeSvg value={lot.lot_code} size={98} />
+            <button
+              type="button"
+              onClick={() => void downloadLotQrPng(lot.lot_code)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#2F5E6B]/40 bg-[#2F5E6B] px-3 py-1 text-[11px] font-semibold text-white hover:opacity-90 cursor-pointer"
+            >
+              <Download className="h-3 w-3" />
+              PNG HD
+            </button>
           </div>
         </div>
 
