@@ -468,8 +468,23 @@ export default function App() {
         )}
       </header>
 
-      {/* Contenu principal */}
-      <main className={isHome ? 'flex-1 w-full' : 'mx-auto w-full max-w-7xl flex-1 px-6 py-8 sm:py-10'}>
+      {/* Contenu principal avec atmosphère océanique profonde sur les pages intérieures */}
+      <main
+        className={
+          isHome
+            ? 'flex-1 w-full'
+            : 'relative flex-1 w-full overflow-hidden'
+        }
+        style={
+          isHome
+            ? undefined
+            : {
+                background:
+                  'radial-gradient(ellipse 80% 45% at 85% 0%, rgba(77, 129, 138, 0.16) 0%, transparent 65%), radial-gradient(ellipse 70% 40% at 10% 35%, rgba(94, 114, 80, 0.10) 0%, transparent 60%), #071419',
+              }
+        }
+      >
+        <div className={isHome ? 'w-full' : 'mx-auto w-full max-w-7xl px-6 py-8 sm:py-10'}>
         {view === 'home' && (
           <HomeLandingView
             onNavigate={mapLandingTab}
@@ -548,6 +563,7 @@ export default function App() {
             onUpdateThreshold={handleUpdateThreshold}
           />
         )}
+        </div>
       </main>
 
       {/* Vraie vague océanique Canvas vers le pied de page abyssal */}

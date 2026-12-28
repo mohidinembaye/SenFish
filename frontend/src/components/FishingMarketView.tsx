@@ -33,7 +33,7 @@ import {
   fetchMarketCompare,
   fetchMarketForecast,
 } from '../services/api';
-import { GaalRibbon } from './MaritimeArtwork';
+import { PageHeroBanner } from './PageHeroBanner';
 import { SEA_SAFETY_LABELS } from '../utils/labels';
 
 interface FishingMarketViewProps {
@@ -69,32 +69,16 @@ export const FishingMarketView: React.FC<FishingMarketViewProps> = ({
 
   return (
     <div className="space-y-8 animate-fade-up pb-8">
-      {/* En-tête éditorial split lumineux — GALFL.jpeg pur à droite */}
-      <section className="overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-sm">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-center p-7 sm:p-10 space-y-4">
-            <span className="inline-flex w-fit items-center rounded-full border border-[#DFC4B0] bg-[#F7ECE4] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#A65E32]">
-              Espace Pêcheur &amp; Marchés Côtiers
-            </span>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight text-[#20424C]">
-              Meilleures Zones de Pêche &amp; Prix du Jour
-            </h1>
-            <p className="text-sm text-[#5A5855] leading-relaxed max-w-lg">
-              Observez les eaux les plus favorables le long des côtes sénégalaises et comparez les
-              cours en direct sur les 7 principaux débarcadères : Kayar, Soumbédioune, Mbour,
-              Joal-Fadiouth, Saint-Louis, Hann et Kafountine.
-            </p>
-          </div>
-          <div className="lg:col-span-6 h-60 sm:h-72 lg:h-auto lg:min-h-[260px] overflow-hidden bg-[#E6EEF1]">
-            <img
-              src="/images/GALFL.jpeg"
-              alt="Pêcheurs sénégalais en pleine action sur l'Atlantique"
-              className="h-full w-full object-cover object-[center_30%]"
-            />
-          </div>
-        </div>
-        <GaalRibbon height={3} />
-      </section>
+      {/* En-tête cinématographique avec GALFL.jpeg en arrière-plan + vagues Canvas */}
+      <PageHeroBanner
+        imageSrc="/images/GALFL.jpeg"
+        imageAlt="Pêcheurs sénégalais en pleine action sur l'Atlantique"
+        objectPosition="center 34%"
+        badge="Espace Pêcheur & Marchés Côtiers"
+        title="Meilleures Zones de Pêche & Prix du Jour"
+        subtitle="Observez les eaux les plus favorables le long des côtes sénégalaises et comparez les cours en direct sur les 7 principaux débarcadères."
+        showPirogue
+      />
 
       {/* Sélecteur des 6 espèces en pilules centrées et fluides */}
       <div className="space-y-5">

@@ -34,6 +34,7 @@ import type {
   UserRole,
   Vessel,
 } from '../types/senfish';
+import { PageHeroBanner } from './PageHeroBanner';
 import {
   formatUtcTime,
   nextAllowedLotStatus,
@@ -164,40 +165,27 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
 
   return (
     <div className="space-y-8 animate-fade-up">
-      {/* En-tête éditorial split lumineux avec photo HD GALLPERS.jpg */}
-      <section className="overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-xs">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-7 flex flex-col justify-center gap-5 p-6 sm:p-8 lg:p-10">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#5E7250]/25 bg-[#5E7250]/10 px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#5E7250]">
-              De la pirogue à l&apos;étal
+      {/* En-tête cinématographique avec GALLPERS.jpg en arrière-plan + vagues Canvas */}
+      <PageHeroBanner
+        imageSrc="/images/GALLPERS.jpg"
+        imageAlt="Vue aérienne de pirogue sénégalaise chargée de poissons frais"
+        objectPosition="center 50%"
+        badge="De la pirogue à l'étal"
+        title="Traçabilité & fraîcheur"
+        subtitle="Chaque étape de la pêche jusqu'au marché est conservée dans un parcours clair et vérifiable, pour valoriser le travail des pêcheurs et rassurer les familles."
+        aside={
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#071419]/65 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md">
+              <FileCheck2 className="h-4 w-4 text-[#B4D69E]" />
+              {lots.length} lot{lots.length > 1 ? 's' : ''} suivi{lots.length > 1 ? 's' : ''}
             </span>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-[1.15] text-[#20424C]">
-              Traçabilité &amp; fraîcheur
-            </h1>
-            <p className="text-sm sm:text-[15px] text-[#5A5855] leading-relaxed max-w-xl">
-              Chaque étape de la pêche jusqu&apos;au marché est conservée dans un parcours clair et vérifiable, pour valoriser le travail des pêcheurs et rassurer les familles.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#E8E3DA] bg-[#FAF8F4] px-4 py-1.5 text-xs font-medium text-[#20424C]">
-                <FileCheck2 className="h-3.5 w-3.5 text-[#5E7250]" />
-                {lots.length} lot{lots.length > 1 ? 's' : ''} suivi{lots.length > 1 ? 's' : ''}
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#E8E3DA] bg-[#FAF8F4] px-4 py-1.5 text-xs font-medium text-[#20424C]">
-                <QrCode className="h-3.5 w-3.5 text-[#2F5E6B]" />
-                Passeport fraîcheur public
-              </span>
-            </div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#071419]/65 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md">
+              <QrCode className="h-4 w-4 text-[#9DD1DD]" />
+              Passeport public
+            </span>
           </div>
-
-          <div className="lg:col-span-5 h-60 lg:h-auto lg:min-h-[260px] overflow-hidden bg-[#F2EFE9]">
-            <img
-              src="/images/GALLPERS.jpg"
-              alt="Vue aérienne de pirogue sénégalaise chargée de poissons frais"
-              className="h-full w-full object-cover object-center"
-            />
-          </div>
-        </div>
-      </section>
+        }
+      />
 
       {/* Sélecteur de lot en cartes-pilules propres */}
       <section aria-label="Sélection du lot" className="space-y-3">

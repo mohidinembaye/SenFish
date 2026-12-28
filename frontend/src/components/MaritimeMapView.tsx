@@ -18,7 +18,7 @@ import type {
   Vessel,
 } from '../types/senfish';
 import { formatUtcTime } from '../services/api';
-import { OceanWaveScene } from './OceanWaveScene';
+import { PageHeroBanner } from './PageHeroBanner';
 import { VESSEL_STATUS_LABELS, VESSEL_TYPE_LABELS } from '../utils/labels';
 
 interface MaritimeMapViewProps {
@@ -296,66 +296,56 @@ export const MaritimeMapView: React.FC<MaritimeMapViewProps> = ({
 
   return (
     <div className="space-y-8 animate-fade-up">
-      {/* En-tête éditorial sobre et léger */}
-      <section className="overflow-hidden rounded-3xl border border-[#DDD7CD] bg-[#FAF8F4] shadow-xs">
-        <div className="p-6 sm:p-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl space-y-2.5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#DDD7CD] bg-[#F2EFE9] px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#20424C]">
-              Littoral du Sénégal · De Saint-Louis à Kafountine
-            </span>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#20424C] leading-[1.15]">
-              Carte vivante de nos eaux
-            </h1>
-            <p className="text-sm sm:text-[15px] text-[#5A5855] leading-relaxed">
-              Suivez les pirogues en mer, préservez les aires marines protégées et accompagnez chaque retour au quai en toute sérénité.
-            </p>
-          </div>
-
-          {/* Chiffres clés discrets et respirants */}
+      {/* En-tête cinématographique avec photo aérienne GALLPERS.jpg en arrière-plan + vagues Canvas */}
+      <PageHeroBanner
+        imageSrc="/images/GALLPERS.jpg"
+        imageAlt="Vue aérienne de pirogues sénégalaises sur l'Atlantique"
+        objectPosition="center 45%"
+        badge="Littoral du Sénégal · De Saint-Louis à Kafountine"
+        title="Carte vivante de nos eaux"
+        subtitle="Suivez les pirogues en mer, préservez les aires marines protégées et accompagnez chaque retour au quai en toute sérénité."
+        showPirogue
+        aside={
           <div className="grid grid-cols-2 sm:flex sm:items-center gap-3 shrink-0">
-            <div className="rounded-2xl border border-[#E8E3DA] bg-white px-4 py-3 text-left min-w-[112px]">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#5A5855]">
-                <Ship className="h-3.5 w-3.5 text-[#2F5E6B]" />
+            <div className="rounded-2xl border border-white/20 bg-[#071419]/65 px-4 py-3 backdrop-blur-md min-w-[104px]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#D6E4E9]">
+                <Ship className="h-3.5 w-3.5 text-[#9DD1DD]" />
                 Flotte
               </div>
-              <div className="mt-0.5 font-display text-2xl font-semibold text-[#20424C] tabular-nums">
+              <div className="mt-0.5 font-display text-2xl font-semibold text-white tabular-nums">
                 {vessels.length}
               </div>
             </div>
-
-            <div className="rounded-2xl border border-[#E8E3DA] bg-white px-4 py-3 text-left min-w-[112px]">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#5A5855]">
-                <Anchor className="h-3.5 w-3.5 text-[#5E7250]" />
+            <div className="rounded-2xl border border-white/20 bg-[#071419]/65 px-4 py-3 backdrop-blur-md min-w-[104px]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#D6E4E9]">
+                <Anchor className="h-3.5 w-3.5 text-[#B4D69E]" />
                 Protégées
               </div>
-              <div className="mt-0.5 font-display text-2xl font-semibold text-[#5E7250] tabular-nums">
+              <div className="mt-0.5 font-display text-2xl font-semibold text-[#B4D69E] tabular-nums">
                 5 AMP
               </div>
             </div>
-
-            <div className="rounded-2xl border border-[#E8E3DA] bg-white px-4 py-3 text-left min-w-[112px]">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#5A5855]">
-                <AlertTriangle className="h-3.5 w-3.5 text-[#B3392B]" />
+            <div className="rounded-2xl border border-white/20 bg-[#071419]/65 px-4 py-3 backdrop-blur-md min-w-[104px]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#D6E4E9]">
+                <AlertTriangle className="h-3.5 w-3.5 text-[#FF9C90]" />
                 Urgences
               </div>
-              <div className="mt-0.5 font-display text-2xl font-semibold text-[#B3392B] tabular-nums">
+              <div className="mt-0.5 font-display text-2xl font-semibold text-[#FF9C90] tabular-nums">
                 {openSosCount}
               </div>
             </div>
-
-            <div className="rounded-2xl border border-[#E8E3DA] bg-white px-4 py-3 text-left min-w-[112px]">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#5A5855]">
-                <Waves className="h-3.5 w-3.5 text-[#4D818A]" />
+            <div className="rounded-2xl border border-white/20 bg-[#071419]/65 px-4 py-3 backdrop-blur-md min-w-[104px]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#D6E4E9]">
+                <Waves className="h-3.5 w-3.5 text-[#9DD1DD]" />
                 Houle
               </div>
-              <div className="mt-0.5 font-display text-2xl font-semibold text-[#26282A] tabular-nums">
+              <div className="mt-0.5 font-display text-2xl font-semibold text-white tabular-nums">
                 1,4 m
               </div>
             </div>
           </div>
-        </div>
-        <OceanWaveScene variant="hero" showPirogue bottomColor="#FAF8F4" height={64} />
-      </section>
+        }
+      />
 
       {/* Bandeau d'alerte discret en direct */}
       {liveEvents[0] && (

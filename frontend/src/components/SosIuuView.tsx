@@ -18,6 +18,7 @@ import type {
   SosStatus,
   UserRole,
 } from '../types/senfish';
+import { PageHeroBanner } from './PageHeroBanner';
 import { formatUtcTime } from '../services/api';
 import {
   ANOMALY_TYPE_LABELS,
@@ -162,60 +163,43 @@ export const SosIuuView: React.FC<SosIuuViewProps> = ({
 
   return (
     <div className="space-y-8 animate-fade-up">
-      {/* En-tête éditorial split lumineux avec photo HD GALFL.jpeg */}
-      <section className="overflow-hidden rounded-3xl border border-[#DDD7CD] bg-white shadow-xs">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-7 flex flex-col justify-center gap-6 p-6 sm:p-8 lg:p-10">
-            <div className="space-y-3">
-              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#B3392B]/20 bg-[#B3392B]/8 px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#B3392B]">
-                Veille maritime 24h/24
-              </span>
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-[1.15] text-[#20424C]">
-                Secours en mer &amp; protection des eaux
-              </h1>
-              <p className="text-sm sm:text-[15px] text-[#5A5855] leading-relaxed max-w-xl">
-                Coordonnez les appels à l&apos;aide en direct, suivez les situations inhabituelles au large et veillez au respect des zones réservées aux pêcheurs artisans.
-              </p>
-            </div>
-
-            {/* Chiffres clés harmonieux */}
-            <div className="grid grid-cols-3 gap-3 max-w-lg">
-              <div className="rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] px-4 py-3">
-                <div className="text-[11px] font-medium text-[#5A5855]">SOS actifs</div>
-                <div className="mt-0.5 font-display text-2xl font-semibold text-[#B3392B] tabular-nums">
-                  {openSosCount}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] px-4 py-3">
-                <div className="text-[11px] font-medium text-[#5A5855]">À surveiller</div>
-                <div className="mt-0.5 font-display text-2xl font-semibold text-[#A65E32] tabular-nums">
-                  {safetyAnomalies.length}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] px-4 py-3">
-                <div className="text-[11px] font-medium text-[#5A5855]">Dossiers ouverts</div>
-                <div className="mt-0.5 font-display text-2xl font-semibold text-[#20424C] tabular-nums">
-                  {openIuuCount}
-                </div>
+      {/* En-tête cinématographique avec GALFL.jpeg en arrière-plan + vagues Canvas */}
+      <PageHeroBanner
+        imageSrc="/images/GALFL.jpeg"
+        imageAlt="Pêcheurs sénégalais en mer tirant le filet sur l'Atlantique"
+        objectPosition="center 32%"
+        badge="Veille maritime 24h/24"
+        title="Secours en mer & protection des eaux"
+        subtitle="Coordonnez les appels à l'aide en direct, suivez les situations inhabituelles au large et veillez au respect des zones réservées aux pêcheurs artisans."
+        aside={
+          <div className="grid grid-cols-3 gap-3">
+            <div className="rounded-2xl border border-white/20 bg-[#071419]/65 px-4 py-3 backdrop-blur-md">
+              <div className="text-[11px] font-medium text-[#D6E4E9]">SOS actifs</div>
+              <div className="mt-0.5 font-display text-2xl font-semibold text-[#FF9C90] tabular-nums">
+                {openSosCount}
               </div>
             </div>
-
-            {!canAct && (
-              <div className="inline-flex w-fit items-center rounded-2xl border border-[#A65E32]/25 bg-[#A65E32]/8 px-4 py-2 text-xs font-medium text-[#A65E32]">
-                Mode consultation ({ROLE_LABELS[role]}) — Seules les autorités maritimes peuvent mettre à jour une intervention.
+            <div className="rounded-2xl border border-white/20 bg-[#071419]/65 px-4 py-3 backdrop-blur-md">
+              <div className="text-[11px] font-medium text-[#D6E4E9]">À surveiller</div>
+              <div className="mt-0.5 font-display text-2xl font-semibold text-[#F3B888] tabular-nums">
+                {safetyAnomalies.length}
               </div>
-            )}
+            </div>
+            <div className="rounded-2xl border border-white/20 bg-[#071419]/65 px-4 py-3 backdrop-blur-md">
+              <div className="text-[11px] font-medium text-[#D6E4E9]">Dossiers</div>
+              <div className="mt-0.5 font-display text-2xl font-semibold text-white tabular-nums">
+                {openIuuCount}
+              </div>
+            </div>
           </div>
+        }
+      />
 
-          <div className="lg:col-span-5 h-60 lg:h-auto lg:min-h-[280px] overflow-hidden bg-[#F2EFE9]">
-            <img
-              src="/images/GALFL.jpeg"
-              alt="Pêcheurs sénégalais en mer tirant le filet sur l'Atlantique"
-              className="h-full w-full object-cover object-[center_30%]"
-            />
-          </div>
+      {!canAct && (
+        <div className="inline-flex w-fit items-center rounded-2xl border border-[#CF844F]/35 bg-[#CF844F]/15 px-4 py-2 text-xs font-medium text-[#F3B888]">
+          Mode consultation ({ROLE_LABELS[role]}) — Seules les autorités maritimes peuvent mettre à jour une intervention.
         </div>
-      </section>
+      )}
 
       {/* Sélection par onglets pilules */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
